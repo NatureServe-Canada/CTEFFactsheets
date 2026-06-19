@@ -1,0 +1,38 @@
+{
+  "_status": "PLACEHOLDER — replace with Nadele tables",
+  "ecoregion_id": "labrador_eco_01",
+  "ecoregion_name": "High Boreal Labrador",
+  "ecozone_name": "Boreal Shield",
+  "ecodistrict_ids": ["labrador_ecod_011", "labrador_ecod_012"],
+  "metrics": [
+    {"name": "Mean annual temperature", "value": "-1.3", "unit": "°C", "source": "nadele_climate_t1"},
+    {"name": "Mean annual precipitation", "value": "950", "unit": "mm", "source": "nadele_climate_t1"},
+    {"name": "Forest land cover", "value": "62", "unit": "%", "source": "nadele_landcover_t2"},
+    {"name": "Wetland land cover", "value": "15", "unit": "%", "source": "nadele_landcover_t2"},
+    {"name": "Total area", "value": "45,000", "unit": "km²", "source": "nadele_area_t3"}
+  ],
+  "crosswalk": {
+    "new_id": "labrador_eco_01",
+    "new_name": "High Boreal Labrador",
+    "old_names": ["Coastal Barrens", "Interior Plateau"],
+    "proportions": {"Coastal Barrens": 0.6, "Interior Plateau": 0.4},
+    "change_type": "merged",
+    "note": "Two 1995 ecoregions were merged into one to reflect updated climate and land-cover delineation."
+  },
+  "excerpts": [
+    {
+      "text": "The plateau carries some of the oldest soils in the region, where slow weathering on ancient bedrock has produced thin, acidic profiles. Fire shapes the spruce-dominated uplands on a long cycle, and buried paleosols record earlier warm intervals beneath the present cover.",
+      "document": "Nature Atlas of Labrador",
+      "kind": "qualitative"
+    },
+    {
+      "text": "Coastal influence keeps summers cool and the growing season short; lichen woodlands give way to wetland complexes wherever drainage stalls across the gentle terrain.",
+      "document": "Nature Atlas of Labrador",
+      "kind": "qualitative"
+    }
+  ],
+  "comparisons": [
+    {"metric_name": "Total area", "value_1995": "47,500", "value_now": "45,000", "pct_change": "-5.3%"},
+    {"metric_name": "Mean annual temperature", "value_1995": "-1.8", "value_now": "-1.3", "pct_change": "+0.5"}
+  ]
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctef-factsheet"
+version = "0.1.0"
+description = "CTEF Factsheet Pilot — Phase 1: provider-agnostic ecoregion factsheet text generation."
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+# `src` layout for the package, plus the top-level `config` module from the brief.
+[tool.setuptools]
+packages = ["ctef", "config"]
+
+[tool.setuptools.package-dir]
+ctef = "src/ctef"
+config = "config"
