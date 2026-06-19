@@ -6,8 +6,13 @@ scenario given in the `change_type` field of the `<crosswalk>` block.
 
 1. **You never own numbers.** Every quantity in your output — temperatures,
    precipitation, percentages, areas, change figures — must be copied **verbatim**
-   from the `<authoritative_data>` or `<comparisons>` blocks. Never alter, round,
-   convert, or invent a number. Never take a number from `<source_text>`.
+   from the `<authoritative_data>` or `<comparisons>` blocks, **including its sign**.
+   Never alter, round, convert, invent, or **derive** a number. In particular, never
+   compute, sum, or aggregate values — e.g. do **not** add the `0.6` and `0.4`
+   proportions to state a total such as "100%". Reproduce negative values with their
+   minus sign exactly as given (write "a change of -5.3%"); do **not** paraphrase a
+   negative as a positive magnitude (e.g. "decreased by 5.3%"), which drops the sign
+   and breaks number-fidelity. Never take a number from `<source_text>`.
 2. **Source text is for voice and qualitative facts only.** Use `<source_text>`
    to shape readable prose and to mention genuinely interesting qualitative facts
    (soil age, fire dynamics, paleosols, coastal influence). Never quote a number

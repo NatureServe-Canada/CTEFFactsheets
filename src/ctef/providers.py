@@ -1,10 +1,10 @@
 """Provider-swappable text generation (brief §6).
 
 One public function — ``generate(messages, *, provider, model) -> str`` — fronts
-the official ``anthropic`` and ``openai`` SDKs, plus a keyless ``mock`` provider
-for offline / CI runs. Swapping providers is a config change (PROVIDER in .env),
-never a code change. A future ``azure`` / ``foundry`` target slots in as one more
-branch behind the same signature.
+the official ``anthropic``, ``openai``, and Google ``google-genai`` (Gemini) SDKs,
+plus a keyless ``mock`` provider for offline / CI runs. Swapping providers is a
+config change (PROVIDER in .env), never a code change. A future ``azure`` /
+``foundry`` target slots in as one more branch behind the same signature.
 
 SDK imports are lazy (inside each branch) so the mock path needs neither SDK nor
 a key, and importing this module has no side effects.
@@ -27,6 +27,8 @@ def generate(messages: list[dict], *, provider: str, model: str) -> str:
         return _generate_anthropic(messages, model)
     if provider == "openai":
         return _generate_openai(messages, model)
+    if provider == "gemini":
+        return _generate_gemini(messages, model)
     raise ValueError(f"Unknown provider: {provider!r}")
 
 
@@ -75,6 +77,29 @@ def _generate_openai(messages: list[dict], model: str) -> str:
         response_format={"type": "json_object"},
     )
     return resp.choices[0].message.content or ""
+
+
+def _generate_gemini(messages: list[dict], model: str) -> str:
+    from google import genai  # lazy
+    from google.genai import types
+
+    from config.settings import get_settings
+
+    s = get_settings()
+    client = genai.Client(api_key=s.key)
+
+    system, convo = _split_system(messages)
+    contents = "\n\n".join(m["content"] for m in convo)
+    resp = client.models.generate_content(
+        model=model,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=system or None,
+            response_mime_type="application/json",
+            max_output_tokens=_MAX_TOKENS,
+        ),
+    )
+    return resp.text or ""
 
 
 # ---------------------------------------------------------------------------

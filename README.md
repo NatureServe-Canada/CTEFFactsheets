@@ -50,14 +50,19 @@ cp .env.example .env        # then edit .env
 ```
 
 ```ini
-PROVIDER=anthropic          # mock | anthropic | openai
+PROVIDER=gemini             # mock | anthropic | openai | gemini
 # MODEL=                    # blank uses the default per provider
-ANTHROPIC_API_KEY=sk-ant-...
+GEMINI_API_KEY=...
 ```
 
-Defaults: `anthropic` → `claude-opus-4-8`, `openai` → `gpt-4o-mini`. Switch
-`PROVIDER` between `mock`, `anthropic`, and `openai` and re-run — nothing else
-changes. **Never commit `.env`**; only `.env.example` (placeholders) is tracked.
+Defaults: `anthropic` → `claude-opus-4-8`, `openai` → `gpt-4o-mini`, `gemini` →
+`gemini-2.5-flash-lite` (lowest-cost tier — good for live testing). Switch
+`PROVIDER` between `mock`, `anthropic`, `openai`, and `gemini` and re-run —
+nothing else changes. **Never commit `.env`**; only `.env.example` (placeholders)
+is tracked.
+
+> Provider SDKs: official `anthropic`, `openai`, and Google `google-genai`
+> (the current unified Gen AI SDK; the legacy `google-generativeai` is not used).
 
 ## The data-contract slot
 

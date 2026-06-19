@@ -21,11 +21,13 @@ load_dotenv()
 _DEFAULT_MODELS = {
     "anthropic": "claude-opus-4-8",
     "openai": "gpt-4o-mini",
+    "gemini": "gemini-2.5-flash-lite",
     "mock": "mock",
 }
 _KEY_VARS = {
     "anthropic": "ANTHROPIC_API_KEY",
     "openai": "OPENAI_API_KEY",
+    "gemini": "GEMINI_API_KEY",
 }
 
 
@@ -61,13 +63,14 @@ def get_settings() -> Settings:
             )
     elif provider != "mock":
         raise RuntimeError(
-            f"Unknown PROVIDER '{provider}'. Use one of: mock, anthropic, openai."
+            f"Unknown PROVIDER '{provider}'. Use one of: mock, anthropic, openai, gemini."
         )
 
-    base_url = (
-        os.environ.get("ANTHROPIC_BASE_URL", "").strip()
-        if provider == "anthropic"
-        else os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip()
-    )
+    if provider == "anthropic":
+        base_url = os.environ.get("ANTHROPIC_BASE_URL", "").strip()
+    elif provider == "openai":
+        base_url = os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip()
+    else:
+        base_url = ""
     region = os.environ.get("AZURE_REGION", "").strip()
     return Settings(provider=provider, model=model, key=key, base_url=base_url, region=region)

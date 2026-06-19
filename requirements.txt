@@ -3,5 +3,6 @@
 # (see README "Install"). Install the project itself with: pip install -e .
 anthropic>=0.40
 openai>=1.40
+google-genai>=1.0
 python-dotenv>=1.0
 pytest>=8.0
