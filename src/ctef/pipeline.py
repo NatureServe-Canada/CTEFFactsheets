@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,17 +42,22 @@ def run_one(ecoregion_id: str) -> dict:
         "ecoregion_id": fdata.ecoregion_id,
         "ecoregion_name": fdata.ecoregion_name,
         "ecozone_name": fdata.ecozone_name,
-        "scenario": fdata.crosswalk.change_type,
+        "total_area_km2": fdata.total_area_km2,
+        "ecodistrict_count": len(fdata.ecodistrict_ids),
+        "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
+        "old_ecoregion": fdata.old_ecoregion,
         "slots": slots,
         "validation": {
             "passed": result.passed,
             "flagged": result.flagged,
             "regenerated_once": regenerated,
         },
+        "qa_notes": fdata.qa_notes,
         "provenance": {
             "provider": settings.provider,
             "model": settings.model,
             "generated_at": datetime.now(timezone.utc).isoformat(),
+            "data_status": fdata.status,
         },
     }
 
@@ -62,7 +68,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=None, help="output path (default: outputs/<id>.json)")
     args = parser.parse_args(argv)
 
-    record = run_one(args.ecoregion)
+    try:
+        record = run_one(args.ecoregion)
+    except ValueError as e:
+        # Bad input (e.g. unknown ecoregion) — caller's fault.
+        print(f"[ERROR] {e}", file=sys.stderr)
+        return 2
+    except Exception as e:
+        # Provider/network/transient failures (e.g. a 503) — surface cleanly, no traceback.
+        if os.environ.get("CTEF_DEBUG"):
+            raise
+        print(f"[ERROR] {type(e).__name__}: {e}", file=sys.stderr)
+        print("  (set CTEF_DEBUG=1 for a full traceback)", file=sys.stderr)
+        return 3
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = Path(args.out) if args.out else OUTPUT_DIR / f"{record['ecoregion_id']}.json"

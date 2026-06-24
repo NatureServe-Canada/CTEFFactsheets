@@ -1,0 +1,6 @@
+﻿Value,Legend,Class
+1,Negligible,>0-5
+2,Low,>5-10
+3,Medium,>10-20
+4,High,>20-30
+5,Very high,>30

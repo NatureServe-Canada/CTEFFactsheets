@@ -31,17 +31,25 @@ pip install -e .          # makes `python -m ctef.pipeline` work (src layout)
 
 ## Run
 
-The default provider is `mock` — it runs the whole pipeline **offline, with no API
-key**, producing deterministic slot text built only from the injected numbers (used
-for CI and smoke tests).
+The pipeline now runs on **Nadele's real ecodistrict tables**, rolled up
+deterministically to the requested ecoregion (by name). The default provider is `mock`
+— it runs the whole pipeline **offline, with no API key**, producing deterministic slot
+text built only from the rolled-up numbers (used for CI and smoke tests).
 
 ```bash
-python -m ctef.pipeline --ecoregion labrador_eco_01
+# offline (mock)
+python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
+
+# live, low-cost
+PROVIDER=gemini python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
 ```
 
-This writes a validated, auditable record to `outputs/labrador_eco_01.json`
-containing the three slots, the validation result, and provenance (provider, model,
-timestamp). Exit code is non-zero if validation flags an untraceable number.
+Writes a validated, auditable record to `outputs/<slug>.json` with the three slots, the
+validation result, roll-up provenance (per-metric source CSVs), `qa_notes`, and the
+generating provider/model. Exit codes: `0` pass, `1` validation flagged for human review,
+`2` bad input (e.g. unknown ecoregion), `3` provider/transient error (set `CTEF_DEBUG=1`
+for a traceback). The pilot batch is listed in `data/labrador/labrador_ecoregions.txt`;
+any ecoregion present in the lookup is accepted.
 
 ## Swapping providers (one `.env` change, no code change)
 
@@ -64,36 +72,55 @@ is tracked.
 > Provider SDKs: official `anthropic`, `openai`, and Google `google-genai`
 > (the current unified Gen AI SDK; the legacy `google-generativeai` is not used).
 
-## The data-contract slot
+## The roll-up (deterministic; the LLM never owns numbers)
 
-`src/ctef/datacontract.py` defines `FactsheetData` (metrics, crosswalk, source
-excerpts, comparisons). Phase 1 reads a hand-built placeholder,
-`data/labrador/sample_factsheet_data.json`, marked
-`"_status": "PLACEHOLDER — replace with Nadele tables"`. When the real tables
-arrive they replace **only that file** — every other module is unchanged. The model
-anticipates the ecodistrict → ecoregion → ecozone roll-up (`ecodistrict_ids`,
-`ecozone_name`) without implementing roll-up logic yet.
+`src/ctef/rollup.py` turns Nadele's per-ecodistrict ClORP metric tables into a
+per-ecoregion `FactsheetData`, following the rules in
+`data/labrador/tables/README_ClORP_ecodistrict_metrics_20260622.md` §6 exactly:
+
+- **Continuous** (MAT, MAP, …) → area-weighted mean (weight `area_from_cells_m2`) plus a
+  `min…max` range across districts. Medians / percentiles are never aggregated.
+- **Categorical** (land cover, …) → sum class areas, then divide by Σ`data_area_m2` (never
+  average `_prop`); classes decoded via the `*_class_columns.csv` legends.
+- **Total area** = Σ `Shape_Area` / 1e6 km². QA gaps (missing/sliver/no-coverage zones) are
+  surfaced in `qa_notes`, never silently zeroed.
+
+`src/ctef/datacontract.py` defines `FactsheetData` with `continuous: list[ContinuousMetric]`
+and `categorical: list[CategoricalMetric]`. The verified regression case
+("Alpine Arctic Torngat Mountains") is asserted in `tests/test_rollup.py`. The legacy
+`sample_factsheet_data.json` is retained only as a historical artifact.
+
+## Data (not committed)
+
+The ~14 MB metric tables under `data/labrador/tables/ecodistrict_metrics/` are git-ignored
+and pulled from the Teams `CTEF info` package (see `data/labrador/DATA_INVENTORY.md`). The
+lookup, manifest, and `reference/` CSVs are committed. `tests/test_rollup.py` skips cleanly
+when the metric tables are absent.
 
 ## Output slots
 
 A single provider call returns one JSON object; validation runs per slot:
 
-- `summary` — page-1 identity / distinguishing paragraph.
+- `summary` — page-1 identity / distinguishing paragraph (climate, terrain, land cover).
 - `at_a_glance` — 4–5 short distinguishing characteristics.
-- `change_since_1995` — boundary same/changed, by how much, what merged/split, why.
+- `change_since_1995` — **qualitative for now**: the authoritative new↔old crosswalk and
+  1995 parallel values are not yet delivered, so the slot states that the numeric
+  comparison is pending (no fabricated change figures). The slot is wired so the
+  quantitative narrative drops in unchanged when Nadele delivers the crosswalk.
 
-The master prompt (`prompts/master_prompt.md`) is country-wide and branches on
-`crosswalk.change_type` (`unchanged` / `merged` / `split` / `renamed`).
+The master prompt (`prompts/master_prompt.md`) is country-wide.
 
-## Number-fidelity validation
+## Number-fidelity validation (precision-aware)
 
-`src/ctef/validate.py` extracts every numeric token from each slot and asserts it
-traces to a number in the injected `metrics` / `comparisons` (or a crosswalk
-proportion, which may surface as a percentage). Formatting variants are tolerated by
-comparing numerically (`−1.3°C` ≡ `-1.3`; `45,000` ≡ `45000`; `0.6` ≡ `60%`). The
-only non-table number allowed is the structural baseline year **1995**. Any
-untraceable number is flagged and the run fails; the pipeline regenerates once, then
-surfaces the result for human review.
+`src/ctef/validate.py` extracts every numeric token from each slot and asserts it traces
+to a rolled-up authoritative value — every continuous `mean`/`min`/`max`, every categorical
+proportion (as fraction and ×100 percentage), the total area, and the ecodistrict count.
+Because real values are long floats that a model faithfully rounds, matching is
+**precision-aware**: a token passes iff some authoritative value, rounded to the token's own
+decimal precision, equals it (so `-6.07`/`-6.1`/`-6` all match `-6.0716`, and `32%` matches
+`31.99…`). Fabricated numbers match nothing at any precision and are flagged. Structural
+calendar references (`1995`, the documented `1995/96` framework) are allowed. Any flag fails
+the run; the pipeline regenerates once, then surfaces the result for human review.
 
 ## Security notes
 
@@ -104,10 +131,11 @@ surfaces the result for human review.
   fence-closing and instruction-like tokens before injecting them, and the
   number-fidelity validator is the hard backstop: even a successful injection cannot
   put a fabricated quantity into the output.
-- **Path traversal** — `ecoregion_id` is allowlisted (`^[A-Za-z0-9_-]+$`) and every
-  resolved file path is confirmed to stay inside `data/`.
-- **Supply chain** — a short, pinned dependency set (official `anthropic` + `openai`
-  SDKs, `python-dotenv`); no broad multi-provider shim.
+- **Input validation** — the `--ecoregion` name is allowlisted against the real `Ecoregion`
+  values in Nadele's lookup (unknown names fail loudly). It is used only to filter rows,
+  never to build a filesystem path, so there is no path-traversal surface.
+- **Supply chain** — a short, pinned dependency set (official `anthropic`, `openai`, and
+  Google `google-genai` SDKs + `python-dotenv`); no broad multi-provider shim.
 
 ## Tests
 

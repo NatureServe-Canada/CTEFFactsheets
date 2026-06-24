@@ -119,59 +119,62 @@ def _extract_fence(text: str, tag: str) -> str:
     return m.group(1) if m else ""
 
 
+def _fmt(metric: dict) -> str:
+    unit = metric.get("unit") or ""
+    return f"{metric['name']}: {metric['mean']}{(' ' + unit) if unit else ''}".strip()
+
+
 def _generate_mock(messages: list[dict]) -> str:
     user = "\n".join(m["content"] for m in messages if m["role"] == "user")
 
     try:
-        metrics = json.loads(_extract_fence(user, "authoritative_data") or "[]")
+        auth = json.loads(_extract_fence(user, "authoritative_data") or "{}")
     except json.JSONDecodeError:
-        metrics = []
+        auth = {}
     try:
-        comparisons = json.loads(_extract_fence(user, "comparisons") or "[]")
+        change = json.loads(_extract_fence(user, "change_context") or "{}")
     except json.JSONDecodeError:
-        comparisons = []
-    try:
-        crosswalk = json.loads(_extract_fence(user, "crosswalk") or "{}")
-    except json.JSONDecodeError:
-        crosswalk = {}
+        change = {}
 
-    at_a_glance = [
-        f"{m['name']}: {m['value']} {m['unit']}".strip() for m in metrics[:5]
-    ]
+    continuous = auth.get("continuous", [])
+    categorical = auth.get("categorical", [])
 
-    if metrics:
-        summary = (
-            "This ecoregion is characterised by a mean annual temperature of "
-            f"{metrics[0]['value']} {metrics[0]['unit']}".rstrip()
+    by_name = {c["name"]: c for c in continuous}
+    featured = [
+        by_name[n]
+        for n in ("Mean annual temperature", "Mean annual precipitation", "Growing degree-days", "Elevation")
+        if n in by_name
+    ] or continuous[:4]
+
+    at_a_glance = [_fmt(c) for c in featured]
+    if categorical and categorical[0].get("classes"):
+        top = categorical[0]["classes"][0]
+        at_a_glance.append(
+            f"{categorical[0]['name']} dominated by {top['label']} ({top['percent']}%)"
         )
-        if len(metrics) > 1:
-            summary += (
-                f" and {metrics[1]['name'].lower()} of "
-                f"{metrics[1]['value']} {metrics[1]['unit']}".rstrip()
-            )
+    at_a_glance = at_a_glance[:5]
+
+    if continuous:
+        c0 = continuous[0]
+        summary = f"This ecoregion has a {c0['name'].lower()} of {_fmt(c0).split(': ', 1)[1]}"
+        if len(continuous) > 1:
+            c1 = continuous[1]
+            summary += f" and {c1['name'].lower()} of {_fmt(c1).split(': ', 1)[1]}"
         summary += "."
     else:
-        summary = "No authoritative metrics were provided."
+        summary = "No authoritative metrics were available for this ecoregion."
 
-    parts: list[str] = []
-    change_type = crosswalk.get("change_type", "unchanged")
-    if change_type == "unchanged":
-        parts.append("The ecoregion boundary is unchanged since 1995.")
-    else:
-        props = crosswalk.get("proportions", {})
-        if props:
-            share = ", ".join(
-                f"{int(round(float(v) * 100))}% {k}" for k, v in props.items()
-            )
-        else:
-            share = ", ".join(crosswalk.get("old_names", []))
-        parts.append(f"Since 1995 the boundary was {change_type} ({share}).")
-    for c in comparisons:
-        parts.append(
-            f"{c['metric_name']} moved from {c['value_1995']} to "
-            f"{c['value_now']} ({c['pct_change']})."
+    old = change.get("old_ecoregion_1995")
+    if old:
+        change_since_1995 = (
+            f'This area was previously delineated within "{old}" in the 1995 framework; '
+            "the numeric old-versus-new comparison is pending the authoritative crosswalk."
         )
-    change_since_1995 = " ".join(parts)
+    else:
+        change_since_1995 = (
+            "A numeric comparison with the 1995 framework is pending delivery of the "
+            "authoritative crosswalk."
+        )
 
     return json.dumps(
         {

@@ -1,0 +1,17 @@
+# Labrador-mainland ecoregions (pilot batch) — new draft hierarchy (polygon v8.3 / point v23).
+# All NL-province ecoregions EXCEPT the island "Atlantic Highlands and Islands" ecozone.
+# Match against the `Ecoregion` field in tables/Ecodistrict_ply83_pnt23.csv. Torngat = first verified case.
+Alpine Arctic Torngat Mountains
+Boreal Woodland Torngat Mountains
+Kingurutik-Fraser
+Labrador Coastal Barrens
+McPhayden Plateau
+Michikamau-Smallwood
+Eagle Plateau – Mealy Mountains
+Lake Melville
+Mecatina River
+Nipishish-Goose
+Paradise River
+# Cross-border (mostly Quebec) — confirm Labrador membership with Nadele/JP before including:
+# Nord-du-Québec Central Plateau
+# Middle and Lower Côte-Nord Plateau

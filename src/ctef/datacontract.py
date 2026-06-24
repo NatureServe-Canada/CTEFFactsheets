@@ -1,44 +1,66 @@
-"""Data contract for one ecoregion's factsheet inputs (brief §3).
+"""Data contract for one ecoregion's factsheet inputs (Build 02 — real roll-up).
 
-This is the seam that lets the pipeline be built and tested before Nadele's real
-tables arrive: everything downstream consumes ``FactsheetData``. When the real
-tables land they replace ``data/labrador/sample_factsheet_data.json`` and nothing
-else changes.
+Everything downstream consumes ``FactsheetData``. Build 02 replaces the scalar
+placeholder ``Metric`` with the structures the real ecodistrict roll-up produces:
 
-Design notes
-------------
-* ``Metric.value`` and ``ComparisonPair`` values are kept as **strings** so the
-  exact authoritative formatting (e.g. "-1.3", "45,000", "−5.3%") is preserved
-  verbatim. The number-fidelity validator normalises for comparison; storage
-  stays faithful to the table.
-* The ecodistrict -> ecoregion -> ecozone roll-up is anticipated in the model
-  only (``ecodistrict_ids`` + ``ecozone_name``); Phase 1 implements no roll-up
-  logic.
+* ``ContinuousMetric`` — an area-weighted mean plus a min…max range (e.g. MAT, MAP).
+* ``CategoricalMetric`` — class composition (e.g. land cover), each a ``ClassShare``.
+
+Numbers are stored at **full precision**; display rounding happens only at the prompt
+boundary (``prompt.py``) and the number-fidelity validator (``validate.py``) matches
+precision-aware, so faithful model rounding is accepted while fabrications are caught.
+
+``crosswalk`` and ``comparisons`` are kept for forward-compatibility but stay empty/None
+until Nadele delivers the authoritative new<->old crosswalk and 1995 parallel values;
+``old_ecoregion`` seeds the qualitative "change since 1995" slot in the meantime.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, Optional
 
 ChangeType = Literal["unchanged", "merged", "split", "renamed"]
 
 
 @dataclass
-class Metric:
-    """One authoritative number. ``source`` is always a Nadele table id."""
+class ClassShare:
+    """One class of a categorical variable within an ecoregion."""
+
+    label: str
+    proportion: float  # 0..1, of mapped/data-covered area
+    area_m2: float
+
+
+@dataclass
+class ContinuousMetric:
+    """An area-weighted continuous variable rolled up to the ecoregion."""
 
     name: str
-    value: str
     unit: str
+    mean: Optional[float]
+    min: Optional[float]
+    max: Optional[float]
+    source: str  # originating CSV (audit trail)
+    coverage: Optional[float] = None  # Σ area_from_cells / Σ zone_area — QA flag
+    qa_note: str = ""
+
+
+@dataclass
+class CategoricalMetric:
+    """A categorical variable's class composition, sorted by descending share."""
+
+    name: str
+    classes: list[ClassShare]
     source: str
+    coverage: Optional[float] = None
+    qa_note: str = ""
 
 
 @dataclass
 class CrosswalkRecord:
-    """The new<->old change ledger for one ecoregion."""
-
     new_id: str
     new_name: str
     old_names: list[str]
@@ -49,7 +71,7 @@ class CrosswalkRecord:
 
 @dataclass
 class SourceExcerpt:
-    """Style / qualitative material only — no numbers are ever trusted from here."""
+    """Style / qualitative material only — numbers are never trusted from here."""
 
     text: str
     document: str
@@ -58,7 +80,7 @@ class SourceExcerpt:
 
 @dataclass
 class ComparisonPair:
-    """Old (1995) vs new value for one metric."""
+    """Old (1995) vs new value for one metric (unused until the parallel set arrives)."""
 
     metric_name: str
     value_1995: str
@@ -71,31 +93,52 @@ class FactsheetData:
     ecoregion_id: str
     ecoregion_name: str
     ecozone_name: str
-    metrics: list[Metric]
-    crosswalk: CrosswalkRecord
-    excerpts: list[SourceExcerpt]
-    comparisons: list[ComparisonPair]
-    # Roll-up anticipation only (no Phase-1 logic).
+    continuous: list[ContinuousMetric] = field(default_factory=list)
+    categorical: list[CategoricalMetric] = field(default_factory=list)
+    excerpts: list[SourceExcerpt] = field(default_factory=list)
+    comparisons: list[ComparisonPair] = field(default_factory=list)
+    crosswalk: Optional[CrosswalkRecord] = None
+    old_ecoregion: str = ""  # qualitative change seed (verified cases only)
+    qa_notes: list[str] = field(default_factory=list)
     ecodistrict_ids: list[str] = field(default_factory=list)
-    # Carries the PLACEHOLDER marker on sample data.
+    total_area_km2: Optional[float] = None
     status: str = ""
 
 
+def slugify(name: str) -> str:
+    """Filesystem-safe id from an ecoregion name."""
+    return re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
+
+
 # ---------------------------------------------------------------------------
-# (De)serialisation — explicit, so unexpected keys fail loudly rather than
-# silently flowing into the prompt.
+# (De)serialisation — tolerant: unknown keys (e.g. the legacy "metrics") are
+# ignored, new fields default to empty, so old fixtures still load.
 # ---------------------------------------------------------------------------
 
 def from_dict(d: dict) -> FactsheetData:
+    cw = d.get("crosswalk")
     return FactsheetData(
         ecoregion_id=d["ecoregion_id"],
         ecoregion_name=d["ecoregion_name"],
         ecozone_name=d["ecozone_name"],
-        metrics=[Metric(**m) for m in d.get("metrics", [])],
-        crosswalk=CrosswalkRecord(**d["crosswalk"]),
+        continuous=[ContinuousMetric(**c) for c in d.get("continuous", [])],
+        categorical=[
+            CategoricalMetric(
+                name=c["name"],
+                classes=[ClassShare(**s) for s in c.get("classes", [])],
+                source=c.get("source", ""),
+                coverage=c.get("coverage"),
+                qa_note=c.get("qa_note", ""),
+            )
+            for c in d.get("categorical", [])
+        ],
         excerpts=[SourceExcerpt(**e) for e in d.get("excerpts", [])],
         comparisons=[ComparisonPair(**c) for c in d.get("comparisons", [])],
+        crosswalk=CrosswalkRecord(**cw) if cw else None,
+        old_ecoregion=d.get("old_ecoregion", ""),
+        qa_notes=list(d.get("qa_notes", [])),
         ecodistrict_ids=list(d.get("ecodistrict_ids", [])),
+        total_area_km2=d.get("total_area_km2"),
         status=d.get("_status", d.get("status", "")),
     )
 
@@ -105,10 +148,23 @@ def to_dict(f: FactsheetData) -> dict:
         "ecoregion_id": f.ecoregion_id,
         "ecoregion_name": f.ecoregion_name,
         "ecozone_name": f.ecozone_name,
-        "metrics": [vars(m) for m in f.metrics],
-        "crosswalk": vars(f.crosswalk),
+        "total_area_km2": f.total_area_km2,
+        "continuous": [vars(c) for c in f.continuous],
+        "categorical": [
+            {
+                "name": c.name,
+                "source": c.source,
+                "coverage": c.coverage,
+                "qa_note": c.qa_note,
+                "classes": [vars(s) for s in c.classes],
+            }
+            for c in f.categorical
+        ],
         "excerpts": [vars(e) for e in f.excerpts],
         "comparisons": [vars(c) for c in f.comparisons],
+        "crosswalk": vars(f.crosswalk) if f.crosswalk else None,
+        "old_ecoregion": f.old_ecoregion,
+        "qa_notes": list(f.qa_notes),
         "ecodistrict_ids": list(f.ecodistrict_ids),
     }
     if f.status:

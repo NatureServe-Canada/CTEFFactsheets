@@ -16,3 +16,9 @@ dist/
 # Generated factsheet text — keep the folder, ignore contents
 outputs/*
 !outputs/.gitkeep
+
+# Heavy data pulled from Teams, not tracked (source path in DATA_INVENTORY.md):
+#   - ecodistrict metric tables (~14 MB)
+#   - parks-ecoregion source PDFs (~7.6 MB; PDF parsing deferred)
+data/labrador/tables/ecodistrict_metrics/
+data/labrador/sources/parks_ecoregions/*.pdf

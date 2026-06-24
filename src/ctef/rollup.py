@@ -1,0 +1,288 @@
+"""Deterministic ecodistrict -> ecoregion roll-up (Build 02).
+
+Turns Nadele's per-ecodistrict ClORP metric tables into a per-ecoregion
+``FactsheetData``, following the aggregation rules in
+``tables/README_ClORP_ecodistrict_metrics_20260622.md`` §6 exactly:
+
+* Continuous -> area-weighted mean (weight ``area_from_cells_m2``); range = min(min)…max(max).
+  Medians / percentile thresholds are never aggregated.
+* Categorical -> sum class areas, then divide by Σ ``data_area_m2`` (never average ``_prop``).
+* Total area -> Σ ``Shape_Area`` (m²) / 1e6 km².
+
+The LLM never owns numbers — this module is the deterministic producer; everything is
+traceable to a source CSV named on each metric.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import unicodedata
+from functools import lru_cache
+from pathlib import Path
+
+from .datacontract import (
+    CategoricalMetric,
+    ClassShare,
+    ContinuousMetric,
+    FactsheetData,
+    slugify,
+)
+
+DATA_ROOT = (Path(__file__).resolve().parents[2] / "data" / "labrador").resolve()
+TABLES = DATA_ROOT / "tables"
+METRICS_DIR = TABLES / "ecodistrict_metrics"
+LOOKUP = TABLES / "Ecodistrict_ply83_pnt23.csv"
+MANIFEST = DATA_ROOT / "labrador_ecoregions.txt"
+
+# (csv var, display name, unit). Units are cosmetic (prose only); "" where not
+# meaningfully unit-bearing.
+CONTINUOUS: list[tuple[str, str, str]] = [
+    ("MAT", "Mean annual temperature", "°C"),
+    ("MWMT", "Mean warmest-month temperature", "°C"),
+    ("MCMT", "Mean coldest-month temperature", "°C"),
+    ("MAP", "Mean annual precipitation", "mm"),
+    ("MSP", "Mean summer precipitation", "mm"),
+    ("DD_0", "Chilling degree-days", "degree-days"),
+    ("DD5", "Growing degree-days", "degree-days"),
+    ("CMI", "Climate moisture index", "mm"),
+    ("CMD", "Climatic moisture deficit", "mm"),
+    ("RH", "Mean annual relative humidity", "%"),
+    ("TD", "Continentality (temperature difference)", "°C"),
+    ("Tave_wt", "Mean winter temperature", "°C"),
+    ("Tave_sp", "Mean spring temperature", "°C"),
+    ("Tave_sm", "Mean summer temperature", "°C"),
+    ("Tave_at", "Mean autumn temperature", "°C"),
+    ("PPT_wt", "Winter precipitation", "mm"),
+    ("PPT_sp", "Spring precipitation", "mm"),
+    ("PPT_sm", "Summer precipitation", "mm"),
+    ("PPT_at", "Autumn precipitation", "mm"),
+    ("Slope90", "Slope gradient", ""),
+    ("TRI90", "Terrain ruggedness index", ""),
+    ("VD300", "Valley depth", "m"),
+    ("DevBroad", "Broad-scale elevation deviation", "m"),
+    ("Elev", "Elevation", "m"),
+]
+CATEGORICAL: list[tuple[str, str]] = [
+    ("Landcov", "Land cover"),
+    ("LandReg", "Land cover register"),
+    ("Surf", "Surficial geology"),
+    ("Gice", "Ground ice abundance"),
+    ("BedGeo", "Bedrock geology"),
+    ("GeoMor90", "Geomorphon terrain form"),
+]
+
+# Verified new -> old (1995/96) ecoregion name. Others stay blank pending Nadele's
+# authoritative crosswalk — we never guess a mapping.
+OLD_ECOREGION: dict[str, str] = {
+    "Alpine Arctic Torngat Mountains": "Alpine Tundra (Torngat)",
+}
+
+
+def _read_csv(path: Path) -> list[dict]:
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def _norm(name: str) -> str:
+    """Normalise an ecoregion name for resilient matching (NFC, dash + whitespace)."""
+    s = unicodedata.normalize("NFC", name or "")
+    s = s.replace("–", "-").replace("—", "-")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _f(v) -> float | None:
+    v = (v or "").strip() if isinstance(v, str) else v
+    if v in (None, ""):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+@lru_cache(maxsize=1)
+def _lookup_rows() -> list[dict]:
+    return _read_csv(LOOKUP)
+
+
+@lru_cache(maxsize=1)
+def _name_index() -> dict[str, str]:
+    """Normalised name -> canonical Ecoregion string from the lookup."""
+    idx: dict[str, str] = {}
+    for r in _lookup_rows():
+        idx.setdefault(_norm(r["Ecoregion"]), r["Ecoregion"])
+    return idx
+
+
+def valid_ecoregion_names() -> set[str]:
+    return set(_name_index().values())
+
+
+def resolve_name(name: str) -> str | None:
+    return _name_index().get(_norm(name))
+
+
+def load_manifest() -> list[str]:
+    if not MANIFEST.exists():
+        return []
+    out = []
+    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s and not s.startswith("#"):
+            out.append(s)
+    return out
+
+
+@lru_cache(maxsize=None)
+def _metric_table(var: str) -> dict[str, dict]:
+    path = METRICS_DIR / f"{var}_ecodistrict_metrics.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"Missing metric table for {var}: {path}")
+    return {r["LINKID"]: r for r in _read_csv(path)}
+
+
+@lru_cache(maxsize=None)
+def _class_columns(var: str) -> list[dict]:
+    return _read_csv(METRICS_DIR / f"{var}_class_columns.csv")
+
+
+def _class_label(col: dict) -> str:
+    lbl = (col.get("class_label") or "").strip()
+    if not lbl or lbl.isdigit():
+        lbl = f"class {col.get('class_value', '?')}"
+    return lbl.replace("_", " ")
+
+
+def _rollup_continuous(var: str, name: str, unit: str, linkids: tuple[str, ...]) -> ContinuousMetric:
+    table = _metric_table(var)
+    num = den = cov_data = cov_zone = 0.0
+    mins: list[float] = []
+    maxs: list[float] = []
+    no_data: list[str] = []
+    for lid in linkids:
+        r = table.get(lid)
+        if r is None:
+            no_data.append(lid)
+            continue
+        mean = _f(r.get("mean"))
+        w = _f(r.get("area_from_cells_m2"))
+        if mean is not None and w:  # excludes 0/blank weight (missing/backstop zones)
+            num += mean * w
+            den += w
+        else:
+            no_data.append(lid)
+        mn, mx = _f(r.get("min")), _f(r.get("max"))
+        if mn is not None:
+            mins.append(mn)
+        if mx is not None:
+            maxs.append(mx)
+        if w:
+            cov_data += w
+        zone = _f(r.get("zone_area_m2"))
+        if zone:
+            cov_zone += zone
+    mean_region = (num / den) if den else None
+    qa = ""
+    if mean_region is None:
+        qa = "no raster data in any district"
+    elif no_data:
+        qa = f"{len(no_data)} of {len(linkids)} district(s) had no data ({', '.join(sorted(set(no_data)))})"
+    return ContinuousMetric(
+        name=name,
+        unit=unit,
+        mean=mean_region,
+        min=(min(mins) if mins else None),
+        max=(max(maxs) if maxs else None),
+        source=f"{var}_ecodistrict_metrics.csv",
+        coverage=(cov_data / cov_zone) if cov_zone else None,
+        qa_note=qa,
+    )
+
+
+def _rollup_categorical(var: str, name: str, linkids: tuple[str, ...]) -> CategoricalMetric:
+    table = _metric_table(var)
+    cols = _class_columns(var)
+    sum_data = sum_zone = 0.0
+    class_area: dict[str, float] = {}
+    class_label: dict[str, str] = {}
+    no_cov: list[str] = []
+    for lid in linkids:
+        r = table.get(lid)
+        if r is None:
+            continue
+        da = _f(r.get("data_area_m2")) or 0.0
+        zone = _f(r.get("zone_area_m2")) or 0.0
+        sum_data += da
+        sum_zone += zone
+        if da <= 0:
+            no_cov.append(lid)
+        for c in cols:
+            val = _f(r.get(c["area_field"]))
+            if val:
+                key = c["class_value"]
+                class_area[key] = class_area.get(key, 0.0) + val
+                class_label[key] = _class_label(c)
+    classes: list[ClassShare] = []
+    if sum_data > 0:
+        for key, area in class_area.items():
+            if area > 0:
+                classes.append(ClassShare(label=class_label[key], proportion=area / sum_data, area_m2=area))
+        classes.sort(key=lambda s: -s.proportion)
+    qa = ""
+    if no_cov:
+        qa = f"{len(no_cov)} district(s) have no mapped coverage ({', '.join(sorted(set(no_cov)))})"
+    return CategoricalMetric(
+        name=name,
+        classes=classes,
+        source=f"{var}_ecodistrict_metrics.csv",
+        coverage=(sum_data / sum_zone) if sum_zone else None,
+        qa_note=qa,
+    )
+
+
+def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
+    """Roll the ecodistrict metrics up to one ecoregion. Raises ValueError if unknown."""
+    canonical = resolve_name(ecoregion_name)
+    if canonical is None:
+        raise ValueError(
+            f"Unknown ecoregion {ecoregion_name!r}: not present in {LOOKUP.name}."
+        )
+    rows = [r for r in _lookup_rows() if r["Ecoregion"] == canonical]
+    linkids = tuple(r["LINKID"] for r in rows)
+    ecozones = sorted({r["Ecozone"] for r in rows if r.get("Ecozone")})
+    total_area_km2 = sum((_f(r.get("Shape_Area")) or 0.0) for r in rows) / 1e6
+
+    continuous = [
+        m
+        for var, name, unit in CONTINUOUS
+        if (m := _rollup_continuous(var, name, unit, linkids)).mean is not None
+    ]
+    categorical = [
+        c for var, name in CATEGORICAL if (c := _rollup_categorical(var, name, linkids)).classes
+    ]
+
+    qa_notes: list[str] = []
+    for m in continuous:
+        if m.qa_note:
+            qa_notes.append(f"{m.name}: {m.qa_note}")
+    for c in categorical:
+        if c.qa_note:
+            qa_notes.append(f"{c.name}: {c.qa_note}")
+        if c.name.startswith("Ground ice"):
+            qa_notes.append(
+                "Ground ice is shown where mapped; absence is not evidence of zero ground ice."
+            )
+
+    return FactsheetData(
+        ecoregion_id=slugify(canonical),
+        ecoregion_name=canonical,
+        ecozone_name=ecozones[0] if len(ecozones) == 1 else "; ".join(ecozones),
+        continuous=continuous,
+        categorical=categorical,
+        old_ecoregion=OLD_ECOREGION.get(canonical, ""),
+        qa_notes=qa_notes,
+        ecodistrict_ids=list(linkids),
+        total_area_km2=round(total_area_km2, 1),
+        status="Draft roll-up from Nadele's ecodistrict metrics (pilot).",
+    )

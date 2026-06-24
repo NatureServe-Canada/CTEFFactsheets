@@ -1,0 +1,27 @@
+ULABEL1,Material,Expression,UTYPE1_Desc,Drainage,Texture,Expression_Desc,Surf_Group,Surf_Group_Code
+R,R,,Bedrock - Undifferentiated,rapid,crystalline,bedrock controlled,Bedrock,1
+Wv,W,v,Weathered bedrock or regolith - Veneer,rapid,coarse,bedrock controlled,Bedrock,1
+W,W,,Weathered bedrock or regolith - Undifferentiated,rapid,coarse,bedrock controlled,Bedrock,1
+V,V,,Volcanic deposits - Undifferentiated,rapid,crystalline,bedrock controlled,Bedrock,1
+Lo,L,o,Lacustrine sediments - Offshore sediments,poor,fine,plain,Fine_Poorly_Drained,2
+Ln,L,n,Lacustrine sediments - Littoral and nearshore sediments,poor to imperfect,medium to fine,plain,Fine_Poorly_Drained,2
+GLn,GL,n,Glaciolacustrine sediments - Littoral and nearshore sediments,poor to imperfect,medium to fine,plain,Fine_Poorly_Drained,2
+GLo,GL,o,Glaciolacustrine sediments - Offshore sediments,poort,fine,plain,Fine_Poorly_Drained,2
+O,O,,Organic deposits - Undifferentiated deposits,very poor to imperfect,organic,plain,Fine_Poorly_Drained,2
+GMo,GM,o,Glaciomarine sediments - Offshore sediments,poor,fine,plain,Fine_Poorly_Drained,2
+GMn,GM,n,Glaciomarine sediments - Littoral and nearshore sediments,poor to imperfect,medium to fine,plain,Fine_Poorly_Drained,2
+GMv,GM,v,Glaciomarine sediments - Veneer,poor,fine,plain,Fine_Poorly_Drained,2
+Mo,M,o,Marine sediments - Offshore sediments,poor,fine,plain,Fine_Poorly_Drained,2
+Mn,M,n,Marine sediments - Littoral and nearshore sediments,poor,medium to fine,plain,Fine_Poorly_Drained,2
+GFp,GF,p,Glaciofluvial sediments - Outwash plain sediments,well,coarse,plain,Coarse_Well_Drained,3
+A,A,,Alluvial sediments - Undifferentiated sediments,well,fine,plain,Coarse_Well_Drained,3
+GFc,GF,c,Glaciofluvial sediments - Ice-contact sediments,well to moderate,medium to fine,plain,Coarse_Well_Drained,3
+Tb,T,b,Glacial sediments - Blanket,moderate,fine,undulating/rolling/hummmocky,Glacial_Till,4
+Tm,T,m,Glacial sediments - Moraine complex,moderate,medium to fine,undulating/rolling/hummmocky,Glacial_Till,4
+Tv,T,v,Glacial sediments - Veneer,moderate,medium to fine,undulating/rolling/hummmocky,Glacial_Till,4
+Th,T,h,Glacial sediments - Hummocky till,moderate,medium to fine,undulating/rolling/hummmocky,Glacial_Till,4
+E,E,,Eolian sediments - Undifferentiated sediments,moderate to well,medium to fine,undulating/rolling/hummmocky,Glacial_Till,4
+C,C,,Colluvial and mass-wasting deposits - Undifferentiated deposits,well,medium,slope,Glacial_Till,4
+Cv,C,v,Colluvial and mass-wasting deposits - Veneer,well,medium,slope,Glacial_Till,4
+Tm,T,m,Glacial sediments - Moraine complex,moderate,medium to fine,undulating/rolling/hummmocky,Glacial_Till,4
+I,I,I,Glacial Ice or Snowpack - Snowpacks,n/a,ice,n/a,NA,NA

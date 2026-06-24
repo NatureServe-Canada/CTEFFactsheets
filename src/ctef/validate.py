@@ -1,14 +1,14 @@
-"""Number-fidelity validation — the auditability backbone (brief §5).
+"""Number-fidelity validation — the auditability backbone (Build 02, precision-aware).
 
-Extract every numeric token from each generated slot and assert it traces to a
-number in the injected ``metrics`` / ``comparisons`` (or a crosswalk proportion).
-Formatting variants are tolerated by comparing numerically (e.g. ``−1.3°C`` ≡
-``-1.3``; ``45,000`` ≡ ``45000``; ``0.6`` ≡ ``60%``). Any untraceable number is
-flagged and the slot fails.
+Real rolled-up values are long floats; a faithful model rounds them ("-6.07" -> "-6.1",
+"31.99%" -> "32%"). So instead of exact float-set membership we match **precision-aware**:
+a number the model emits passes iff some authoritative value, rounded to the model's own
+decimal precision, equals it. Fabricated / unsourced numbers still fail (they match no
+authoritative value at any precision).
 
-The only non-table numbers allowed are *structural*: the baseline year 1995, which
-is intrinsic to the whole exercise (and to the ``change_since_1995`` slot name),
-not a datum.
+Allowed numbers = every continuous mean/min/max, every categorical proportion (as both a
+0..1 fraction and a ×100 percentage), the total area, the ecodistrict count, plus the
+structural baseline year 1995.
 """
 
 from __future__ import annotations
@@ -18,45 +18,59 @@ from dataclasses import dataclass, field
 
 from .datacontract import FactsheetData
 
-# Capture signed integers/decimals with optional thousands separators and a
-# Unicode-minus alternative.
 _NUM_RE = re.compile(r"[-−+]?\d[\d,]*(?:\.\d+)?")
-_STRUCTURAL = {1995.0}
+# Calendar references intrinsic to the exercise, not ecological data: the prior
+# framework is documented as "1995/96" (see DATA_INVENTORY.md), so 1995, 1996 and
+# the bare "96" of "1995/96" are structural, not fabricated quantities.
+_STRUCTURAL = {1995.0, 1996.0, 96.0}
+_EPS = 1e-9
 
 
-def _to_float(token: str):
+def _parse(token: str):
+    """Return (value, decimals) for a numeric token, or None."""
     t = token.replace("−", "-").replace("–", "-").replace(",", "").lstrip("+")
     try:
-        return round(float(t), 6)
+        value = float(t)
     except ValueError:
         return None
+    decimals = len(t.split(".", 1)[1]) if "." in t else 0
+    return value, decimals
 
 
-def numbers_in(text: str) -> list[tuple[str, float]]:
-    out: list[tuple[str, float]] = []
+def numbers_in(text: str) -> list[tuple[str, float, int]]:
+    out: list[tuple[str, float, int]] = []
     for tok in _NUM_RE.findall(text or ""):
-        v = _to_float(tok)
-        if v is not None:
-            out.append((tok, v))
+        parsed = _parse(tok)
+        if parsed is not None:
+            out.append((tok, parsed[0], parsed[1]))
     return out
+
+
+def _add_incidental(allowed: set[float], text: str) -> None:
+    """Allow any digit we ourselves inject via a name/unit/label (e.g. '5' in a
+    variable name) — the model echoing it is faithful, not a fabricated quantity."""
+    for _, val, _ in numbers_in(text):
+        allowed.add(val)
 
 
 def allowed_numbers(data: FactsheetData) -> set[float]:
     allowed: set[float] = set(_STRUCTURAL)
-    for m in data.metrics:
-        for _, v in numbers_in(m.value):
-            allowed.add(v)
-    for c in data.comparisons:
-        for field_val in (c.value_1995, c.value_now, c.pct_change):
-            for _, v in numbers_in(field_val):
-                allowed.add(v)
-    for p in data.crosswalk.proportions.values():
-        try:
-            f = round(float(p), 6)
-        except (TypeError, ValueError):
-            continue
-        allowed.add(f)
-        allowed.add(round(f * 100, 6))  # proportion may surface as a percentage
+    for m in data.continuous:
+        for v in (m.mean, m.min, m.max):
+            if v is not None:
+                allowed.add(float(v))
+        _add_incidental(allowed, m.name)
+        _add_incidental(allowed, m.unit)
+    for c in data.categorical:
+        _add_incidental(allowed, c.name)
+        for s in c.classes:
+            allowed.add(float(s.proportion))
+            allowed.add(float(s.proportion) * 100.0)
+            _add_incidental(allowed, s.label)
+    if data.total_area_km2 is not None:
+        allowed.add(float(data.total_area_km2))
+    if data.ecodistrict_ids:
+        allowed.add(float(len(data.ecodistrict_ids)))
     return allowed
 
 
@@ -76,7 +90,11 @@ def validate_slots(slots: dict, data: FactsheetData) -> ValidationResult:
     allowed = allowed_numbers(data)
     flagged: dict[str, list[str]] = {}
     for name, value in slots.items():
-        bad = [tok for tok, v in numbers_in(_slot_text(value)) if v not in allowed]
+        bad = [
+            tok
+            for tok, val, dec in numbers_in(_slot_text(value))
+            if not any(abs(round(a, dec) - val) < _EPS for a in allowed)
+        ]
         if bad:
             flagged[name] = bad
     return ValidationResult(passed=(len(flagged) == 0), flagged=flagged)

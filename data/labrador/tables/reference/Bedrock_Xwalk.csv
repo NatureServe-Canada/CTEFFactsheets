@@ -1,0 +1,49 @@
+SUBRXTP,Carbonate_Present,Produces_high_pH_soils,Produces_low_pH_soils,Bedrock_Group,Bedrock_Group_Code
+carbonate,High,Yes,No,High_Carbonate,3
+evaporite,High,Yes,No,High_Carbonate,3
+marble,High,Yes,No,High_Carbonate,3
+anorthosite,Low,Low,Yes,Low_pH,2
+bimodal volcanic rocks,Low,Low,Yes,Low_pH,3
+charnockite,Low,Low,Yes,Low_pH,2
+conglomerate and sandstone,Low,Low,Yes,Low_pH,1
+felsic and mafic intrusive rocks,Low,Low,Yes,Low_pH,2
+felsic volcanic rocks,Low,Low,Yes,Low_pH,3
+felsic-intermediate volcanic rocks,Low,Low,Yes,Low_pH,2
+felsite,Low,Low,Yes,Low_pH,1
+gabbro-anorthosite,Low,Low,Yes,Low_pH,2
+"granodiorite, quartz diorite",Low,Low,Yes,Low_pH,2
+intermediate volcanic rocks,Low,Low,Yes,Low_pH,2
+mafic and ultramafic intrusive rocks,Very Low,No,Yes,Low_pH,2
+mafic gneiss,Low,Low,Yes,Low_pH,2
+"mafic intrusive rocks-diorite, gabbro",Low,Low,Yes,Low_pH,2
+mafic volcanic rocks,Low,Low,Yes,Low_pH,2
+medium-grade gneiss,Low,Low,Yes,Low_pH,2
+oceanic mafic volcanic rocks,Low,Low,Yes,Low_pH,2
+orthogneiss,Low,Low,Yes,Low_pH,2
+paragneiss,Low,Low,Yes,Low_pH,2
+paragneiss-orthogneiss,Low,Low,Yes,Low_pH,1
+"quartz monzonite, granite",Low,Low,Yes,Low_pH,2
+rapakivi granite,Low,Low,Yes,Low_pH,3
+sedimentary and volcanic gneiss,Low,Low,Yes,Low_pH,3
+"syenite, monzodiorite",Low,Low,Yes,Low_pH,2
+syenitic gneiss,Low,Low,Yes,Low_pH,3
+tonalite,Low,Low,Yes,Low_pH,2
+"two mica granite, diatexite",Low,Low,Yes,Low_pH,2
+ultramafic intrusive rocks,Very Low,No,Yes,Low_pH,2
+ultramafic melange,Very Low,No,Yes,Low_pH,2
+undivided gneiss,Low,Low,Yes,Low_pH,2
+undivided granitoid rocks,Low,Low,Yes,Low_pH,3
+undivided volcanic rocks,Low,Low,Yes,Low_pH,2
+volcanic gneiss,Low,Low,Yes,Low_pH,2
+alkaline gabbro and syenite,Low to Moderate,Possible,Possible,Variable_Conditions,2
+alkaline intrusive rocks,Low to Moderate,Possible,Possible,Variable_Conditions,2
+alkaline volcanic rocks,Low to Moderate,Possible,Possible,Variable_Conditions,2
+bimodal alkaline volcanic rocks,Low to Moderate,Possible,Possible,Variable_Conditions,2
+coarse clastic sediments and alkaline volcanic rocks,Possible,Possible,Possible,Variable_Conditions,2
+melange,Variable,Variable,Variable,Variable_Conditions,2
+nonmarine sedimentary rocks,Possible,Possible,Possible,Variable_Conditions,2
+offshelf miogeoclinal rocks,Possible,Possible,Possible,Variable_Conditions,3
+sedimentary and mafic volcanic rocks,Possible,Possible,Possible,Variable_Conditions,3
+undivided sedimentary and volcanic rocks,Possible,Possible,Possible,Variable_Conditions,2
+undivided sedimentary rocks,Possible,Possible,Possible,Variable_Conditions,3
+unknown,Unknown,Unknown,Unknown,NA,0
