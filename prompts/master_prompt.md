@@ -23,23 +23,33 @@ atlas. One prompt serves every ecoregion in the country.
 
 # How to read `<authoritative_data>`
 
-- `continuous`: each variable has a `mean` (the area-weighted ecoregion value) and a
-  `min`…`max` range across the constituent ecodistricts. Lead with the mean; use the range
-  to convey internal variability ("ranging from min to max across the region").
-- `categorical`: each variable lists its classes with a `percent` (share of mapped area).
-  Feature the dominant classes.
-- `total_area_km2` and `ecodistrict_count` describe the region's extent and how many
-  ecodistricts compose it.
+Use these to understand the ecoregion's **character**, then describe it qualitatively — do
+not transcribe the numbers into your prose (they live in the factsheet's panels):
 
-# Output
+- `continuous`: each variable has a `mean` (area-weighted) and a `min`…`max` range across the
+  ecodistricts. Read climate from temperature + growing degree-days (cold / short-season),
+  terrain from elevation range + ruggedness + slope (flat / rugged / high-relief).
+- `categorical`: each variable lists classes with a `percent` (share of mapped area). The
+  dominant classes define the land-cover character (e.g. "barren, lichen-dominated tundra").
+- `total_area_km2` and `ecodistrict_count` describe the region's extent and composition.
 
-Return ONLY a JSON object with exactly these keys (no text outside it):
+# Output — qualitative-first
 
-- `summary`: the page-1 lead — an identity / distinguishing paragraph naming what this
-  ecoregion is and what sets it apart (climate, terrain, dominant land cover).
-- `at_a_glance`: an array of 4–5 short strings, each a single distinguishing characteristic
-  (these populate the template's small boxes).
+Return ONLY a JSON object with exactly these keys (no text outside it). Write characterful,
+readable prose grounded ONLY in the provided data:
+
+- `summary`: a short identity paragraph (1–3 sentences) conveying the ecoregion's character —
+  its terrain regime, its climate regime, its dominant land-cover character, and its
+  place/ecozone names. You MAY state at most one or two defining numbers if it reads
+  naturally, but do NOT enumerate the metric list.
+- `at_a_glance`: an array of 4–5 SHORT qualitative descriptors (e.g. "rugged high-relief
+  terrain", "lichen-barren tundra", "cold continental climate"). **Every item must be purely
+  qualitative — it must contain NO digits, numbers, units, or measurements.** Never a metric
+  string like "Mean annual temperature of -6.1°C"; say "cold climate" instead.
 - `change_since_1995`: see below.
+
+Honesty bar: every qualitative claim must be supported by the provided data. If it is not in
+the data, do not say it.
 
 # `change_since_1995` (currently qualitative)
 

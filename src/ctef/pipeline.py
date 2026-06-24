@@ -1,10 +1,14 @@
-"""End-to-end orchestration (brief §7).
+"""End-to-end orchestration.
 
-    python -m ctef.pipeline --ecoregion labrador_eco_01
+    python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
+    python -m ctef.pipeline --list            # pilot manifest names
+    python -m ctef.pipeline --list --all      # every ecoregion in the lookup
+    python -m ctef.pipeline --batch           # run the whole pilot manifest
+    python -m ctef.pipeline --ecoregion "..." --preview   # also emit HTML dev preview
 
-Loads one ecoregion -> generates the three slots -> validates number fidelity ->
-writes an auditable JSON record to ``outputs/``. On a validation failure it
-regenerates once, then surfaces the result for human review (and exits non-zero).
+Loads one ecoregion -> rolls up real numbers -> generates the three prose slots ->
+validates number fidelity -> writes an auditable JSON record to ``outputs/``. On a
+validation failure it regenerates once, then surfaces the result for human review.
 """
 
 from __future__ import annotations
@@ -18,16 +22,18 @@ from pathlib import Path
 
 from config.settings import get_settings
 
+from .datacontract import to_dict
 from .generate import generate_slots
 from .ingest import load_factsheet_data
+from .rollup import load_manifest, valid_ecoregion_names
 from .validate import validate_slots
 
 OUTPUT_DIR = Path(__file__).resolve().parents[2] / "outputs"
 
 
-def run_one(ecoregion_id: str) -> dict:
+def run_one(ecoregion: str) -> dict:
     settings = get_settings()
-    fdata = load_factsheet_data(ecoregion_id)
+    fdata = load_factsheet_data(ecoregion)
 
     slots = generate_slots(fdata, provider=settings.provider, model=settings.model)
     result = validate_slots(slots, fdata)
@@ -38,6 +44,7 @@ def run_one(ecoregion_id: str) -> dict:
         slots = generate_slots(fdata, provider=settings.provider, model=settings.model)
         result = validate_slots(slots, fdata)
 
+    rolled = to_dict(fdata)
     return {
         "ecoregion_id": fdata.ecoregion_id,
         "ecoregion_name": fdata.ecoregion_name,
@@ -52,6 +59,9 @@ def run_one(ecoregion_id: str) -> dict:
             "flagged": result.flagged,
             "regenerated_once": regenerated,
         },
+        # Deterministic roll-up numbers (audit trail + source for the preview panels).
+        "continuous": rolled["continuous"],
+        "categorical": rolled["categorical"],
         "qa_notes": fdata.qa_notes,
         "provenance": {
             "provider": settings.provider,
@@ -62,29 +72,79 @@ def run_one(ecoregion_id: str) -> dict:
     }
 
 
+def _write_record(record: dict, out_path: Path, preview: bool) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    if preview:
+        from .preview import render_preview
+
+        html = render_preview(out_path)
+        print(f"  preview -> {html}")
+
+
+def _run_batch(preview: bool) -> int:
+    names = load_manifest()
+    if not names:
+        print("[ERROR] manifest is empty (data/labrador/labrador_ecoregions.txt)", file=sys.stderr)
+        return 2
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    results: list[tuple[str, str, str]] = []
+    for name in names:
+        try:
+            record = run_one(name)
+            out_path = OUTPUT_DIR / f"{record['ecoregion_id']}.json"
+            _write_record(record, out_path, preview)
+            ok = record["validation"]["passed"]
+            results.append((name, "PASS" if ok else "FAIL", str(record["validation"]["flagged"])))
+        except Exception as e:  # continue the batch on any failure
+            if os.environ.get("CTEF_DEBUG"):
+                raise
+            results.append((name, "ERROR", f"{type(e).__name__}: {e}"))
+        print(f"  [{results[-1][1]}] {name}")
+
+    failures = [r for r in results if r[1] != "PASS"]
+    print(f"\nBatch summary: {len(results) - len(failures)}/{len(results)} passed.")
+    for name, status, info in failures:
+        print(f"  [{status}] {name} — {info}")
+    return 0 if not failures else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ctef.pipeline")
-    parser.add_argument("--ecoregion", required=True, help="ecoregion id, e.g. labrador_eco_01")
-    parser.add_argument("--out", default=None, help="output path (default: outputs/<id>.json)")
+    parser.add_argument("--ecoregion", help='ecoregion name, e.g. "Alpine Arctic Torngat Mountains"')
+    parser.add_argument("--out", default=None, help="output path (default: outputs/<slug>.json)")
+    parser.add_argument("--list", action="store_true", help="list pilot manifest names and exit")
+    parser.add_argument("--all", action="store_true", help="with --list: list every ecoregion in the lookup")
+    parser.add_argument("--batch", action="store_true", help="run every ecoregion in the manifest")
+    parser.add_argument("--preview", action="store_true", help="also emit a self-contained HTML dev preview")
     args = parser.parse_args(argv)
+
+    if args.list or args.all:
+        names = sorted(valid_ecoregion_names()) if args.all else load_manifest()
+        for n in names:
+            print(n)
+        return 0
+
+    if args.batch:
+        return _run_batch(preview=args.preview)
+
+    if not args.ecoregion:
+        parser.error("one of --ecoregion, --list, or --batch is required")
 
     try:
         record = run_one(args.ecoregion)
     except ValueError as e:
-        # Bad input (e.g. unknown ecoregion) — caller's fault.
         print(f"[ERROR] {e}", file=sys.stderr)
         return 2
     except Exception as e:
-        # Provider/network/transient failures (e.g. a 503) — surface cleanly, no traceback.
         if os.environ.get("CTEF_DEBUG"):
             raise
         print(f"[ERROR] {type(e).__name__}: {e}", file=sys.stderr)
         print("  (set CTEF_DEBUG=1 for a full traceback)", file=sys.stderr)
         return 3
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = Path(args.out) if args.out else OUTPUT_DIR / f"{record['ecoregion_id']}.json"
-    out_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_record(record, out_path, args.preview)
 
     passed = record["validation"]["passed"]
     status = "PASS" if passed else "FAIL — flagged for human review"

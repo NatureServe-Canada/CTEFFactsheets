@@ -129,8 +129,8 @@ def build_user_content(f: FactsheetData) -> str:
 # INSTRUCTION: use ONLY for style and qualitative facts. Never take a number or a citation from here.
 
 Return ONLY a JSON object with exactly these keys:
-  "summary": string — the page-1 identity / distinguishing paragraph.
-  "at_a_glance": array of 4-5 short strings — distinguishing characteristics.
+  "summary": string — a short, characterful identity paragraph grounded ONLY in the data (terrain regime, climate regime, dominant land-cover character, place/ecozone names). At most one or two numbers; do NOT list the metrics.
+  "at_a_glance": array of 4-5 SHORT qualitative descriptors (e.g. "rugged high-relief terrain", "cold continental climate") — every item PURELY qualitative with NO digits, numbers, units, or measurements (never "Mean annual temperature of -6.1°C").
   "change_since_1995": string — qualitative for now (see change_context), stating numeric comparison is pending.
 No text outside the JSON object."""
 

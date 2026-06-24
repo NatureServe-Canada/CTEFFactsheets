@@ -5,6 +5,7 @@ the brief's verified numbers for "Alpine Arctic Torngat Mountains" (8 ecodistric
 """
 
 import csv
+import re
 
 import pytest
 
@@ -127,3 +128,32 @@ def test_mock_end_to_end_passes_validation(torngat):
     assert "pending" in slots["change_since_1995"].lower()
     result = validate_slots(slots, torngat)
     assert result.passed, result.flagged
+
+
+def test_at_a_glance_is_qualitative(torngat):
+    """The qualitative reshape actually happened: at_a_glance carries descriptors, not
+    raw metric-readout strings."""
+    slots = generate_slots(torngat, provider="mock", model="mock")
+    assert 4 <= len(slots["at_a_glance"]) <= 5
+    for item in slots["at_a_glance"]:
+        assert not re.search(r"\d", item), f"at_a_glance item contains a number: {item!r}"
+    assert validate_slots(slots, torngat).passed
+
+
+def test_preview_renders(torngat):
+    from ctef.datacontract import to_dict
+    from ctef.preview import render_html
+
+    record = {
+        **to_dict(torngat),
+        "ecodistrict_count": len(torngat.ecodistrict_ids),
+        "slots": generate_slots(torngat, provider="mock", model="mock"),
+        "validation": {"passed": True, "flagged": {}},
+        "qa_notes": torngat.qa_notes,
+        "provenance": {"provider": "mock", "model": "mock", "generated_at": "now", "data_status": ""},
+    }
+    out = render_html(record)
+    assert "<!DOCTYPE html>" in out
+    assert "Alpine Arctic Torngat Mountains" in out
+    assert "Climate profile" in out and "Land cover" in out
+    assert "DEV PREVIEW" in out

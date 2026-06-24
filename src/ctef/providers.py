@@ -119,9 +119,9 @@ def _extract_fence(text: str, tag: str) -> str:
     return m.group(1) if m else ""
 
 
-def _fmt(metric: dict) -> str:
-    unit = metric.get("unit") or ""
-    return f"{metric['name']}: {metric['mean']}{(' ' + unit) if unit else ''}".strip()
+def _mean_of(by_name: dict, name: str):
+    c = by_name.get(name)
+    return c["mean"] if c and c.get("mean") is not None else None
 
 
 def _generate_mock(messages: list[dict]) -> str:
@@ -138,31 +138,35 @@ def _generate_mock(messages: list[dict]) -> str:
 
     continuous = auth.get("continuous", [])
     categorical = auth.get("categorical", [])
-
     by_name = {c["name"]: c for c in continuous}
-    featured = [
-        by_name[n]
-        for n in ("Mean annual temperature", "Mean annual precipitation", "Growing degree-days", "Elevation")
-        if n in by_name
-    ] or continuous[:4]
 
-    at_a_glance = [_fmt(c) for c in featured]
-    if categorical and categorical[0].get("classes"):
-        top = categorical[0]["classes"][0]
-        at_a_glance.append(
-            f"{categorical[0]['name']} dominated by {top['label']} ({top['percent']}%)"
-        )
-    at_a_glance = at_a_glance[:5]
+    ident = re.search(r"Ecoregion identity:\s*(.*?)\s*\(ecozone:\s*(.*?)\)", user)
+    name = ident.group(1) if ident else "This ecoregion"
+    zone = ident.group(2) if ident else ""
 
-    if continuous:
-        c0 = continuous[0]
-        summary = f"This ecoregion has a {c0['name'].lower()} of {_fmt(c0).split(': ', 1)[1]}"
-        if len(continuous) > 1:
-            c1 = continuous[1]
-            summary += f" and {c1['name'].lower()} of {_fmt(c1).split(': ', 1)[1]}"
-        summary += "."
-    else:
-        summary = "No authoritative metrics were available for this ecoregion."
+    mat = _mean_of(by_name, "Mean annual temperature")
+    slope = _mean_of(by_name, "Slope gradient")
+    elev = by_name.get("Elevation")
+    top_class = categorical[0]["classes"][0]["label"].lower() if (categorical and categorical[0].get("classes")) else ""
+
+    # at_a_glance: SHORT qualitative descriptors only — no numbers (numbers live in the
+    # deterministic panels). Each descriptor is derived from the provided data.
+    glance: list[str] = []
+    if top_class:
+        glance.append(f"{top_class}-dominated land cover")
+    if mat is not None:
+        glance.append("cold arctic climate" if mat < -4 else "cold continental climate" if mat < 0 else "cool climate")
+    if elev and elev.get("max") is not None:
+        mx = elev["max"]
+        glance.append("high-relief terrain" if mx >= 1000 else "moderate-relief terrain" if mx >= 400 else "low-relief terrain")
+    if slope is not None:
+        glance.append("rugged, steep slopes" if slope >= 8 else "moderately rugged terrain" if slope >= 3 else "gentle terrain")
+    glance.append(f"part of the {zone} ecozone" if zone else "broad ecoregion")
+    glance = glance[:5]
+
+    climate_phrase = "a cold, short-season climate" if (mat is not None and mat < 0) else "a cool climate"
+    cover_phrase = f", dominated by {top_class}" if top_class else ""
+    summary = f"The {name} ecoregion, in the {zone} ecozone, is {climate_phrase}{cover_phrase}.".replace(" in the  ecozone,", "")
 
     old = change.get("old_ecoregion_1995")
     if old:
@@ -179,7 +183,7 @@ def _generate_mock(messages: list[dict]) -> str:
     return json.dumps(
         {
             "summary": summary,
-            "at_a_glance": at_a_glance,
+            "at_a_glance": glance,
             "change_since_1995": change_since_1995,
         },
         ensure_ascii=False,

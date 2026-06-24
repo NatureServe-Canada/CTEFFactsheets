@@ -42,7 +42,17 @@ python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
 
 # live, low-cost
 PROVIDER=gemini python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
+
+# discover names; run the whole pilot batch; emit an HTML dev preview alongside the JSON
+python -m ctef.pipeline --list                 # the 11 pilot manifest names
+python -m ctef.pipeline --list --all           # every ecoregion in the lookup
+python -m ctef.pipeline --batch                # run all 11 (PASS/FAIL summary; continues on error)
+python -m ctef.pipeline --ecoregion "Lake Melville" --preview   # also writes outputs/<slug>.html
 ```
+
+> The `--preview` HTML (`src/ctef/preview.py`) is a self-contained dev preview — **not** the
+> production WeasyPrint template (deferred). It tags each block by lane (prose = LLM, numeric
+> panels = deterministic) so you can see at a glance that numbers stay in the panels.
 
 Writes a validated, auditable record to `outputs/<slug>.json` with the three slots, the
 validation result, roll-up provenance (per-metric source CSVs), `qa_notes`, and the
