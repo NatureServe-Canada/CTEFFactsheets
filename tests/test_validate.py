@@ -90,7 +90,7 @@ def test_sanitize_strips_fences_and_instructions():
 
 
 def test_parse_slots_handles_code_fences():
-    raw = '```json\n{"summary":"s","at_a_glance":["a"],"change_since_1995":"c"}\n```'
+    raw = '```json\n{"identity":"s","chips":["a"],"change_since_1995":"c"}\n```'
     slots = parse_slots(raw)
-    assert slots["summary"] == "s"
-    assert slots["at_a_glance"] == ["a"]
+    assert slots["identity"] == "s"
+    assert slots["chips"] == ["a"]

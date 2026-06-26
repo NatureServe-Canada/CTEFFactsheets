@@ -1,12 +1,13 @@
-"""Lightweight HTML dev preview (Build 03).
+"""Lightweight HTML dev preview (Build 04).
 
 Renders an ``outputs/<slug>.json`` record into a single self-contained
-``outputs/<slug>.html`` (inline CSS, no external deps) laid onto the two-page factsheet
-structure. This is explicitly **not** the production WeasyPrint template (deferred) — it
-exists to see progress and keep the goal in sight.
+``outputs/<slug>.html`` (inline CSS, no external deps) laid onto the two-page template:
+page 1 (identity, distinguishing, chips) and page 2 (the five narrative sections +
+highlights), plus the deterministic climate / land-cover panels. Empty slots are omitted;
+``change_since_1995`` shows as a single muted "pending" line.
 
-Each block is tagged by lane — prose = "LLM", numeric panels = "deterministic" — so the
-preview doubles as a visual check that numbers live in panels and prose stays qualitative.
+Not the production WeasyPrint template (deferred). Each block is tagged by lane —
+prose = "LLM", numeric panels = "deterministic".
 """
 
 from __future__ import annotations
@@ -15,8 +16,7 @@ import html
 import json
 from pathlib import Path
 
-# Climate variables featured in the panel (display name in the record -> label shown).
-# Snow has no variable in the current set -> rendered as "—" with a note.
+# Climate variables shown in the panel (only those we actually have).
 _CLIMATE = [
     ("Mean annual temperature", "Mean annual temperature"),
     ("Mean annual precipitation", "Mean annual precipitation"),
@@ -45,12 +45,25 @@ def _lane(kind: str) -> str:
     return f'<span class="lane {cls}">{label}</span>'
 
 
+def _prose(title: str, body) -> str:
+    if not body:
+        return ""
+    return f"<h2>{_e(title)} {_lane('llm')}</h2>\n<p>{_e(body)}</p>"
+
+
+def _bullets(title: str, items) -> str:
+    items = [i for i in (items or []) if i]
+    if not items:
+        return ""
+    lis = "".join(f"<li>{_e(i)}</li>" for i in items)
+    return f'<h2>{_e(title)} {_lane("llm")}</h2>\n<ul class="hl">{lis}</ul>'
+
+
 def render_html(record: dict) -> str:
     cont = _by_name(record.get("continuous", []))
     cats = _by_name(record.get("categorical", []))
     slots = record.get("slots", {})
 
-    # Climate panel rows
     climate_rows = []
     for key, label in _CLIMATE:
         m = cont.get(key)
@@ -60,13 +73,7 @@ def render_html(record: dict) -> str:
             if m.get("min") is not None and m.get("max") is not None:
                 rng = f'<span class="rng">{_fmt(m["min"])}–{_fmt(m["max"])}</span>'
             climate_rows.append(f"<tr><td>{_e(label)}</td><td>{val} {rng}</td></tr>")
-        else:
-            climate_rows.append(f"<tr><td>{_e(label)}</td><td>—</td></tr>")
-    climate_rows.append(
-        '<tr><td>Snow</td><td>— <span class="note">not in current variable set</span></td></tr>'
-    )
 
-    # Land-cover panel
     lc = cats.get("Land cover")
     lc_rows = []
     if lc:
@@ -74,11 +81,16 @@ def render_html(record: dict) -> str:
             pct = round(s["proportion"] * 100, 1)
             pct = int(pct) if pct == int(pct) else pct
             lc_rows.append(f"<tr><td>{_e(s['label'])}</td><td>{pct}%</td></tr>")
-    else:
-        lc_rows.append('<tr><td colspan="2">—</td></tr>')
 
-    glance = "".join(f"<li>{_e(g)}</li>" for g in slots.get("at_a_glance", []))
-    qa = "".join(f"<li>{_e(n)}</li>" for n in record.get("qa_notes", [])) or "<li>none</li>"
+    chips = [c for c in slots.get("chips", []) if c]
+    chips_html = ""
+    if chips:
+        lis = "".join(f"<li>{_e(c)}</li>" for c in chips)
+        chips_html = f'<h2>Distinguishing tags {_lane("llm")}</h2>\n<ul class="chips">{lis}</ul>'
+
+    change = slots.get("change_since_1995")
+    change_html = f'<div class="changed">Change since 1995: {_e(change)}</div>' if change else ""
+
     prov = record.get("provenance", {})
     val = record.get("validation", {})
     val_badge = (
@@ -93,44 +105,38 @@ def render_html(record: dict) -> str:
 <style>
   body {{ font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
          margin: 0; padding: 24px; }}
-  .sheet {{ max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
-           padding: 32px 40px; }}
-  .banner {{ max-width: 820px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif;
-            color: #6b6658; }}
-  header {{ border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 20px; }}
-  .ecozone {{ font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase;
-             color: #8a5a2b; }}
+  .sheet {{ max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }}
+  .banner {{ max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }}
+  header {{ border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }}
+  .ecozone {{ font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }}
   h1 {{ font-size: 28px; margin: 6px 0 4px; }}
   .meta {{ font: 13px/1 Arial, sans-serif; color: #555; }}
-  h2 {{ font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase;
-       color: #444; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin: 24px 0 10px; }}
+  .page {{ font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }}
+  h2 {{ font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }}
   p {{ font-size: 15px; line-height: 1.6; margin: 0 0 8px; }}
-  .glance {{ list-style: none; padding: 0; margin: 0; display: grid;
-            grid-template-columns: 1fr 1fr; gap: 8px; }}
-  .glance li {{ background: #f4f1ea; border-left: 3px solid #8a5a2b; padding: 8px 12px;
-               font: 14px/1.4 Arial, sans-serif; }}
-  .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }}
+  .chips {{ list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }}
+  .chips li {{ background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }}
+  ul.hl {{ margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }}
+  .cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }}
   table {{ width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }}
   td {{ padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }}
   td:last-child {{ text-align: right; font-variant-numeric: tabular-nums; }}
   .rng {{ color: #888; font-size: 12px; margin-left: 4px; }}
-  .note {{ color: #b8860b; font-size: 12px; }}
-  .placeholder {{ background: #faf7f0; border: 1px dashed #c9b98f; color: #8a7a4a;
-                 padding: 14px; font: italic 14px Arial, sans-serif; }}
-  ul.qa {{ font: 12px/1.5 Arial, sans-serif; color: #6b6658; padding-left: 18px; margin: 0; }}
+  .changed {{ font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }}
   .lane {{ font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
-          padding: 2px 7px; border-radius: 3px; margin-left: 8px; vertical-align: middle; }}
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }}
   .lane-llm {{ background: #ece8fb; color: #4a3f9e; }}
   .lane-det {{ background: #def0e9; color: #0f6e56; }}
-  .ok {{ background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px;
-        border-radius: 3px; }}
-  .fail {{ background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px;
-          border-radius: 3px; }}
-  footer {{ margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd;
-           font: 11px/1.5 Arial, sans-serif; color: #8a857a; }}
+  .ok {{ background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }}
+  .fail {{ background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }}
+  footer {{ margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }}
 </style></head><body>
-<div class="banner">DEV PREVIEW — not the production template. Prose blocks are LLM-generated;
-numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="banner">Dev preview — prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
 <div class="sheet">
   <header>
     <div class="ecozone">{_e(record.get('ecozone_name'))} ecozone</div>
@@ -138,11 +144,10 @@ numeric panels are deterministic roll-up. Draft pilot data.</div>
     <div class="meta">{_fmt(record.get('total_area_km2'))} km² · {_e(record.get('ecodistrict_count'))} ecodistricts &nbsp; {val_badge}</div>
   </header>
 
-  <h2>Identity {_lane('llm')}</h2>
-  <p>{_e(slots.get('summary'))}</p>
-
-  <h2>At a glance {_lane('llm')}</h2>
-  <ul class="glance">{glance}</ul>
+  <div class="page">Page 1</div>
+  {_prose("Identity", slots.get("identity"))}
+  {_prose("Distinguishing characteristics", slots.get("distinguishing"))}
+  {chips_html}
 
   <div class="cols">
     <div>
@@ -155,18 +160,16 @@ numeric panels are deterministic roll-up. Draft pilot data.</div>
     </div>
   </div>
 
-  <h2>Ecozone context</h2>
-  <div class="placeholder">Not built — ecozone-level context is a later deliverable.</div>
-
-  <h2>What changed since 1995 {_lane('llm')}</h2>
-  <p>{_e(slots.get('change_since_1995'))}</p>
-
-  <h2>Data-quality flags {_lane('det')}</h2>
-  <ul class="qa">{qa}</ul>
+  <div class="page">Page 2</div>
+  {_prose("Physical setting", slots.get("physical_setting"))}
+  {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"))}
+  {_prose("Climate & hydrology", slots.get("climate_hydrology"))}
+  {_prose("Vegetation & land cover", slots.get("vegetation_landcover"))}
+  {_bullets("Highlights", slots.get("highlights"))}
+  {change_html}
 
   <footer>
-    Generated by {_e(prov.get('provider'))} · {_e(prov.get('model'))} · {_e(prov.get('generated_at'))}<br>
-    {_e(prov.get('data_status'))}
+    Generated by {_e(prov.get('provider'))} · {_e(prov.get('model'))} · {_e(prov.get('generated_at'))}
   </footer>
 </div></body></html>
 """

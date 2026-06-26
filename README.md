@@ -107,16 +107,28 @@ and pulled from the Teams `CTEF info` package (see `data/labrador/DATA_INVENTORY
 lookup, manifest, and `reference/` CSVs are committed. `tests/test_rollup.py` skips cleanly
 when the metric tables are absent.
 
-## Output slots
+## Output slots — the template's nine text blocks
 
-A single provider call returns one JSON object; validation runs per slot:
+A single provider call returns one JSON object; number-fidelity validation runs on **every**
+slot. Page 1: `identity`, `distinguishing`, `chips` (qualitative tags). Page 2:
+`physical_setting`, `soils_parent_materials_permafrost`, `climate_hydrology`,
+`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` — **qualitative for
+now**: the authoritative new↔old crosswalk and 1995 values are not yet delivered, so the slot
+states the comparison is pending (no fabricated change figures), wired so the quantitative
+narrative drops in unchanged later. (The deterministic "AT A GLANCE" box, climate/land-cover
+tables, etc. are produced outside the LLM lane — out of scope here.)
 
-- `summary` — page-1 identity / distinguishing paragraph (climate, terrain, land cover).
-- `at_a_glance` — 4–5 short distinguishing characteristics.
-- `change_since_1995` — **qualitative for now**: the authoritative new↔old crosswalk and
-  1995 parallel values are not yet delivered, so the slot states that the numeric
-  comparison is pending (no fabricated change figures). The slot is wired so the
-  quantitative narrative drops in unchanged when Nadele delivers the crosswalk.
+### Source-text ingestion (Build 04)
+
+The page-2 narrative is written in the readable voice of the parks-ecoregion source documents
+(`data/labrador/sources/parks_ecoregions/*.pdf`, `pypdf`-extracted), mapped per new ecoregion
+by the **draft** `data/labrador/old_source_map.json` (for Nadele/JP to verify). **Cardinal
+rule, enforced:** those PDFs describe the *former* (1995) ecoregions, so their numbers are
+stale — qualitative facts and voice come from the source, but **every number comes only from
+the deterministic roll-up**, and the validator flags any number that leaks from a source PDF.
+Where the draft map has no confident match, the source list is empty and page-2 degrades to
+data-only — never guessed. (Verified anchor: *Alpine Arctic Torngat Mountains* draws on both
+lab-1 and lab-2.)
 
 The master prompt (`prompts/master_prompt.md`) is country-wide.
 
@@ -145,7 +157,10 @@ the run; the pipeline regenerates once, then surfaces the result for human revie
   values in Nadele's lookup (unknown names fail loudly). It is used only to filter rows,
   never to build a filesystem path, so there is no path-traversal surface.
 - **Supply chain** — a short, pinned dependency set (official `anthropic`, `openai`, and
-  Google `google-genai` SDKs + `python-dotenv`); no broad multi-provider shim.
+  Google `google-genai` SDKs + `pypdf` + `python-dotenv`); no broad multi-provider shim.
+- **Untrusted source text** — parks-PDF text is sanitised (fence/instruction tokens stripped)
+  before injection, carries a "former ecoregion" caveat, and the number-fidelity validator is
+  the hard backstop against stale numbers leaking from it.
 
 ## Tests
 

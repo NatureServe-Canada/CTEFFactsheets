@@ -13,7 +13,20 @@ from .datacontract import FactsheetData
 from .prompt import build_messages
 from .providers import generate as provider_generate
 
-SLOT_KEYS = ("summary", "at_a_glance", "change_since_1995")
+# The nine LLM text blocks of the two-page template (Build 04). `chips` and
+# `highlights` are string lists; the rest are strings.
+SLOT_KEYS = (
+    "identity",
+    "distinguishing",
+    "chips",
+    "physical_setting",
+    "soils_parent_materials_permafrost",
+    "climate_hydrology",
+    "vegetation_landcover",
+    "highlights",
+    "change_since_1995",
+)
+LIST_SLOTS = frozenset({"chips", "highlights"})
 
 
 def parse_slots(raw: str) -> dict:

@@ -97,12 +97,25 @@ def _qa_block(f: FactsheetData) -> str:
     return "\n".join(f"- {sanitize_source(n)}" for n in f.qa_notes)
 
 
+_SOURCE_CAVEAT = "former ecoregion; new unit is a re-composition"
+
+
 def _source_block(f: FactsheetData) -> str:
     if not f.excerpts:
-        return "(none provided)"
-    return "\n\n".join(
-        f"[{sanitize_source(e.document)}] {sanitize_source(e.text)}" for e in f.excerpts
-    )
+        return (
+            '<source_text source="none" caveat="no confident source match">\n'
+            "(no source text mapped for this ecoregion — write page-2 sections from the "
+            "authoritative data only, or return empty strings; never invent.)\n"
+            "</source_text>"
+        )
+    blocks = []
+    for e in f.excerpts:
+        blocks.append(
+            f'<source_text source="old:{sanitize_source(e.document)}" caveat="{_SOURCE_CAVEAT}">\n'
+            f"{sanitize_source(e.text)}\n"
+            "</source_text>"
+        )
+    return "\n\n".join(blocks)
 
 
 def build_user_content(f: FactsheetData) -> str:
@@ -123,16 +136,20 @@ def build_user_content(f: FactsheetData) -> str:
 </change_context>
 # INSTRUCTION: the authoritative new<->old crosswalk and 1995 parallel values are NOT yet available. Do not invent any change figures. If "old_ecoregion_1995" is given, you may note the area was previously delineated under that name, then state that the numeric old-vs-new comparison is pending the authoritative crosswalk.
 
-<source_text source="parks_ecoregions">
 {_source_block(f)}
-</source_text>
-# INSTRUCTION: use ONLY for style and qualitative facts. Never take a number or a citation from here.
+# INSTRUCTION: source text is auto-extracted from publications about the FORMER (1995) ecoregions. Use ONLY for qualitative facts and the readable author voice. NEVER reproduce a number from it (its elevations, areas, counts, years are stale for this re-composed unit) and never take a citation from it. Any number in your output must come from <authoritative_data>.
 
-Return ONLY a JSON object with exactly these keys:
-  "summary": string — a short, characterful identity paragraph grounded ONLY in the data (terrain regime, climate regime, dominant land-cover character, place/ecozone names). At most one or two numbers; do NOT list the metrics.
-  "at_a_glance": array of 4-5 SHORT qualitative descriptors (e.g. "rugged high-relief terrain", "cold continental climate") — every item PURELY qualitative with NO digits, numbers, units, or measurements (never "Mean annual temperature of -6.1°C").
-  "change_since_1995": string — qualitative for now (see change_context), stating numeric comparison is pending.
-No text outside the JSON object."""
+Return ONLY a JSON object with exactly these nine keys (no text outside it):
+  "identity": string — lead paragraph, 2-3 sentences: what this ecoregion is and what it combines.
+  "distinguishing": string — 2-3 sentences: why it stands out as its own distinct unit.
+  "chips": array of 4-6 very short qualitative tags (e.g. "dry valleys", "fire mosaic") — no numbers/units.
+  "physical_setting": string — landforms that explain the boundaries (~3-5 sentences, <=120 words).
+  "soils_parent_materials_permafrost": string — only to the level needed for interpretation (<=120 words).
+  "climate_hydrology": string — climate regime; hydrology as text (<=120 words).
+  "vegetation_landcover": string — vegetation zones, disturbance, sub-unit variation (<=120 words).
+  "highlights": array of 3-5 short interpretive bullet strings.
+  "change_since_1995": string — one sentence stating numeric comparison is pending the crosswalk (see change_context); no invented change content.
+For any page-2 section lacking support, return a short honest data-grounded sentence or an empty string ("") — never invent. Numbers ONLY from <authoritative_data>."""
 
 
 def build_messages(f: FactsheetData) -> list[dict]:

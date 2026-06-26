@@ -147,43 +147,48 @@ def _generate_mock(messages: list[dict]) -> str:
     mat = _mean_of(by_name, "Mean annual temperature")
     slope = _mean_of(by_name, "Slope gradient")
     elev = by_name.get("Elevation")
-    top_class = categorical[0]["classes"][0]["label"].lower() if (categorical and categorical[0].get("classes")) else ""
+    classes = [c["label"].lower() for c in categorical[0]["classes"]] if (categorical and categorical[0].get("classes")) else []
+    top1 = classes[0] if classes else "mixed cover"
+    top2 = classes[1] if len(classes) > 1 else ""
 
-    # at_a_glance: SHORT qualitative descriptors only — no numbers (numbers live in the
-    # deterministic panels). Each descriptor is derived from the provided data.
-    glance: list[str] = []
-    if top_class:
-        glance.append(f"{top_class}-dominated land cover")
-    if mat is not None:
-        glance.append("cold arctic climate" if mat < -4 else "cold continental climate" if mat < 0 else "cool climate")
+    climate = "a cold arctic climate" if (mat is not None and mat < -4) else "a cold continental climate" if (mat is not None and mat < 0) else "a cool climate"
+    relief = "low-relief terrain"
     if elev and elev.get("max") is not None:
-        mx = elev["max"]
-        glance.append("high-relief terrain" if mx >= 1000 else "moderate-relief terrain" if mx >= 400 else "low-relief terrain")
+        relief = "high-relief terrain" if elev["max"] >= 1000 else "moderate-relief terrain" if elev["max"] >= 400 else "low-relief terrain"
+    rugged = ""
     if slope is not None:
-        glance.append("rugged, steep slopes" if slope >= 8 else "moderately rugged terrain" if slope >= 3 else "gentle terrain")
-    glance.append(f"part of the {zone} ecozone" if zone else "broad ecoregion")
-    glance = glance[:5]
+        rugged = "steep, rugged slopes" if slope >= 8 else "moderately rugged ground" if slope >= 3 else "gentle slopes"
 
-    climate_phrase = "a cold, short-season climate" if (mat is not None and mat < 0) else "a cool climate"
-    cover_phrase = f", dominated by {top_class}" if top_class else ""
-    summary = f"The {name} ecoregion, in the {zone} ecozone, is {climate_phrase}{cover_phrase}.".replace(" in the  ecozone,", "")
+    # All mock prose is qualitative and number-free (numbers live in the deterministic
+    # panels), so it passes number-fidelity by construction. Real prose comes from a provider.
+    identity = f"The {name} ecoregion lies within the {zone} ecozone. It combines several ecodistricts into a single unit characterised by {climate} and {top1}-dominated cover.".replace("the  ecozone", "its ecozone")
+    distinguishing = f"It stands apart for its {relief}{(' and ' + rugged) if rugged else ''}, together with its {top1} character that distinguishes it from neighbouring ecoregions."
+    chips = [c for c in [top1, climate.replace("a ", ""), relief, rugged] if c][:6]
+    physical_setting = f"The landscape is {relief}{(', with ' + rugged) if rugged else ''}, and this terrain regime largely defines the ecoregion's extent."
+    soils = "Parent materials and surficial deposits vary across the constituent ecodistricts; permafrost and ground ice occur where mapped." if any(c["name"].startswith(("Ground ice", "Surficial", "Bedrock")) for c in categorical) else ""
+    climate_hydrology = f"The ecoregion has {climate}; drainage from precipitation feeds its lakes, streams, and wetland complexes."
+    vegetation_landcover = f"Land cover is dominated by {top1}{(' and ' + top2) if top2 else ''}, reflecting the region's climate and terrain." if classes else ""
+    highlights = [f"{top1} is the defining land-cover character", f"{relief} shapes habitat across the region"]
+    if top2:
+        highlights.append(f"significant {top2} adds internal variation")
 
     old = change.get("old_ecoregion_1995")
-    if old:
-        change_since_1995 = (
-            f'This area was previously delineated within "{old}" in the 1995 framework; '
-            "the numeric old-versus-new comparison is pending the authoritative crosswalk."
-        )
-    else:
-        change_since_1995 = (
-            "A numeric comparison with the 1995 framework is pending delivery of the "
-            "authoritative crosswalk."
-        )
+    change_since_1995 = (
+        f'This area was previously delineated within "{old}" in the 1995 framework; the numeric old-versus-new comparison is pending the authoritative crosswalk.'
+        if old
+        else "A numeric comparison with the 1995 framework is pending delivery of the authoritative crosswalk."
+    )
 
     return json.dumps(
         {
-            "summary": summary,
-            "at_a_glance": glance,
+            "identity": identity,
+            "distinguishing": distinguishing,
+            "chips": chips,
+            "physical_setting": physical_setting,
+            "soils_parent_materials_permafrost": soils,
+            "climate_hydrology": climate_hydrology,
+            "vegetation_landcover": vegetation_landcover,
+            "highlights": highlights,
             "change_since_1995": change_since_1995,
         },
         ensure_ascii=False,

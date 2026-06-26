@@ -120,24 +120,54 @@ def test_unknown_ecoregion_rejected():
         rollup_ecoregion("Nowhere Land")
 
 
-def test_mock_end_to_end_passes_validation(torngat):
+NINE_KEYS = {
+    "identity",
+    "distinguishing",
+    "chips",
+    "physical_setting",
+    "soils_parent_materials_permafrost",
+    "climate_hydrology",
+    "vegetation_landcover",
+    "highlights",
+    "change_since_1995",
+}
+
+
+def test_all_nine_slots_produced(torngat):
     slots = generate_slots(torngat, provider="mock", model="mock")
-    assert set(slots) == {"summary", "at_a_glance", "change_since_1995"}
-    assert isinstance(slots["at_a_glance"], list) and slots["at_a_glance"]
-    # change slot is qualitative and states the comparison is pending
+    assert set(slots) == NINE_KEYS
+    assert isinstance(slots["chips"], list) and slots["chips"]
+    assert isinstance(slots["highlights"], list) and slots["highlights"]
     assert "pending" in slots["change_since_1995"].lower()
-    result = validate_slots(slots, torngat)
-    assert result.passed, result.flagged
-
-
-def test_at_a_glance_is_qualitative(torngat):
-    """The qualitative reshape actually happened: at_a_glance carries descriptors, not
-    raw metric-readout strings."""
-    slots = generate_slots(torngat, provider="mock", model="mock")
-    assert 4 <= len(slots["at_a_glance"]) <= 5
-    for item in slots["at_a_glance"]:
-        assert not re.search(r"\d", item), f"at_a_glance item contains a number: {item!r}"
     assert validate_slots(slots, torngat).passed
+
+
+def test_chips_are_qualitative(torngat):
+    """chips replace the old at_a_glance and stay purely qualitative (no numbers)."""
+    slots = generate_slots(torngat, provider="mock", model="mock")
+    for item in slots["chips"]:
+        assert not re.search(r"\d", item), f"chip contains a number: {item!r}"
+
+
+def test_fabricated_number_in_narrative_is_flagged(torngat):
+    """A number that isn't in the roll-up (e.g. leaked from a source PDF) must fail on any
+    narrative slot."""
+    slots = generate_slots(torngat, provider="mock", model="mock")
+    slots["physical_setting"] = "Peaks rise to about 1,670 metres above sea level."  # stale source number
+    result = validate_slots(slots, torngat)
+    assert not result.passed
+    assert "physical_setting" in result.flagged
+
+
+def test_source_map_resolves_to_real_pdfs():
+    from ctef.sources import PDF_DIR, map_entries
+
+    for name in load_manifest():
+        for entry in map_entries(name):  # zero or more
+            assert (PDF_DIR / entry["file"]).exists(), f"dangling source file for {name}: {entry['file']}"
+    torngat_files = {e["file"] for e in map_entries(TORNGAT)}
+    assert any("lab-1" in f for f in torngat_files)
+    assert any("lab-2" in f for f in torngat_files)
 
 
 def test_preview_renders(torngat):
@@ -155,5 +185,5 @@ def test_preview_renders(torngat):
     out = render_html(record)
     assert "<!DOCTYPE html>" in out
     assert "Alpine Arctic Torngat Mountains" in out
-    assert "Climate profile" in out and "Land cover" in out
-    assert "DEV PREVIEW" in out
+    assert "Identity" in out and "Physical setting" in out and "Highlights" in out
+    assert "Page 1" in out and "Page 2" in out

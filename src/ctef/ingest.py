@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from .datacontract import FactsheetData
 from .rollup import resolve_name, rollup_ecoregion
+from .sources import load_source_excerpts
 
 
 def load_factsheet_data(ecoregion: str) -> FactsheetData:
@@ -21,4 +22,8 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
             f"Unknown ecoregion {ecoregion!r}: not present in the ClORP ecodistrict lookup. "
             f"See data/labrador/labrador_ecoregions.txt for the pilot batch."
         )
-    return rollup_ecoregion(ecoregion)
+    fdata = rollup_ecoregion(ecoregion)
+    # Attach qualitative source text (voice + facts only; never numbers) for the page-2
+    # narrative. Empty when the draft source map has no confident match.
+    fdata.excerpts = load_source_excerpts(fdata.ecoregion_name)
+    return fdata
