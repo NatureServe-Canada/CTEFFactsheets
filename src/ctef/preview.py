@@ -45,24 +45,32 @@ def _lane(kind: str) -> str:
     return f'<span class="lane {cls}">{label}</span>'
 
 
-def _prose(title: str, body) -> str:
+def _basis(b) -> str:
+    """Per-section provenance tag: data / document / inference."""
+    if b not in ("data", "document", "inference"):
+        return ""
+    return f'<span class="basis basis-{b}">{b}</span>'
+
+
+def _prose(title: str, body, basis=None) -> str:
     if not body:
         return ""
-    return f"<h2>{_e(title)} {_lane('llm')}</h2>\n<p>{_e(body)}</p>"
+    return f"<h2>{_e(title)} {_lane('llm')}{_basis(basis)}</h2>\n<p>{_e(body)}</p>"
 
 
-def _bullets(title: str, items) -> str:
+def _bullets(title: str, items, basis=None) -> str:
     items = [i for i in (items or []) if i]
     if not items:
         return ""
     lis = "".join(f"<li>{_e(i)}</li>" for i in items)
-    return f'<h2>{_e(title)} {_lane("llm")}</h2>\n<ul class="hl">{lis}</ul>'
+    return f'<h2>{_e(title)} {_lane("llm")}{_basis(basis)}</h2>\n<ul class="hl">{lis}</ul>'
 
 
 def render_html(record: dict) -> str:
     cont = _by_name(record.get("continuous", []))
     cats = _by_name(record.get("categorical", []))
     slots = record.get("slots", {})
+    prov = record.get("section_provenance", {})
 
     climate_rows = []
     for key, label in _CLIMATE:
@@ -86,12 +94,27 @@ def render_html(record: dict) -> str:
     chips_html = ""
     if chips:
         lis = "".join(f"<li>{_e(c)}</li>" for c in chips)
-        chips_html = f'<h2>Distinguishing tags {_lane("llm")}</h2>\n<ul class="chips">{lis}</ul>'
+        chips_html = f'<h2>Distinguishing tags {_lane("llm")}{_basis(prov.get("chips"))}</h2>\n<ul class="chips">{lis}</ul>'
+
+    # Authoritative NL crosswalk line (deterministic).
+    cw_html = ""
+    matches = record.get("crosswalk_matches", [])
+    if matches:
+        d = matches[0]
+        cp = d.get("ctef_overlap_pct")
+        cp = int(cp) if isinstance(cp, (int, float)) and cp == int(cp) else cp
+        cw_html = (
+            f'<div class="crosswalk">NL crosswalk {_lane("det")}: ~{cp}% of this unit overlaps '
+            f'NL <b>{_e(d.get("nl_unit"))}</b> — {_e(d.get("relationship"))} '
+            f'(reliance: {_e(d.get("reliance"))}).</div>'
+        )
+    note = record.get("source_note")
+    note_html = f'<div class="note">{_e(note)}</div>' if note else ""
 
     change = slots.get("change_since_1995")
     change_html = f'<div class="changed">Change since 1995: {_e(change)}</div>' if change else ""
 
-    prov = record.get("provenance", {})
+    meta = record.get("provenance", {})
     val = record.get("validation", {})
     val_badge = (
         '<span class="ok">number-fidelity passed</span>'
@@ -132,6 +155,15 @@ def render_html(record: dict) -> str:
           padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }}
   .lane-llm {{ background: #ece8fb; color: #4a3f9e; }}
   .lane-det {{ background: #def0e9; color: #0f6e56; }}
+  .basis {{ font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }}
+  .basis-data {{ background: #def0e9; color: #0f6e56; }}
+  .basis-document {{ background: #e6f1fb; color: #185fa5; }}
+  .basis-inference {{ background: #faeeda; color: #854f0b; }}
+  .crosswalk {{ font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }}
+  .note {{ font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }}
   .ok {{ background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }}
   .fail {{ background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }}
   footer {{ margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }}
@@ -144,9 +176,12 @@ def render_html(record: dict) -> str:
     <div class="meta">{_fmt(record.get('total_area_km2'))} km² · {_e(record.get('ecodistrict_count'))} ecodistricts &nbsp; {val_badge}</div>
   </header>
 
+  {cw_html}
+  {note_html}
+
   <div class="page">Page 1</div>
-  {_prose("Identity", slots.get("identity"))}
-  {_prose("Distinguishing characteristics", slots.get("distinguishing"))}
+  {_prose("Identity", slots.get("identity"), prov.get("identity"))}
+  {_prose("Distinguishing characteristics", slots.get("distinguishing"), prov.get("distinguishing"))}
   {chips_html}
 
   <div class="cols">
@@ -161,15 +196,15 @@ def render_html(record: dict) -> str:
   </div>
 
   <div class="page">Page 2</div>
-  {_prose("Physical setting", slots.get("physical_setting"))}
-  {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"))}
-  {_prose("Climate & hydrology", slots.get("climate_hydrology"))}
-  {_prose("Vegetation & land cover", slots.get("vegetation_landcover"))}
-  {_bullets("Highlights", slots.get("highlights"))}
+  {_prose("Physical setting", slots.get("physical_setting"), prov.get("physical_setting"))}
+  {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"), prov.get("soils_parent_materials_permafrost"))}
+  {_prose("Climate & hydrology", slots.get("climate_hydrology"), prov.get("climate_hydrology"))}
+  {_prose("Vegetation & land cover", slots.get("vegetation_landcover"), prov.get("vegetation_landcover"))}
+  {_bullets("Highlights", slots.get("highlights"), prov.get("highlights"))}
   {change_html}
 
   <footer>
-    Generated by {_e(prov.get('provider'))} · {_e(prov.get('model'))} · {_e(prov.get('generated_at'))}
+    Generated by {_e(meta.get('provider'))} · {_e(meta.get('model'))} · {_e(meta.get('generated_at'))}
   </footer>
 </div></body></html>
 """

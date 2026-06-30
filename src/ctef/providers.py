@@ -135,6 +135,14 @@ def _generate_mock(messages: list[dict]) -> str:
         change = json.loads(_extract_fence(user, "change_context") or "{}")
     except json.JSONDecodeError:
         change = {}
+    try:
+        cw = json.loads(_extract_fence(user, "crosswalk_overlap") or "{}")
+    except json.JSONDecodeError:
+        cw = {}
+
+    has_source = '<source_text source="none"' not in user
+    nl_matches = cw.get("nl_matches", [])
+    dominant = nl_matches[0] if nl_matches else None
 
     continuous = auth.get("continuous", [])
     categorical = auth.get("categorical", [])
@@ -163,6 +171,8 @@ def _generate_mock(messages: list[dict]) -> str:
     # panels), so it passes number-fidelity by construction. Real prose comes from a provider.
     identity = f"The {name} ecoregion lies within the {zone} ecozone. It combines several ecodistricts into a single unit characterised by {climate} and {top1}-dominated cover.".replace("the  ecozone", "its ecozone")
     distinguishing = f"It stands apart for its {relief}{(' and ' + rugged) if rugged else ''}, together with its {top1} character that distinguishes it from neighbouring ecoregions."
+    if dominant:
+        distinguishing += f" It corresponds to about {dominant['ctef_overlap_pct']}% of the NL {dominant['nl_unit']} ecoregion ({dominant['relationship']})."
     chips = [c for c in [top1, climate.replace("a ", ""), relief, rugged] if c][:6]
     physical_setting = f"The landscape is {relief}{(', with ' + rugged) if rugged else ''}, and this terrain regime largely defines the ecoregion's extent."
     soils = "Parent materials and surficial deposits vary across the constituent ecodistricts; permafrost and ground ice occur where mapped." if any(c["name"].startswith(("Ground ice", "Surficial", "Bedrock")) for c in categorical) else ""
@@ -179,6 +189,22 @@ def _generate_mock(messages: list[dict]) -> str:
         else "A numeric comparison with the 1995 framework is pending delivery of the authoritative crosswalk."
     )
 
+    # Per-section provenance: data (roll-up/crosswalk), document (fed source text), or
+    # inference (model reasoning). soils/highlights are tagged inference to surface the
+    # "soils are poorly developed" class of unsupported claim Nadele flagged.
+    doc_or_inf = "document" if has_source else "inference"
+    provenance = {
+        "identity": "data",
+        "distinguishing": "data",
+        "chips": "data",
+        "physical_setting": doc_or_inf,
+        "soils_parent_materials_permafrost": "inference",
+        "climate_hydrology": "data",
+        "vegetation_landcover": "data",
+        "highlights": "inference",
+        "change_since_1995": "data",
+    }
+
     return json.dumps(
         {
             "identity": identity,
@@ -190,6 +216,7 @@ def _generate_mock(messages: list[dict]) -> str:
             "vegetation_landcover": vegetation_landcover,
             "highlights": highlights,
             "change_since_1995": change_since_1995,
+            "provenance": provenance,
         },
         ensure_ascii=False,
     )

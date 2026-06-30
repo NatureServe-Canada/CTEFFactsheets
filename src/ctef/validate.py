@@ -71,6 +71,11 @@ def allowed_numbers(data: FactsheetData) -> set[float]:
         allowed.add(float(data.total_area_km2))
     if data.ecodistrict_ids:
         allowed.add(float(len(data.ecodistrict_ids)))
+    # Crosswalk overlap percentages are authoritative (crosswalk-derived).
+    for m in data.crosswalk_matches:
+        for pct in (getattr(m, "ctef_overlap_pct", None), getattr(m, "nl_overlap_pct", None)):
+            if pct is not None:
+                allowed.add(float(pct))
     return allowed
 
 

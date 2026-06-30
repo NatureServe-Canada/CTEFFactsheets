@@ -35,13 +35,13 @@ def run_one(ecoregion: str) -> dict:
     settings = get_settings()
     fdata = load_factsheet_data(ecoregion)
 
-    slots = generate_slots(fdata, provider=settings.provider, model=settings.model)
+    slots, provenance = generate_slots(fdata, provider=settings.provider, model=settings.model)
     result = validate_slots(slots, fdata)
     regenerated = False
     if not result.passed:
         # Default policy: regenerate once, then surface for human review.
         regenerated = True
-        slots = generate_slots(fdata, provider=settings.provider, model=settings.model)
+        slots, provenance = generate_slots(fdata, provider=settings.provider, model=settings.model)
         result = validate_slots(slots, fdata)
 
     rolled = to_dict(fdata)
@@ -54,14 +54,17 @@ def run_one(ecoregion: str) -> dict:
         "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
         "old_ecoregion": fdata.old_ecoregion,
         "slots": slots,
+        "section_provenance": provenance,  # data / document / inference per slot
         "validation": {
             "passed": result.passed,
             "flagged": result.flagged,
             "regenerated_once": regenerated,
         },
-        # Deterministic roll-up numbers (audit trail + source for the preview panels).
+        # Deterministic roll-up + crosswalk (audit trail + source for the preview panels).
         "continuous": rolled["continuous"],
         "categorical": rolled["categorical"],
+        "crosswalk_matches": rolled["crosswalk_matches"],
+        "source_note": fdata.source_note,
         "qa_notes": fdata.qa_notes,
         "provenance": {
             "provider": settings.provider,

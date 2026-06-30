@@ -91,6 +91,25 @@ def _change_context_json(f: FactsheetData) -> str:
     )
 
 
+def _crosswalk_block(f: FactsheetData) -> str:
+    matches = [
+        {
+            "nl_unit": m.nl_unit,
+            "ctef_overlap_pct": _disp(m.ctef_overlap_pct),
+            "nl_overlap_pct": _disp(m.nl_overlap_pct),
+            "relationship": m.relationship_type,
+            "reliance": m.reliance,
+            "rank": m.rank,
+        }
+        for m in f.crosswalk_matches
+    ]
+    return json.dumps(
+        {"nl_matches": matches, "source_note": f.source_note or None},
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
 def _qa_block(f: FactsheetData) -> str:
     if not f.qa_notes:
         return "(none)"
@@ -111,7 +130,7 @@ def _source_block(f: FactsheetData) -> str:
     blocks = []
     for e in f.excerpts:
         blocks.append(
-            f'<source_text source="old:{sanitize_source(e.document)}" caveat="{_SOURCE_CAVEAT}">\n'
+            f'<source_text source="{sanitize_source(e.document)}" caveat="{_SOURCE_CAVEAT}">\n'
             f"{sanitize_source(e.text)}\n"
             "</source_text>"
         )
@@ -125,6 +144,11 @@ def build_user_content(f: FactsheetData) -> str:
 {_authoritative_json(f)}
 </authoritative_data>
 # INSTRUCTION: these are the ONLY permitted source of quantities. Reproduce them verbatim, including signs. Never alter, round, convert, derive, sum, or aggregate a number. "mean" is the area-weighted ecoregion value; "min"/"max" bound the range across ecodistricts; "percent" is class share of mapped area.
+
+<crosswalk_overlap source="nl_jurisdictional_crosswalk">
+{_crosswalk_block(f)}
+</crosswalk_overlap>
+# INSTRUCTION: AUTHORITATIVE spatial overlap with NL jurisdictional ecoregions. The "ctef_overlap_pct" / "nl_overlap_pct" are authoritative numbers you MAY state. Weave the relationship into `identity` or `distinguishing` (e.g. "corresponds to ~99% of the NL Torngat ecoregion — a refinement of it"). "reliance" tells you how strongly the fed <source_text> applies (high = rely; moderate = broader/combine; low = context only). If "source_note" names a pending NL unit, that unit's description is NOT available — write its sections from the deterministic data only. This is the JURISDICTIONAL crosswalk; it does NOT provide 1995-framework comparison numbers, so change_since_1995 stays pending.
 
 <qa_notes>
 {_qa_block(f)}
@@ -149,7 +173,8 @@ Return ONLY a JSON object with exactly these nine keys (no text outside it):
   "vegetation_landcover": string — vegetation zones, disturbance, sub-unit variation (<=120 words).
   "highlights": array of 3-5 short interpretive bullet strings.
   "change_since_1995": string — one sentence stating numeric comparison is pending the crosswalk (see change_context); no invented change content.
-For any page-2 section lacking support, return a short honest data-grounded sentence or an empty string ("") — never invent. Numbers ONLY from <authoritative_data>."""
+  "provenance": an object mapping EACH of the nine keys above to its basis. Choose strictly: "data" = the section mainly RESTATES an authoritative number or directly-measured fact from <authoritative_data>/<crosswalk_overlap> (a temperature, precipitation, percentage, elevation, area, dominant land-cover class, or overlap %); "document" = a qualitative characterization or fact drawn from the fed <source_text>; "inference" = a qualitative ecological characterization or conclusion you reasoned out, stated in no fed source. A qualitative claim such as "soils are poorly developed" or "harsh conditions" is NEVER "data" — tag it "document" if a fed source supports it, otherwise "inference". Do NOT cite specific document names.
+For any page-2 section lacking support, return a short honest data-grounded sentence or an empty string ("") — never invent. Numbers ONLY from <authoritative_data> or <crosswalk_overlap>."""
 
 
 def build_messages(f: FactsheetData) -> list[dict]:

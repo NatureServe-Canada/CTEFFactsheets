@@ -112,23 +112,38 @@ when the metric tables are absent.
 A single provider call returns one JSON object; number-fidelity validation runs on **every**
 slot. Page 1: `identity`, `distinguishing`, `chips` (qualitative tags). Page 2:
 `physical_setting`, `soils_parent_materials_permafrost`, `climate_hydrology`,
-`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` — **qualitative for
-now**: the authoritative new↔old crosswalk and 1995 values are not yet delivered, so the slot
-states the comparison is pending (no fabricated change figures), wired so the quantitative
-narrative drops in unchanged later. (The deterministic "AT A GLANCE" box, climate/land-cover
-tables, etc. are produced outside the LLM lane — out of scope here.)
+`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` (still pending the 1995
+*numeric* crosswalk) and `provenance` (below). Number-fidelity validation runs on every text
+slot. (The deterministic "AT A GLANCE" box, climate/land-cover tables, etc. are produced
+outside the LLM lane — out of scope here.)
 
-### Source-text ingestion (Build 04)
+### Crosswalk-driven sources (Build 05)
 
-The page-2 narrative is written in the readable voice of the parks-ecoregion source documents
-(`data/labrador/sources/parks_ecoregions/*.pdf`, `pypdf`-extracted), mapped per new ecoregion
-by the **draft** `data/labrador/old_source_map.json` (for Nadele/JP to verify). **Cardinal
-rule, enforced:** those PDFs describe the *former* (1995) ecoregions, so their numbers are
-stale — qualitative facts and voice come from the source, but **every number comes only from
-the deterministic roll-up**, and the validator flags any number that leaks from a source PDF.
-Where the draft map has no confident match, the source list is empty and page-2 degrades to
-data-only — never guessed. (Verified anchor: *Alpine Arctic Torngat Mountains* draws on both
-lab-1 and lab-2.)
+`src/ctef/crosswalk.py` aggregates Nadele's authoritative NL jurisdictional crosswalk
+(`data/labrador/tables/crosswalk/`, per its `*_AI_Ready_Guide.md` §11.2/§13/§17): area-weighted
+overlap in both directions (dedup CTEF by `LINKID`, NL by `(XW_PT_INPUT_ID, XW_PT_OID)`),
+yielding the dominant + secondary (≥10%) NL units per CTEF ecoregion with overlap percentages,
+relationship, and reliance (Torngat → NL Torngat **99.0% / 49.6%**, verified). Those overlap
+percentages are **authoritative** (the validator allows them) and the model weaves the
+relationship into `identity`/`distinguishing` ("≈99% of the NL Torngat ecoregion — a refinement
+of it").
+
+The crosswalk now drives source selection (the best-effort `old_source_map.json` is retired):
+the dominant/secondary NL unit picks which parks-PDF description to feed, gated by a **confident
+place-name match** (`NL_UNIT_TO_PDF`). The crosswalk names NL *jurisdictional* units, but the
+parks PDFs are an older delineation — so units with no confident PDF (McPhayden Plateau, Eagle
+Plateau – Mealy Mountains, Nipishish – Goose) get **no source + a flag that the authoritative
+description (Nature Atlas Vol 2, keyed to NL units) is pending** — never guessed. The cardinal
+rule holds: voice/qualitative facts from source, every number from the roll-up/crosswalk.
+
+### Per-statement provenance (Build 05)
+
+Every section carries a `provenance` basis — `data` (restates an authoritative number/measured
+fact), `document` (a qualitative fact from the fed source), or `inference` (ecological reasoning
+in no source) — surfaced in the JSON and tagged beside each heading in the preview, so a
+reviewer instantly sees what to check (an `inference` tag on "soils are poorly developed" is the
+flag Nadele asked for). To stay safe, the model never cites specific document names. This aids,
+not replaces, expert review.
 
 The master prompt (`prompts/master_prompt.md`) is country-wide.
 

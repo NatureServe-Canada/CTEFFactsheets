@@ -57,12 +57,23 @@ Teams/OneDrive `CTEF info` package (path above): the ~14 MB metric tables under
 small lookup, manifest, and `reference/` CSVs are committed. Roll-up tests
 (`tests/test_rollup.py`) skip cleanly when the metric tables are absent.
 
+## Arrived — the NL jurisdictional crosswalk (2026-06-30)
+`tables/crosswalk/CTEF2026_PT_Crosswalk_ply_NL_20260630T160557Z.csv` + `NL_CTEF2026_Crosswalk_AI_Ready_Guide.md`.
+Area-weighted Identity-overlay of each 2026 CTEF ecodistrict against the NL jurisdictional units
+(`NL_LABRADOR_ECODISTRICTS` + the island `NL_NEWFOUNDLAND_ECOREGIONS_2022`). Gives, per CTEF ecoregion, the
+dominant + secondary NL unit(s) with two-way overlap % and a split/merge/one-to-one relationship + a
+description-reliance signal. This is the **jurisdictional** crosswalk (for description selection) — verified:
+Torngat → NL Torngat 99.0% / 49.6% (a refinement). Read the guide; aggregate per its §11.2. Used by Build 05.
+
 ## Not copied (and why)
 - **Labrador Nature Atlas Vol 1 & 2** (~120 MB) — too large for the repo. Location:
   `CTEF info/Template and Database/Reference examples/`. Extract text on demand if richer excerpts
   are needed.
 
-## Still outstanding from Nadele (NOT here yet — do not fabricate)
-- The authoritative **new↔old ecoregion crosswalk** (with proportions / merged-split flags).
-- The **1995/96 parallel metric values** (old framework on the same variables) for numeric old-vs-new
-  comparison. Until these arrive, the "what changed since 1995" slot stays qualitative.
+## Still outstanding (NOT here yet — do not fabricate)
+- **Nature Atlas Volume Two text, keyed to the NL units** — now the main gap. The crosswalk names the NL
+  jurisdictional units, but the authoritative *descriptions* for them live in Nature Atlas Vol 2, which the
+  repo's parks PDFs (an older, different delineation) do not cleanly match. Requested from Nadele.
+- The **1995-framework stats crosswalk** + **1995/96 parallel metric values** — for the numeric old-vs-new
+  comparison. Until these arrive, the "what changed since 1995" slot stays pending for *numbers* (the NL
+  crosswalk can still supply a jurisdictional-relationship sentence).

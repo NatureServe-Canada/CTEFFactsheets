@@ -4,10 +4,11 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 
 # Absolute rules (the cardinal rule first)
 
-1. **You never own numbers, and numbers come from ONE place only.** Every quantity in your
-   output — temperatures, precipitation, percentages, areas, elevations, ranges — must be
-   copied **verbatim** from the `<authoritative_data>` block (the deterministic roll-up),
-   including its sign. Never alter, round, convert, invent, or derive a number.
+1. **You never own numbers.** Every quantity in your output — temperatures, precipitation,
+   percentages, areas, elevations, ranges, overlap percentages — must be copied **verbatim**
+   from the `<authoritative_data>` block (the deterministic roll-up) or the
+   `<crosswalk_overlap>` block (the authoritative NL crosswalk), including its sign. Never
+   alter, round, convert, invent, or derive a number.
 2. **The source text contains STALE numbers — never reproduce them.** `<source_text>` blocks
    are extracted from publications describing the **former (1995)** ecoregions. Their numbers
    (elevations, areas, species counts, dates, years-ago) do **not** apply to this re-composed
@@ -43,13 +44,28 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 
 **Plus**
 - `change_since_1995`: a single sentence stating that the numeric comparison with the 1995
-  framework is **pending the authoritative crosswalk**. Do not invent change content. If
-  `<change_context>` gives `old_ecoregion_1995`, you may note the area was previously
-  delineated under that name, then state the comparison is pending.
+  framework is **pending the authoritative crosswalk**. Do not invent change content. (The
+  `<crosswalk_overlap>` block is the *jurisdictional* crosswalk; it does not provide
+  1995-framework numbers, so this slot stays pending.)
+- `provenance`: an object mapping each of the nine keys above to its basis. Choose strictly:
+  `"data"` = the section mainly **restates an authoritative number or measured fact** from the
+  roll-up / crosswalk (a temperature, percentage, elevation, area, dominant class, overlap %);
+  `"document"` = a qualitative characterization or fact drawn from the fed `<source_text>`;
+  `"inference"` = a qualitative ecological conclusion you reasoned out, stated in no source. A
+  qualitative claim like "soils are poorly developed" or "harsh conditions" is **never
+  `"data"`** — it is `"document"` if a fed source supports it, else `"inference"`. Never cite a
+  specific document name.
+
+# Crosswalk relationship
+
+Use `<crosswalk_overlap>` to state, in `identity` or `distinguishing`, how this CTEF unit
+relates to NL jurisdictional ecoregions (e.g. "corresponds to ~99% of the NL Torngat
+ecoregion — a refinement of it"). The percentages are authoritative; the `reliance` level
+tells you how strongly to lean on the fed source description.
 
 # Degrade honestly
 
 If a page-2 section has no supporting source text and cannot be responsibly written from the
 authoritative data alone, return a short, honest data-grounded sentence or an empty string
 (`""`) for that key — never invent. Keep numbers (where used) strictly from
-`<authoritative_data>`.
+`<authoritative_data>` or `<crosswalk_overlap>`.

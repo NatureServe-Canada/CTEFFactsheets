@@ -99,6 +99,9 @@ class FactsheetData:
     comparisons: list[ComparisonPair] = field(default_factory=list)
     crosswalk: Optional[CrosswalkRecord] = None
     old_ecoregion: str = ""  # qualitative change seed (verified cases only)
+    # Authoritative NL jurisdictional crosswalk matches (crosswalk.CrosswalkMatch objects).
+    crosswalk_matches: list = field(default_factory=list)
+    source_note: str = ""  # e.g. "Nature Atlas Vol 2 pending" for unmatched NL units
     qa_notes: list[str] = field(default_factory=list)
     ecodistrict_ids: list[str] = field(default_factory=list)
     total_area_km2: Optional[float] = None
@@ -136,6 +139,7 @@ def from_dict(d: dict) -> FactsheetData:
         comparisons=[ComparisonPair(**c) for c in d.get("comparisons", [])],
         crosswalk=CrosswalkRecord(**cw) if cw else None,
         old_ecoregion=d.get("old_ecoregion", ""),
+        source_note=d.get("source_note", ""),
         qa_notes=list(d.get("qa_notes", [])),
         ecodistrict_ids=list(d.get("ecodistrict_ids", [])),
         total_area_km2=d.get("total_area_km2"),
@@ -164,6 +168,8 @@ def to_dict(f: FactsheetData) -> dict:
         "comparisons": [vars(c) for c in f.comparisons],
         "crosswalk": vars(f.crosswalk) if f.crosswalk else None,
         "old_ecoregion": f.old_ecoregion,
+        "crosswalk_matches": [vars(m) for m in f.crosswalk_matches],
+        "source_note": f.source_note,
         "qa_notes": list(f.qa_notes),
         "ecodistrict_ids": list(f.ecodistrict_ids),
     }

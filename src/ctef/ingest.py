@@ -9,9 +9,10 @@ the batch; the pipeline accepts any real ecoregion.
 
 from __future__ import annotations
 
+from .crosswalk import crosswalk_matches
 from .datacontract import FactsheetData
 from .rollup import resolve_name, rollup_ecoregion
-from .sources import load_source_excerpts
+from .sources import sources_for_matches
 
 
 def load_factsheet_data(ecoregion: str) -> FactsheetData:
@@ -23,7 +24,8 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
             f"See data/labrador/labrador_ecoregions.txt for the pilot batch."
         )
     fdata = rollup_ecoregion(ecoregion)
-    # Attach qualitative source text (voice + facts only; never numbers) for the page-2
-    # narrative. Empty when the draft source map has no confident match.
-    fdata.excerpts = load_source_excerpts(fdata.ecoregion_name)
+    # Authoritative NL crosswalk: which NL unit(s) this CTEF ecoregion overlaps, and how
+    # much (authoritative percentages). Drives which source description(s) to feed.
+    fdata.crosswalk_matches = crosswalk_matches(fdata.ecoregion_name)
+    fdata.excerpts, fdata.source_note = sources_for_matches(fdata.crosswalk_matches)
     return fdata

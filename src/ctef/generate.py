@@ -1,7 +1,8 @@
-"""Call the provider once and parse the three output slots (brief §4).
+"""Call the provider once and parse the nine output slots + per-section provenance.
 
-A single provider call returns one JSON object with all three keys; validation
-(``validate.py``) then runs per slot.
+A single provider call returns one JSON object with the nine text keys plus a `provenance`
+object (`data` / `document` / `inference` per section). Number-fidelity validation
+(``validate.py``) then runs on every slot.
 """
 
 from __future__ import annotations
@@ -13,8 +14,7 @@ from .datacontract import FactsheetData
 from .prompt import build_messages
 from .providers import generate as provider_generate
 
-# The nine LLM text blocks of the two-page template (Build 04). `chips` and
-# `highlights` are string lists; the rest are strings.
+# The nine LLM text blocks of the two-page template. `chips` and `highlights` are lists.
 SLOT_KEYS = (
     "identity",
     "distinguishing",
@@ -27,9 +27,10 @@ SLOT_KEYS = (
     "change_since_1995",
 )
 LIST_SLOTS = frozenset({"chips", "highlights"})
+_PROVENANCE_BASES = frozenset({"data", "document", "inference"})
 
 
-def parse_slots(raw: str) -> dict:
+def _parse_json(raw: str) -> dict:
     """Tolerant JSON extraction (handles code-fenced output from either provider)."""
     text = (raw or "").strip()
     if text.startswith("```"):
@@ -38,11 +39,26 @@ def parse_slots(raw: str) -> dict:
     start, end = text.find("{"), text.rfind("}")
     if start != -1 and end != -1 and end > start:
         text = text[start : end + 1]
-    data = json.loads(text)
+    return json.loads(text)
+
+
+def parse_slots(raw: str) -> dict:
+    data = _parse_json(raw)
     return {k: data.get(k) for k in SLOT_KEYS}
 
 
-def generate_slots(f: FactsheetData, *, provider: str, model: str) -> dict:
-    messages = build_messages(f)
-    raw = provider_generate(messages, provider=provider, model=model)
-    return parse_slots(raw)
+def _provenance(data: dict) -> dict:
+    prov = data.get("provenance") if isinstance(data.get("provenance"), dict) else {}
+    out = {}
+    for k in SLOT_KEYS:
+        v = prov.get(k)
+        out[k] = v if v in _PROVENANCE_BASES else None
+    return out
+
+
+def generate_slots(f: FactsheetData, *, provider: str, model: str) -> tuple[dict, dict]:
+    """Return (slots, provenance). `provenance` maps each slot to data/document/inference."""
+    raw = provider_generate(build_messages(f), provider=provider, model=model)
+    data = _parse_json(raw)
+    slots = {k: data.get(k) for k in SLOT_KEYS}
+    return slots, _provenance(data)

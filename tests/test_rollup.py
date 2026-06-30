@@ -11,6 +11,7 @@ import pytest
 
 from ctef.datacontract import CategoricalMetric, ContinuousMetric
 from ctef.generate import generate_slots
+from ctef.ingest import load_factsheet_data
 from ctef.rollup import (
     LOOKUP,
     METRICS_DIR,
@@ -32,7 +33,8 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def torngat():
-    return rollup_ecoregion(TORNGAT)
+    # Full assembly (roll-up + crosswalk + source excerpts), as the pipeline sees it.
+    return load_factsheet_data(TORNGAT)
 
 
 def _cont(data, name) -> ContinuousMetric:
@@ -134,50 +136,80 @@ NINE_KEYS = {
 
 
 def test_all_nine_slots_produced(torngat):
-    slots = generate_slots(torngat, provider="mock", model="mock")
+    slots, provenance = generate_slots(torngat, provider="mock", model="mock")
     assert set(slots) == NINE_KEYS
     assert isinstance(slots["chips"], list) and slots["chips"]
     assert isinstance(slots["highlights"], list) and slots["highlights"]
     assert "pending" in slots["change_since_1995"].lower()
     assert validate_slots(slots, torngat).passed
+    # provenance present for every section, each a valid basis (Part B)
+    assert set(provenance) == NINE_KEYS
+    assert all(v in {"data", "document", "inference"} for v in provenance.values())
+    assert provenance["soils_parent_materials_permafrost"] == "inference"  # the demo flag
 
 
 def test_chips_are_qualitative(torngat):
-    """chips replace the old at_a_glance and stay purely qualitative (no numbers)."""
-    slots = generate_slots(torngat, provider="mock", model="mock")
+    slots, _ = generate_slots(torngat, provider="mock", model="mock")
     for item in slots["chips"]:
         assert not re.search(r"\d", item), f"chip contains a number: {item!r}"
 
 
 def test_fabricated_number_in_narrative_is_flagged(torngat):
-    """A number that isn't in the roll-up (e.g. leaked from a source PDF) must fail on any
-    narrative slot."""
-    slots = generate_slots(torngat, provider="mock", model="mock")
+    """A number that isn't in the roll-up/crosswalk (e.g. leaked from a source PDF) must fail."""
+    slots, _ = generate_slots(torngat, provider="mock", model="mock")
     slots["physical_setting"] = "Peaks rise to about 1,670 metres above sea level."  # stale source number
     result = validate_slots(slots, torngat)
     assert not result.passed
     assert "physical_setting" in result.flagged
 
 
-def test_source_map_resolves_to_real_pdfs():
-    from ctef.sources import PDF_DIR, map_entries
+def test_crosswalk_fixture():
+    from ctef.crosswalk import crosswalk_matches
 
-    for name in load_manifest():
-        for entry in map_entries(name):  # zero or more
-            assert (PDF_DIR / entry["file"]).exists(), f"dangling source file for {name}: {entry['file']}"
-    torngat_files = {e["file"] for e in map_entries(TORNGAT)}
-    assert any("lab-1" in f for f in torngat_files)
-    assert any("lab-2" in f for f in torngat_files)
+    m = crosswalk_matches(TORNGAT)[0]
+    assert m.nl_unit == "Torngat"
+    assert m.ctef_overlap_pct == pytest.approx(99.0, abs=0.3)
+    assert m.nl_overlap_pct == pytest.approx(49.6, abs=0.3)
+    assert m.relationship_type == "CTEF unit mostly within larger NL unit"
+    assert m.rank == 1
+    # the two other verified fixtures
+    lm = crosswalk_matches("Lake Melville")[0]
+    assert lm.nl_unit == "Lake Melville" and lm.ctef_overlap_pct == pytest.approx(100, abs=0.5)
+    kf = crosswalk_matches("Kingurutik-Fraser")[0]
+    assert kf.ctef_overlap_pct == pytest.approx(99.7, abs=0.3) and kf.nl_overlap_pct == pytest.approx(99.6, abs=0.3)
+
+
+def test_crosswalk_overlap_pct_allowed(torngat):
+    """The crosswalk overlap percentages are authoritative numbers the validator accepts."""
+    slots, _ = generate_slots(torngat, provider="mock", model="mock")
+    assert "99" in slots["distinguishing"]  # mock states ~99% of NL Torngat
+    assert validate_slots(slots, torngat).passed
+
+
+def test_sources_crosswalk_driven():
+    from ctef.crosswalk import crosswalk_matches
+    from ctef.sources import sources_for_matches
+
+    # Torngat -> NL Torngat -> one confident source (parks lab-2), documented as NL:Torngat
+    ex, note = sources_for_matches(crosswalk_matches(TORNGAT))
+    assert len(ex) == 1 and "Torngat" in ex[0].document and ex[0].text
+    assert note == ""
+    # McPhayden Plateau -> NL unit with no parks PDF -> empty + Nature Atlas pending
+    ex2, note2 = sources_for_matches(crosswalk_matches("McPhayden Plateau"))
+    assert ex2 == []
+    assert "Nature Atlas" in note2
 
 
 def test_preview_renders(torngat):
     from ctef.datacontract import to_dict
     from ctef.preview import render_html
 
+    slots, provenance = generate_slots(torngat, provider="mock", model="mock")
     record = {
         **to_dict(torngat),
         "ecodistrict_count": len(torngat.ecodistrict_ids),
-        "slots": generate_slots(torngat, provider="mock", model="mock"),
+        "slots": slots,
+        "section_provenance": provenance,
         "validation": {"passed": True, "flagged": {}},
         "qa_notes": torngat.qa_notes,
         "provenance": {"provider": "mock", "model": "mock", "generated_at": "now", "data_status": ""},
@@ -187,3 +219,5 @@ def test_preview_renders(torngat):
     assert "Alpine Arctic Torngat Mountains" in out
     assert "Identity" in out and "Physical setting" in out and "Highlights" in out
     assert "Page 1" in out and "Page 2" in out
+    assert "NL crosswalk" in out and "Torngat" in out  # crosswalk line
+    assert "basis-inference" in out  # provenance tags rendered
