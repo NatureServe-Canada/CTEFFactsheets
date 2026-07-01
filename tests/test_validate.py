@@ -8,7 +8,7 @@ from ctef.datacontract import (
     ContinuousMetric,
     FactsheetData,
 )
-from ctef.generate import parse_slots
+from ctef.generate import SLOT_KEYS, generate_slots, parse_slots
 from ctef.prompt import sanitize_source
 from ctef.validate import allowed_numbers, validate_slots
 
@@ -34,6 +34,14 @@ def data():
         total_area_km2=18131.8,
         ecodistrict_ids=["ED1", "ED2"],
     )
+
+
+def test_every_slot_has_a_provenance_tag(data):
+    """No text slot may ship without a data/document/inference basis (Build 05.1)."""
+    slots, provenance = generate_slots(data, provider="mock", model="mock")
+    assert set(provenance) == set(SLOT_KEYS)
+    for key in SLOT_KEYS:
+        assert provenance[key] in {"data", "document", "inference"}, key
 
 
 def test_precision_aware_rounding_accepted(data):

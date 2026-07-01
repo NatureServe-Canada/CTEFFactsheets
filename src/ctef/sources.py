@@ -79,8 +79,10 @@ def pdf_for_nl_unit(nl_unit: str) -> str | None:
 
 def sources_for_matches(matches: list[CrosswalkMatch]) -> tuple[list[SourceExcerpt], str]:
     """Return (excerpts, source_note). Excerpts come only from confident NL-unit→PDF
-    matches; unmatched NL units are flagged as Nature-Atlas-Vol-2-pending."""
+    matches; the note names which NL unit(s) were actually fed vs. left data-only
+    (pending Nature Atlas Vol 2)."""
     excerpts: list[SourceExcerpt] = []
+    fed: list[str] = []
     pending: list[str] = []
     for m in matches:
         pdf = pdf_for_nl_unit(m.nl_unit)
@@ -91,16 +93,24 @@ def sources_for_matches(matches: list[CrosswalkMatch]) -> tuple[list[SourceExcer
                 excerpts.append(
                     SourceExcerpt(text=text, document=f"NL:{m.nl_unit} (parks atlas)", kind="qualitative")
                 )
+                fed.append(m.nl_unit)
                 continue
         pending.append(m.nl_unit)
 
-    note = ""
-    if pending:
-        uniq = ", ".join(dict.fromkeys(pending))
+    if not pending:
+        return excerpts, ""
+
+    pend = ", ".join(dict.fromkeys(pending))
+    atlas = "pending Nature Atlas Volume Two (keyed to NL jurisdictional units)"
+    if fed:
+        used = ", ".join(dict.fromkeys(fed))
         note = (
-            f"No parks-atlas description maps confidently to NL unit(s): {uniq}. The "
-            "authoritative description lives in Nature Atlas Volume Two (keyed to NL "
-            "jurisdictional units), pending delivery — those sections rely on the "
-            "deterministic data only."
+            f"Used the NL {used} parks-atlas description. NL unit(s) {pend} have no confident "
+            f"parks-atlas match — those sections rely on the deterministic data only, {atlas}."
+        )
+    else:
+        note = (
+            f"No confident parks-atlas match for NL unit(s) {pend} — sections rely on the "
+            f"deterministic data only, {atlas}."
         )
     return excerpts, note
