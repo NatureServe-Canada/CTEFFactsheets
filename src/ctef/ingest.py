@@ -27,5 +27,7 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     # Authoritative NL crosswalk: which NL unit(s) this CTEF ecoregion overlaps, and how
     # much (authoritative percentages). Drives which source description(s) to feed.
     fdata.crosswalk_matches = crosswalk_matches(fdata.ecoregion_name)
-    fdata.excerpts, fdata.source_note = sources_for_matches(fdata.crosswalk_matches)
+    fdata.excerpts, fdata.source_note = sources_for_matches(
+        fdata.ecoregion_name, fdata.crosswalk_matches
+    )
     return fdata

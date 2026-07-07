@@ -182,12 +182,24 @@ def _generate_mock(messages: list[dict]) -> str:
     if top2:
         highlights.append(f"significant {top2} adds internal variation")
 
-    old = change.get("old_ecoregion_1995")
-    change_since_1995 = (
-        f'This area was previously delineated within "{old}" in the 1995 framework; the numeric old-versus-new comparison is pending the authoritative crosswalk.'
-        if old
-        else "A numeric comparison with the 1995 framework is pending delivery of the authoritative crosswalk."
-    )
+    # change_since_1995 populated deterministically from the authoritative NL crosswalk.
+    if dominant:
+        pct = dominant.get("ctef_overlap_pct")
+        nl = dominant.get("nl_unit")
+        rel = dominant.get("relationship")
+        if rel == "near one-to-one match":
+            change_since_1995 = f"Essentially unchanged from the former NL {nl} ecoregion (~{pct}% overlap)."
+        elif rel == "CTEF unit mostly within larger NL unit":
+            change_since_1995 = (
+                f"A refinement of the larger former NL {nl} ecoregion, covering ~{pct}% of the new unit."
+            )
+        elif len(nl_matches) >= 2:
+            names = " and ".join(f"NL {m['nl_unit']}" for m in nl_matches[:3])
+            change_since_1995 = f"Combines parts of the former {names} ecoregions."
+        else:
+            change_since_1995 = f"Corresponds to about {pct}% of the former NL {nl} ecoregion."
+    else:
+        change_since_1995 = "A comparison with the former ecological delineation is not yet available."
 
     # Per-section provenance: data (roll-up/crosswalk), document (fed source text), or
     # inference (model reasoning). soils/highlights are tagged inference to surface the

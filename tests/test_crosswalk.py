@@ -8,6 +8,7 @@ import pytest
 
 from ctef.crosswalk import (
     CROSSWALK_DIR,
+    change_statement,
     classify_relationship,
     crosswalk_matches,
 )
@@ -62,6 +63,14 @@ def test_classify_relationship_thresholds():
     assert "partial" in classify_relationship(80, 80)  # strong partial match
     assert "moderate" in classify_relationship(60, 60)  # split/merge
     assert classify_relationship(5, 5) == "minor overlap or sliver"
+
+
+def test_change_statement():
+    torn = change_statement(crosswalk_matches(TORNGAT))
+    assert "refinement" in torn.lower() and "99" in torn and "Torngat" in torn
+    kf = change_statement(crosswalk_matches("Kingurutik-Fraser"))
+    assert "unchanged" in kf.lower()  # near one-to-one
+    assert "not yet available" in change_statement([]).lower()
 
 
 def test_reliance_non_empty_and_broad_for_torngat():

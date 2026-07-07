@@ -112,7 +112,11 @@ def render_html(record: dict) -> str:
     note_html = f'<div class="note">{_e(note)}</div>' if note else ""
 
     change = slots.get("change_since_1995")
-    change_html = f'<div class="changed">Change since 1995: {_e(change)}</div>' if change else ""
+    change_html = (
+        f'<div class="changed"><b>Change since the former delineation</b> {_basis(prov.get("change_since_1995"))}<br>{_e(change)}</div>'
+        if change
+        else ""
+    )
 
     meta = record.get("provenance", {})
     val = record.get("validation", {})

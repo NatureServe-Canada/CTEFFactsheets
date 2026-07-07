@@ -140,7 +140,9 @@ def test_all_nine_slots_produced(torngat):
     assert set(slots) == NINE_KEYS
     assert isinstance(slots["chips"], list) and slots["chips"]
     assert isinstance(slots["highlights"], list) and slots["highlights"]
-    assert "pending" in slots["change_since_1995"].lower()
+    change = slots["change_since_1995"].lower()
+    assert "pending" not in change  # now populated deterministically from the crosswalk
+    assert "torngat" in change and "99" in change  # dominant NL unit + authoritative overlap %
     assert validate_slots(slots, torngat).passed
     # provenance present for every section, each a valid basis (Part B)
     assert set(provenance) == NINE_KEYS
@@ -186,18 +188,40 @@ def test_crosswalk_overlap_pct_allowed(torngat):
     assert validate_slots(slots, torngat).passed
 
 
-def test_sources_crosswalk_driven():
+def test_sources_atlas_driven():
     from ctef.crosswalk import crosswalk_matches
     from ctef.sources import sources_for_matches
 
-    # Torngat -> NL Torngat -> one confident source (parks lab-2), documented as NL:Torngat
-    ex, note = sources_for_matches(crosswalk_matches(TORNGAT))
-    assert len(ex) == 1 and "Torngat" in ex[0].document and ex[0].text
-    assert note == ""
-    # McPhayden Plateau -> NL unit with no parks PDF -> empty + Nature Atlas pending
-    ex2, note2 = sources_for_matches(crosswalk_matches("McPhayden Plateau"))
-    assert ex2 == []
-    assert "Nature Atlas" in note2
+    # Torngat -> NL Torngat -> Nature Atlas Vol 2 (torngat.txt)
+    ex, note = sources_for_matches(TORNGAT, crosswalk_matches(TORNGAT))
+    assert len(ex) == 1 and ex[0].document == "Nature Atlas Vol 2 — Torngat" and ex[0].text
+    assert "Nature Atlas Vol 2" in note
+    # McPhayden now HAS an Atlas entry (Build 05 flagged it pending; Atlas has since arrived)
+    ex2, note2 = sources_for_matches("McPhayden Plateau", crosswalk_matches("McPhayden Plateau"))
+    assert ex2 and ex2[0].document.startswith("Nature Atlas Vol 2")
+    # Boreal Woodland Torngat is disambiguated to saglek.txt -> different text than Alpine Torngat
+    bw, _ = sources_for_matches(
+        "Boreal Woodland Torngat Mountains", crosswalk_matches("Boreal Woodland Torngat Mountains")
+    )
+    assert bw and bw[0].text and bw[0].text != ex[0].text
+
+
+def test_atlas_map_resolves_all_manifest():
+    from ctef.crosswalk import crosswalk_matches
+    from ctef.sources import sources_for_matches
+
+    for name in load_manifest():
+        ex, _ = sources_for_matches(name, crosswalk_matches(name))
+        assert ex, f"no Atlas source resolved for {name!r}"
+        assert all(e.document.startswith("Nature Atlas Vol 2") for e in ex)
+
+
+def test_yukon_voice_injected(torngat):
+    from ctef.prompt import build_messages
+
+    system = build_messages(torngat)[0]["content"]
+    assert "Voice: Yukon ecoregion descriptions" in system
+    assert "Match the STYLE, never the content" in system
 
 
 def test_preview_renders(torngat):

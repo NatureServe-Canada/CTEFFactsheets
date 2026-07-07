@@ -43,10 +43,12 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   special features, notable context).
 
 **Plus**
-- `change_since_1995`: a single sentence stating that the numeric comparison with the 1995
-  framework is **pending the authoritative crosswalk**. Do not invent change content. (The
-  `<crosswalk_overlap>` block is the *jurisdictional* crosswalk; it does not provide
-  1995-framework numbers, so this slot stays pending.)
+- `change_since_1995`: a single sentence on how this unit relates to the **former NL
+  delineation**, taken from `<crosswalk_overlap>` (near one-to-one → essentially unchanged;
+  CTEF-within-larger-NL → a refinement covering ~N% of the new unit; several NL units →
+  combines parts of the former NL X and Y). The overlap percentages are authoritative. A
+  separate 1995 *national*-framework overlay is not yet available and would refine this later.
+  Never invent a figure.
 - `provenance`: an object mapping each of the nine keys above to its basis. Choose strictly:
   `"data"` = the section mainly **restates an authoritative number or measured fact** from the
   roll-up / crosswalk (a temperature, percentage, elevation, area, dominant class, overlap %);

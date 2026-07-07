@@ -112,12 +112,20 @@ when the metric tables are absent.
 A single provider call returns one JSON object; number-fidelity validation runs on **every**
 slot. Page 1: `identity`, `distinguishing`, `chips` (qualitative tags). Page 2:
 `physical_setting`, `soils_parent_materials_permafrost`, `climate_hydrology`,
-`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` (still pending the 1995
-*numeric* crosswalk) and `provenance` (below). Number-fidelity validation runs on every text
-slot. (The deterministic "AT A GLANCE" box, climate/land-cover tables, etc. are produced
-outside the LLM lane — out of scope here.)
+`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` (populated from the
+crosswalk, below) and `provenance` (below). Number-fidelity validation runs on every text slot.
+(The deterministic "AT A GLANCE" box, climate/land-cover tables, etc. are produced outside the
+LLM lane — out of scope here.)
 
-### Crosswalk-driven sources (Build 05)
+### Whole-document voice (Build 06)
+
+`prompts/voice_yukon.md` — a style card derived once from the Yukon ecoregion descriptions —
+is appended to the system prompt of **every** generation, so all nine slots read in one
+consistent, plainly declarative, no-fluff authorial voice. It governs *how* to write, never
+*what*: a hard rule forbids importing any Yukon place name, species, or fact; every fact still
+comes from this ecoregion's data + its Nature Atlas source.
+
+### Crosswalk-driven Nature Atlas sources (Build 06)
 
 `src/ctef/crosswalk.py` aggregates Nadele's authoritative NL jurisdictional crosswalk
 (`data/labrador/tables/crosswalk/`, per its `*_AI_Ready_Guide.md` §11.2/§13/§17): area-weighted
@@ -128,13 +136,21 @@ percentages are **authoritative** (the validator allows them) and the model weav
 relationship into `identity`/`distinguishing` ("≈99% of the NL Torngat ecoregion — a refinement
 of it").
 
-The crosswalk now drives source selection (the best-effort `old_source_map.json` is retired):
-the dominant/secondary NL unit picks which parks-PDF description to feed, gated by a **confident
-place-name match** (`NL_UNIT_TO_PDF`). The crosswalk names NL *jurisdictional* units, but the
-parks PDFs are an older delineation — so units with no confident PDF (McPhayden Plateau, Eagle
-Plateau – Mealy Mountains, Nipishish – Goose) get **no source + a flag that the authoritative
-description (Nature Atlas Vol 2, keyed to NL units) is pending** — never guessed. The cardinal
-rule holds: voice/qualitative facts from source, every number from the roll-up/crosswalk.
+The crosswalk drives source selection. The dominant/secondary NL unit(s) map — via
+`data/labrador/nature_atlas_map.json` — to the **Labrador Nature Atlas Vol 2** description
+(`data/labrador/sources/nature_atlas/*.txt`, already extracted, committed), which `sources.py`
+feeds as `<source_text>` (capped ~10 k chars, overview-first) for the page-2 prose; those
+sections are provenance `document`, and `source_note` records which Atlas entry was used. The
+two Torngat CTEF units both overlap NL "Torngat", so the Boreal-Woodland one is disambiguated to
+`saglek.txt`. The parks-ecoregion PDFs are retired to a labelled fallback (used only if an NL
+unit lacks an Atlas entry). The cardinal rule holds: voice/qualitative facts from the Atlas,
+every number from the roll-up/crosswalk — and the validator rejects any source number that leaks.
+
+**`change_since_1995` is populated from the crosswalk** (no longer pending): the dominant match's
+relationship + overlap % gives the plain statement (near one-to-one → "essentially unchanged";
+CTEF-within-larger-NL → "a refinement covering ~N%"; several NL units → "combines parts of the
+former NL X and Y"). This compares against the former NL/jurisdictional delineation; a 1995
+*national*-framework overlay would slot into the same statement later.
 
 ### Per-statement provenance (Build 05)
 

@@ -1,41 +1,39 @@
-"""Qualitative source-text ingestion — crosswalk-driven (Build 05).
+"""Qualitative source-text ingestion — Nature Atlas Vol 2, crosswalk-driven (Build 06).
 
-The authoritative NL crosswalk (``crosswalk.py``) names which NL jurisdictional unit(s) a
-CTEF ecoregion overlaps. This module turns those matches into ``SourceExcerpt``s, using the
-parks-ecoregion PDFs **only where a confident place-name match to an NL unit exists**.
+The authoritative descriptions are the **Labrador Nature Atlas Vol 2** (already extracted to
+``data/labrador/sources/nature_atlas/*.txt``). ``crosswalk.py`` names which NL jurisdictional
+unit(s) a CTEF ecoregion overlaps; ``nature_atlas_map.json`` maps each NL unit to its Atlas
+file. The parks-ecoregion PDFs are retired to a labelled fallback (used only if an NL unit has
+no Atlas entry).
 
-Important gap (per the crosswalk guide + Build-05 brief): the crosswalk names NL
-*jurisdictional* units, but the repo's parks PDFs are an older, different delineation. Where
-an NL unit has no confident parks-PDF match (e.g. McPhayden Plateau, Eagle Plateau – Mealy
-Mountains, Nipishish – Goose), its authoritative description lives in **Nature Atlas Volume
-Two** (keyed to NL units), which is not in the repo yet — so we leave it empty and flag it,
-never guessing.
-
-Cardinal rule unchanged: source text is voice + qualitative facts only; every number comes
-from the deterministic roll-up / crosswalk, and the validator rejects leaked source numbers.
+Cardinal rule unchanged: source text supplies **voice and qualitative facts only**; every
+number in the output comes from the deterministic roll-up / crosswalk, and the validator
+rejects any number that leaks from the source.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 from .crosswalk import CrosswalkMatch
 from .datacontract import SourceExcerpt
 
 DATA_ROOT = (Path(__file__).resolve().parents[2] / "data" / "labrador").resolve()
-PDF_DIR = DATA_ROOT / "sources" / "parks_ecoregions"
+ATLAS_DIR = DATA_ROOT / "sources" / "nature_atlas"
+ATLAS_MAP_PATH = DATA_ROOT / "nature_atlas_map.json"
+PDF_DIR = DATA_ROOT / "sources" / "parks_ecoregions"  # fallback only
 
-_PER_SOURCE_CAP = 4000
-_BOILER = re.compile(
-    r"(?i)(www\.|https?:|@|parks and natural areas|department of environment|"
-    r"government of newfoundland|all rights reserved|photo|illustration|copyright)"
-)
+TOTAL_ATLAS_CAP = 10000  # chars of source text fed per prompt (token control)
 
-# Confident NL jurisdictional unit -> parks-ecoregion PDF (place-name match). Keys are
-# normalised (dash + case folded). NL units absent here have no parks PDF (Nature Atlas
-# Vol 2 pending) and are never guessed.
+# The two Torngat CTEF units both overlap NL "Torngat"; disambiguate the Boreal-Woodland one
+# to the Saglek Atlas entry (the Alpine/Arctic one uses the default NL Torngat -> torngat.txt).
+CTEF_ATLAS_OVERRIDE = {"boreal woodland torngat mountains": ["saglek.txt"]}
+
+# Parks-PDF fallback (retired as primary). Keys normalised like the Atlas map.
 NL_UNIT_TO_PDF = {
     "torngat": "publications-parks-ecoregions-lab-2-alpine-tundra.pdf",
     "kingurutik-fraser": "publications-parks-ecoregions-lab-3-high-subarctic-tundra.pdf",
@@ -46,20 +44,47 @@ NL_UNIT_TO_PDF = {
     "michikamau - smallwood": "publications-parks-ecoregions-lab-5-mid-subarctic.pdf",
 }
 
+_BOILER = re.compile(
+    r"(?i)(www\.|https?:|@|parks and natural areas|department of environment|"
+    r"government of newfoundland|all rights reserved|photo|illustration|copyright)"
+)
+
 
 def _key(s: str) -> str:
-    s = unicodedata.normalize("NFC", s or "").replace("–", "-").replace("—", "-")
+    """Normalise an NL unit name: NFC, dash + period + whitespace collapsed, casefolded."""
+    s = unicodedata.normalize("NFC", s or "").replace("–", "-").replace("—", "-").replace(".", " ")
     return re.sub(r"\s+", " ", s).strip().casefold()
 
 
+@lru_cache(maxsize=1)
+def _atlas_map() -> dict[str, str]:
+    raw = json.loads(ATLAS_MAP_PATH.read_text(encoding="utf-8")).get("map", {})
+    return {_key(k): v for k, v in raw.items()}
+
+
+def atlas_file_for_nl_unit(nl_unit: str) -> str | None:
+    return _atlas_map().get(_key(nl_unit))
+
+
+def pdf_for_nl_unit(nl_unit: str) -> str | None:
+    return NL_UNIT_TO_PDF.get(_key(nl_unit))
+
+
+def clean_atlas_text(raw: str) -> str:
+    """Light cleaning: drop markdown headings, collapse blank runs. Keep the prose."""
+    lines = [ln.rstrip() for ln in (raw or "").splitlines() if not ln.lstrip().startswith("#")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def extract_pdf_text(path: Path) -> str:
-    from pypdf import PdfReader  # lazy
+    from pypdf import PdfReader  # lazy (fallback only)
 
     reader = PdfReader(str(path))
     return "\n".join((page.extract_text() or "") for page in reader.pages)
 
 
-def clean_source_text(raw: str, cap: int = _PER_SOURCE_CAP) -> str:
+def clean_source_text(raw: str, cap: int = TOTAL_ATLAS_CAP) -> str:
+    """Aggressive cleaning for the column-scrambled parks-PDF fallback."""
     text = (raw or "").replace("−", "-")
     kept: list[str] = []
     for line in text.splitlines():
@@ -67,50 +92,77 @@ def clean_source_text(raw: str, cap: int = _PER_SOURCE_CAP) -> str:
         if len(line) < 4 or _BOILER.search(line):
             continue
         letters = sum(c.isalpha() for c in line)
-        if letters < max(4, 0.5 * len(line)):  # legends, page numbers, numeric tables
+        if letters < max(4, 0.5 * len(line)):
             continue
         kept.append(line)
     return re.sub(r"\s+", " ", " ".join(kept)).strip()[:cap]
 
 
-def pdf_for_nl_unit(nl_unit: str) -> str | None:
-    return NL_UNIT_TO_PDF.get(_key(nl_unit))
+def _note(used: list[str], pending: list[str]) -> str:
+    used_u = ", ".join(dict.fromkeys(used))
+    pend_u = ", ".join(dict.fromkeys(pending))
+    if used and pending:
+        return (
+            f"Description drawn from the Labrador Nature Atlas Vol 2 ({used_u}). NL unit(s) "
+            f"{pend_u} have no Atlas entry — those sections rely on the deterministic data only."
+        )
+    if used:
+        return f"Description drawn from the Labrador Nature Atlas Vol 2 ({used_u})."
+    if pending:
+        return (
+            f"No Labrador Nature Atlas entry for NL unit(s) {pend_u} — sections rely on the "
+            "deterministic data only."
+        )
+    return ""
 
 
-def sources_for_matches(matches: list[CrosswalkMatch]) -> tuple[list[SourceExcerpt], str]:
-    """Return (excerpts, source_note). Excerpts come only from confident NL-unit→PDF
-    matches; the note names which NL unit(s) were actually fed vs. left data-only
-    (pending Nature Atlas Vol 2)."""
+def sources_for_matches(ecoregion: str, matches: list[CrosswalkMatch]) -> tuple[list[SourceExcerpt], str]:
+    """Feed Atlas text for the CTEF ecoregion's NL match(es). Returns (excerpts, source_note)."""
+    override = CTEF_ATLAS_OVERRIDE.get(_key(ecoregion))
     excerpts: list[SourceExcerpt] = []
-    fed: list[str] = []
+    used: list[str] = []
     pending: list[str] = []
-    for m in matches:
-        pdf = pdf_for_nl_unit(m.nl_unit)
-        path = (PDF_DIR / pdf) if pdf else None
-        if path and path.exists():
-            text = clean_source_text(extract_pdf_text(path))
+    budget = TOTAL_ATLAS_CAP
+    seen: set[str] = set()
+
+    for i, m in enumerate(matches):
+        if budget <= 0:
+            break
+        if i == 0 and override:
+            files, label = list(override), ecoregion
+        else:
+            fn = atlas_file_for_nl_unit(m.nl_unit)
+            files, label = ([fn] if fn else []), m.nl_unit
+
+        if not files:  # no Atlas entry -> parks-PDF fallback, else pending
+            pdf = pdf_for_nl_unit(m.nl_unit)
+            path = (PDF_DIR / pdf) if pdf else None
+            if path and path.exists():
+                text = clean_source_text(extract_pdf_text(path), cap=budget)
+                if text:
+                    excerpts.append(
+                        SourceExcerpt(text=text, document=f"parks atlas (fallback) — NL {m.nl_unit}", kind="qualitative")
+                    )
+                    used.append(f"{m.nl_unit} (parks fallback)")
+                    budget -= len(text)
+                    continue
+            pending.append(m.nl_unit)
+            continue
+
+        for fn in files:
+            if fn in seen or budget <= 0:
+                continue
+            path = ATLAS_DIR / fn
+            if not path.exists():
+                pending.append(label)
+                continue
+            seen.add(fn)
+            text = clean_atlas_text(path.read_text(encoding="utf-8"))[:budget]
             if text:
                 excerpts.append(
-                    SourceExcerpt(text=text, document=f"NL:{m.nl_unit} (parks atlas)", kind="qualitative")
+                    SourceExcerpt(text=text, document=f"Nature Atlas Vol 2 — {label}", kind="qualitative")
                 )
-                fed.append(m.nl_unit)
-                continue
-        pending.append(m.nl_unit)
+                used.append(label)
+                budget -= len(text)
 
-    if not pending:
-        return excerpts, ""
-
-    pend = ", ".join(dict.fromkeys(pending))
-    atlas = "pending Nature Atlas Volume Two (keyed to NL jurisdictional units)"
-    if fed:
-        used = ", ".join(dict.fromkeys(fed))
-        note = (
-            f"Used the NL {used} parks-atlas description. NL unit(s) {pend} have no confident "
-            f"parks-atlas match — those sections rely on the deterministic data only, {atlas}."
-        )
-    else:
-        note = (
-            f"No confident parks-atlas match for NL unit(s) {pend} — sections rely on the "
-            f"deterministic data only, {atlas}."
-        )
-    return excerpts, note
+    return excerpts, _note(used, pending)

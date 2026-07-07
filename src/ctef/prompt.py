@@ -22,6 +22,7 @@ from pathlib import Path
 from .datacontract import FactsheetData
 
 PROMPT_PATH = Path(__file__).resolve().parents[2] / "prompts" / "master_prompt.md"
+VOICE_PATH = Path(__file__).resolve().parents[2] / "prompts" / "voice_yukon.md"
 
 _FENCE_TOKENS = re.compile(
     r"</?\s*(authoritative_data|crosswalk|comparisons|source_text|identity|qa_notes|change_context)\b[^>]*>",
@@ -148,7 +149,7 @@ def build_user_content(f: FactsheetData) -> str:
 <crosswalk_overlap source="nl_jurisdictional_crosswalk">
 {_crosswalk_block(f)}
 </crosswalk_overlap>
-# INSTRUCTION: AUTHORITATIVE spatial overlap with NL jurisdictional ecoregions. The "ctef_overlap_pct" / "nl_overlap_pct" are authoritative numbers you MAY state. Weave the relationship into `identity` or `distinguishing` (e.g. "corresponds to ~99% of the NL Torngat ecoregion — a refinement of it"). "reliance" tells you how strongly the fed <source_text> applies (high = rely; moderate = broader/combine; low = context only). If "source_note" names a pending NL unit, that unit's description is NOT available — write its sections from the deterministic data only. This is the JURISDICTIONAL crosswalk; it does NOT provide 1995-framework comparison numbers, so change_since_1995 stays pending.
+# INSTRUCTION: AUTHORITATIVE spatial overlap with NL jurisdictional ecoregions. The "ctef_overlap_pct" / "nl_overlap_pct" are authoritative numbers you MAY state. Weave the relationship into `identity` or `distinguishing` (e.g. "corresponds to ~99% of the NL Torngat ecoregion — a refinement of it"), AND use it to write `change_since_1995` (the former-delineation comparison — see the return spec). "reliance" tells you how strongly the fed <source_text> applies (high = rely; moderate = broader/combine; low = context only).
 
 <qa_notes>
 {_qa_block(f)}
@@ -158,7 +159,7 @@ def build_user_content(f: FactsheetData) -> str:
 <change_context>
 {_change_context_json(f)}
 </change_context>
-# INSTRUCTION: the authoritative new<->old crosswalk and 1995 parallel values are NOT yet available. Do not invent any change figures. If "old_ecoregion_1995" is given, you may note the area was previously delineated under that name, then state that the numeric old-vs-new comparison is pending the authoritative crosswalk.
+# INSTRUCTION: the authoritative NL crosswalk IS available (see <crosswalk_overlap>) — use it to write change_since_1995 as the comparison against the FORMER NL/jurisdictional delineation. A separate 1995 national-framework overlay is not yet available and would refine this later. Never invent a change figure; the only permitted change numbers are the authoritative overlap %s.
 
 {_source_block(f)}
 # INSTRUCTION: source text is auto-extracted from publications about the FORMER (1995) ecoregions. Use ONLY for qualitative facts and the readable author voice. NEVER reproduce a number from it (its elevations, areas, counts, years are stale for this re-composed unit) and never take a citation from it. Any number in your output must come from <authoritative_data>.
@@ -172,13 +173,15 @@ Return ONLY a JSON object with exactly these nine keys (no text outside it):
   "climate_hydrology": string — climate regime; hydrology as text (<=120 words).
   "vegetation_landcover": string — vegetation zones, disturbance, sub-unit variation (<=120 words).
   "highlights": array of 3-5 short interpretive bullet strings.
-  "change_since_1995": string — one sentence stating numeric comparison is pending the crosswalk (see change_context); no invented change content.
+  "change_since_1995": string — one sentence on how this unit relates to the FORMER NL delineation, from <crosswalk_overlap>: near one-to-one -> "essentially unchanged from the former NL <unit> ecoregion (~N% overlap)"; CTEF-within-larger-NL -> "a refinement of the larger former NL <unit> ecoregion, covering ~N% of the new unit"; two-or-more NL units -> "combines parts of the former NL <X> and <Y> ecoregions". Overlap %s are authoritative; no other numbers, no invented content.
   "provenance": an object mapping EACH of the nine keys above to its basis. Choose strictly: "data" = the section mainly RESTATES an authoritative number or directly-measured fact from <authoritative_data>/<crosswalk_overlap> (a temperature, precipitation, percentage, elevation, area, dominant land-cover class, or overlap %); "document" = a qualitative characterization or fact drawn from the fed <source_text>; "inference" = a qualitative ecological characterization or conclusion you reasoned out, stated in no fed source. A qualitative claim such as "soils are poorly developed" or "harsh conditions" is NEVER "data" — tag it "document" if a fed source supports it, otherwise "inference". Do NOT cite specific document names.
 For any page-2 section lacking support, return a short honest data-grounded sentence or an empty string ("") — never invent. Numbers ONLY from <authoritative_data> or <crosswalk_overlap>."""
 
 
 def build_messages(f: FactsheetData) -> list[dict]:
-    system = PROMPT_PATH.read_text(encoding="utf-8")
+    # One consistent authorial voice (Yukon style) governs HOW every slot is written; the
+    # master prompt governs WHAT. The voice card is appended to the system prompt.
+    system = PROMPT_PATH.read_text(encoding="utf-8") + "\n\n---\n\n" + VOICE_PATH.read_text(encoding="utf-8")
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": build_user_content(f)},

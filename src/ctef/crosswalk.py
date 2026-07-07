@@ -148,6 +148,30 @@ def crosswalk_matches(ctef_ecoregion: str) -> list[CrosswalkMatch]:
     return _aggregate().get(_norm_lookup(ctef_ecoregion), [])
 
 
+def change_statement(matches: list[CrosswalkMatch]) -> str:
+    """Deterministic 'change since the former delineation' sentence from the crosswalk.
+
+    Compares against the previous NL/jurisdictional delineation (the map the Atlas
+    descriptions use). Overlap percentages are authoritative. A 1995 *national*-framework
+    overlay, if added later, would slot into the same statement.
+    """
+    if not matches:
+        return "A comparison with the former ecological delineation is not yet available."
+    d = matches[0]
+    pct = int(round(d.ctef_overlap_pct))
+    if d.relationship_type == "near one-to-one match":
+        return f"Essentially unchanged from the former NL {d.nl_unit} ecoregion (~{pct}% overlap)."
+    if d.relationship_type == "CTEF unit mostly within larger NL unit":
+        return (
+            f"A refinement of the larger former NL {d.nl_unit} ecoregion, covering ~{pct}% of "
+            "the new unit."
+        )
+    if len(matches) >= 2:
+        names = " and ".join(f"NL {m.nl_unit}" for m in matches[:3])
+        return f"Combines parts of the former {names} ecoregions."
+    return f"Corresponds to about {pct}% of the former NL {d.nl_unit} ecoregion ({d.relationship_type})."
+
+
 @lru_cache(maxsize=1)
 def _norm_index() -> dict[str, str]:
     return {_norm(k): k for k in _aggregate()}

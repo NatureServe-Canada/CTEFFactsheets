@@ -1,0 +1,17 @@
+{
+  "_note": "NL crosswalk unit name (PT_NL_LAB_Ecoreg) -> Labrador Nature Atlas Vol 2 filename (data/labrador/sources/nature_atlas/). Matched on a normalised name (lowercase; en-dash/hyphen and surrounding spaces collapsed; periods ignored, so 'North St.Lawrence' == 'North St. Lawrence'). The two Torngat CTEF units both overlap NL 'Torngat'; sources.py disambiguates: the Alpine/Arctic Torngat uses torngat.txt, the Boreal Woodland Torngat uses saglek.txt.",
+  "map": {
+    "Torngat": "torngat.txt",
+    "Saglek": "saglek.txt",
+    "Coastal Barrens": "coastal_barrens.txt",
+    "Kingurutik-Fraser": "kingurutik_fraser.txt",
+    "McPhayden Plateau": "mcphayden_plateau.txt",
+    "Michikamau – Smallwood": "michikamau_smallwood.txt",
+    "Nipishish - Goose": "nipishish_goose.txt",
+    "Mecatina River": "mecatina_river.txt",
+    "Eagle Plateau – Mealy Mountains": "mealy_mountains_eagle_plateau.txt",
+    "North St. Lawrence": "north_st_lawrence.txt",
+    "Paradise River": "paradise_river.txt",
+    "Lake Melville": "lake_melville.txt"
+  }
+}
