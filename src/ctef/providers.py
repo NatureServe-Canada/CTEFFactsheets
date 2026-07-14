@@ -73,7 +73,11 @@ def _generate_openai(messages: list[dict], model: str) -> str:
     resp = client.chat.completions.create(
         model=model,
         messages=messages,
-        max_tokens=_MAX_TOKENS,
+        # max_completion_tokens (not the deprecated max_tokens) — required by GPT-5 models,
+        # accepted by gpt-4o-mini too. Sized generously because GPT-5 reasoning models spend
+        # part of this budget on reasoning tokens before any output; gpt-4o-mini just caps
+        # actual output well below this.
+        max_completion_tokens=16000,
         response_format={"type": "json_object"},
     )
     return resp.choices[0].message.content or ""
