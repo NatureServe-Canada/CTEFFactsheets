@@ -148,28 +148,79 @@ def crosswalk_matches(ctef_ecoregion: str) -> list[CrosswalkMatch]:
     return _aggregate().get(_norm_lookup(ctef_ecoregion), [])
 
 
-def change_statement(matches: list[CrosswalkMatch]) -> str:
-    """Deterministic 'change since the former delineation' sentence from the crosswalk.
+def _fmt_pct(x: float) -> str:
+    """Round a displayed percentage to 1 decimal (whole number if integral)."""
+    r = round(float(x), 1)
+    return str(int(r)) if r == int(r) else str(r)
 
-    Compares against the previous NL/jurisdictional delineation (the map the Atlas
-    descriptions use). Overlap percentages are authoritative. A 1995 *national*-framework
-    overlay, if added later, would slot into the same statement.
+
+def clean_unit_name(name: str) -> str:
+    """Normalise spaced en/em/hyphen dashes inside a unit name for display
+    (e.g. 'Michikamau – Smallwood' -> 'Michikamau-Smallwood')."""
+    return re.sub(r"(?<=[A-Za-z])\s+[–—-]\s+(?=[A-Za-z])", "-", name or "").strip()
+
+
+def _join(items: list[str]) -> str:
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def change_statement(matches: list[CrosswalkMatch]) -> str:
+    """Deterministic 2-4 sentence 'change since the former delineation', built only from the
+    crosswalk. Names the dominant + secondary former NL units with their overlap percentages
+    and states the nature of the change. Plain declarative (Yukon voice), no em dashes.
+
+    Compares against the former NL/jurisdictional delineation (the map the Atlas descriptions
+    use). Overlap percentages are authoritative. A 1995 *national*-framework overlay, if added
+    later, would slot into the same statement.
     """
     if not matches:
         return "A comparison with the former ecological delineation is not yet available."
+
     d = matches[0]
-    pct = int(round(d.ctef_overlap_pct))
+    dname = clean_unit_name(d.nl_unit)
+    secondaries = matches[1:]
+    remainder = 100.0 - sum(m.ctef_overlap_pct for m in matches)
+
+    sents = [f"The new unit corresponds to about {_fmt_pct(d.ctef_overlap_pct)}% of the former NL {dname} ecoregion."]
+
+    if secondaries:
+        parts = [
+            f"the former NL {clean_unit_name(m.nl_unit)} ({_fmt_pct(m.ctef_overlap_pct)}%)"
+            for m in secondaries
+        ]
+        tail = ", with minor contributions from smaller former units" if remainder >= 2 else ""
+        sents.append(f"The remainder is drawn from {_join(parts)}{tail}.")
+    elif remainder >= 2:
+        sents.append("A small remainder is drawn from smaller adjacent former units.")
+
+    sec_names = _join([clean_unit_name(m.nl_unit) for m in secondaries]) if secondaries else ""
     if d.relationship_type == "near one-to-one match":
-        return f"Essentially unchanged from the former NL {d.nl_unit} ecoregion (~{pct}% overlap)."
-    if d.relationship_type == "CTEF unit mostly within larger NL unit":
-        return (
-            f"A refinement of the larger former NL {d.nl_unit} ecoregion, covering ~{pct}% of "
-            "the new unit."
+        sents.append(
+            f"Its boundaries are essentially unchanged from the former NL {dname} ecoregion, so that "
+            "description applies across the unit."
         )
-    if len(matches) >= 2:
-        names = " and ".join(f"NL {m.nl_unit}" for m in matches[:3])
-        return f"Combines parts of the former {names} ecoregions."
-    return f"Corresponds to about {pct}% of the former NL {d.nl_unit} ecoregion ({d.relationship_type})."
+    elif d.relationship_type == "CTEF unit mostly within larger NL unit":
+        sents.append(
+            f"It is a refinement, a subdivision of the larger former NL {dname} ecoregion, and that "
+            "former description applies across most of its area."
+        )
+    elif secondaries and d.ctef_overlap_pct >= 75:
+        sents.append(
+            f"It corresponds largely to the former NL {dname} ecoregion, enlarged where it takes in "
+            f"part of the former NL {sec_names} ecoregion."
+        )
+    elif secondaries:
+        sents.append(
+            f"It merges the former NL {dname} ecoregion with parts of the former NL {sec_names} ecoregion."
+        )
+    else:
+        sents.append(f"It corresponds closely to the former NL {dname} ecoregion.")
+
+    return " ".join(sents)
 
 
 @lru_cache(maxsize=1)

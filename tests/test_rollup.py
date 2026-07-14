@@ -224,6 +224,29 @@ def test_yukon_voice_injected(torngat):
     assert "Match the STYLE, never the content" in system
 
 
+def test_ecodistrict_names(torngat):
+    assert torngat.ecodistrict_names == sorted(torngat.ecodistrict_names)  # A-Z
+    assert torngat.ecodistrict_names == [
+        "Cape Chidley",
+        "Castle Mountain",
+        "Mont Torngat",
+        "Seven Islands",
+        "The Domes",
+        "Torngat",
+        "Torngat Mountains",
+    ]
+
+
+def test_em_dash_sanitizer():
+    from ctef.generate import clean_slots
+
+    out = clean_slots(
+        {"s": "high relief — steep slopes", "chips": ["Michikamau – Smallwood", "Nipishish - Goose"]}
+    )
+    assert "—" not in out["s"] and "high relief, steep slopes" in out["s"]
+    assert out["chips"] == ["Michikamau-Smallwood", "Nipishish-Goose"]  # unit-name dashes normalised
+
+
 def test_preview_renders(torngat):
     from ctef.datacontract import to_dict
     from ctef.preview import render_html
@@ -241,7 +264,12 @@ def test_preview_renders(torngat):
     out = render_html(record)
     assert "<!DOCTYPE html>" in out
     assert "Alpine Arctic Torngat Mountains" in out
-    assert "Identity" in out and "Physical setting" in out and "Highlights" in out
+    assert "Identity" in out and "Physical setting" in out
     assert "Page 1" in out and "Page 2" in out
-    assert "NL crosswalk" in out and "Torngat" in out  # crosswalk line
-    assert "basis-inference" in out  # provenance tags rendered
+    # Build 07: reader-facing cleanup
+    assert "Highlights and special features" in out
+    assert "Ecodistricts" in out and "Cape Chidley" in out  # deterministic ecodistrict list
+    assert "number-fidelity passed" not in out  # badge removed
+    assert "reliance" not in out and "NL crosswalk" not in out  # internal signals gone
+    assert "Nature Atlas" in out  # document-sourced citation tag
+    assert "—" not in out  # no em dash anywhere in the rendered sheet

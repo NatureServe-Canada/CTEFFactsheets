@@ -45,11 +45,14 @@ def _lane(kind: str) -> str:
     return f'<span class="lane {cls}">{label}</span>'
 
 
+_BASIS_LABEL = {"data": "data", "document": "Nature Atlas", "inference": "inferred"}
+
+
 def _basis(b) -> str:
-    """Per-section provenance tag: data / document / inference."""
-    if b not in ("data", "document", "inference"):
+    """Short per-section citation tag: data / Nature Atlas / inferred."""
+    if b not in _BASIS_LABEL:
         return ""
-    return f'<span class="basis basis-{b}">{b}</span>'
+    return f'<span class="basis basis-{b}">{_BASIS_LABEL[b]}</span>'
 
 
 def _prose(title: str, body, basis=None) -> str:
@@ -79,7 +82,7 @@ def render_html(record: dict) -> str:
             val = f"{_fmt(m.get('mean'))} {_e(m.get('unit'))}".strip()
             rng = ""
             if m.get("min") is not None and m.get("max") is not None:
-                rng = f'<span class="rng">{_fmt(m["min"])}–{_fmt(m["max"])}</span>'
+                rng = f'<span class="rng">{_fmt(m["min"])} to {_fmt(m["max"])}</span>'
             climate_rows.append(f"<tr><td>{_e(label)}</td><td>{val} {rng}</td></tr>")
 
     lc = cats.get("Land cover")
@@ -96,20 +99,15 @@ def render_html(record: dict) -> str:
         lis = "".join(f"<li>{_e(c)}</li>" for c in chips)
         chips_html = f'<h2>Distinguishing tags {_lane("llm")}{_basis(prov.get("chips"))}</h2>\n<ul class="chips">{lis}</ul>'
 
-    # Authoritative NL crosswalk line (deterministic).
-    cw_html = ""
-    matches = record.get("crosswalk_matches", [])
-    if matches:
-        d = matches[0]
-        cp = d.get("ctef_overlap_pct")
-        cp = int(cp) if isinstance(cp, (int, float)) and cp == int(cp) else cp
-        cw_html = (
-            f'<div class="crosswalk">NL crosswalk {_lane("det")}: ~{cp}% of this unit overlaps '
-            f'NL <b>{_e(d.get("nl_unit"))}</b> — {_e(d.get("relationship"))} '
-            f'(reliance: {_e(d.get("reliance"))}).</div>'
-        )
     note = record.get("source_note")
     note_html = f'<div class="note">{_e(note)}</div>' if note else ""
+
+    ecods = [n for n in record.get("ecodistrict_names", []) if n]
+    ecod_html = (
+        f'<h2>Ecodistricts {_lane("det")}</h2>\n<p style="font-size:14px;">{_e(", ".join(ecods))}.</p>'
+        if ecods
+        else ""
+    )
 
     change = slots.get("change_since_1995")
     change_html = (
@@ -119,16 +117,10 @@ def render_html(record: dict) -> str:
     )
 
     meta = record.get("provenance", {})
-    val = record.get("validation", {})
-    val_badge = (
-        '<span class="ok">number-fidelity passed</span>'
-        if val.get("passed")
-        else '<span class="fail">flagged for review</span>'
-    )
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>{_e(record.get('ecoregion_name'))} — factsheet preview</title>
+<title>{_e(record.get('ecoregion_name'))} factsheet preview</title>
 <style>
   body {{ font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
          margin: 0; padding: 24px; }}
@@ -172,15 +164,14 @@ def render_html(record: dict) -> str:
   .fail {{ background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }}
   footer {{ margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }}
 </style></head><body>
-<div class="banner">Dev preview — prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
 <div class="sheet">
   <header>
     <div class="ecozone">{_e(record.get('ecozone_name'))} ecozone</div>
     <h1>{_e(record.get('ecoregion_name'))}</h1>
-    <div class="meta">{_fmt(record.get('total_area_km2'))} km² · {_e(record.get('ecodistrict_count'))} ecodistricts &nbsp; {val_badge}</div>
+    <div class="meta">{_fmt(record.get('total_area_km2'))} km² · {_e(record.get('ecodistrict_count'))} ecodistricts</div>
   </header>
 
-  {cw_html}
   {note_html}
 
   <div class="page">Page 1</div>
@@ -204,7 +195,8 @@ def render_html(record: dict) -> str:
   {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"), prov.get("soils_parent_materials_permafrost"))}
   {_prose("Climate & hydrology", slots.get("climate_hydrology"), prov.get("climate_hydrology"))}
   {_prose("Vegetation & land cover", slots.get("vegetation_landcover"), prov.get("vegetation_landcover"))}
-  {_bullets("Highlights", slots.get("highlights"), prov.get("highlights"))}
+  {_bullets("Highlights and special features", slots.get("highlights"), prov.get("highlights"))}
+  {ecod_html}
   {change_html}
 
   <footer>

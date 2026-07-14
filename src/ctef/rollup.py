@@ -250,6 +250,7 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
         )
     rows = [r for r in _lookup_rows() if r["Ecoregion"] == canonical]
     linkids = tuple(r["LINKID"] for r in rows)
+    ecodistrict_names = sorted({r["Ecodistrict"] for r in rows if r.get("Ecodistrict")})
     ecozones = sorted({r["Ecozone"] for r in rows if r.get("Ecozone")})
     total_area_km2 = sum((_f(r.get("Shape_Area")) or 0.0) for r in rows) / 1e6
 
@@ -283,6 +284,7 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
         old_ecoregion=OLD_ECOREGION.get(canonical, ""),
         qa_notes=qa_notes,
         ecodistrict_ids=list(linkids),
+        ecodistrict_names=ecodistrict_names,
         total_area_km2=round(total_area_km2, 1),
         status="Draft roll-up from Nadele's ecodistrict metrics (pilot).",
     )

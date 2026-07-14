@@ -22,6 +22,7 @@ from pathlib import Path
 
 from config.settings import get_settings
 
+from .crosswalk import change_statement
 from .datacontract import to_dict
 from .generate import generate_slots
 from .ingest import load_factsheet_data
@@ -35,13 +36,20 @@ def run_one(ecoregion: str) -> dict:
     settings = get_settings()
     fdata = load_factsheet_data(ecoregion)
 
-    slots, provenance = generate_slots(fdata, provider=settings.provider, model=settings.model)
+    def _generate() -> tuple[dict, dict]:
+        s, p = generate_slots(fdata, provider=settings.provider, model=settings.model)
+        # change_since_1995 is deterministic: built only from the crosswalk, not the LLM.
+        s["change_since_1995"] = change_statement(fdata.crosswalk_matches)
+        p["change_since_1995"] = "data"
+        return s, p
+
+    slots, provenance = _generate()
     result = validate_slots(slots, fdata)
     regenerated = False
     if not result.passed:
         # Default policy: regenerate once, then surface for human review.
         regenerated = True
-        slots, provenance = generate_slots(fdata, provider=settings.provider, model=settings.model)
+        slots, provenance = _generate()
         result = validate_slots(slots, fdata)
 
     rolled = to_dict(fdata)
@@ -51,6 +59,7 @@ def run_one(ecoregion: str) -> dict:
         "ecozone_name": fdata.ecozone_name,
         "total_area_km2": fdata.total_area_km2,
         "ecodistrict_count": len(fdata.ecodistrict_ids),
+        "ecodistrict_names": fdata.ecodistrict_names,
         "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
         "old_ecoregion": fdata.old_ecoregion,
         "slots": slots,

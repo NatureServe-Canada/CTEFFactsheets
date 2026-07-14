@@ -104,6 +104,7 @@ class FactsheetData:
     source_note: str = ""  # e.g. "Nature Atlas Vol 2 pending" for unmatched NL units
     qa_notes: list[str] = field(default_factory=list)
     ecodistrict_ids: list[str] = field(default_factory=list)
+    ecodistrict_names: list[str] = field(default_factory=list)  # from lookup, sorted A-Z
     total_area_km2: Optional[float] = None
     status: str = ""
 
@@ -142,6 +143,7 @@ def from_dict(d: dict) -> FactsheetData:
         source_note=d.get("source_note", ""),
         qa_notes=list(d.get("qa_notes", [])),
         ecodistrict_ids=list(d.get("ecodistrict_ids", [])),
+        ecodistrict_names=list(d.get("ecodistrict_names", [])),
         total_area_km2=d.get("total_area_km2"),
         status=d.get("_status", d.get("status", "")),
     )
@@ -172,6 +174,7 @@ def to_dict(f: FactsheetData) -> dict:
         "source_note": f.source_note,
         "qa_notes": list(f.qa_notes),
         "ecodistrict_ids": list(f.ecodistrict_ids),
+        "ecodistrict_names": list(f.ecodistrict_names),
     }
     if f.status:
         out["_status"] = f.status

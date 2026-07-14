@@ -73,6 +73,18 @@ def test_change_statement():
     assert "not yet available" in change_statement([]).lower()
 
 
+def test_change_statement_richness_and_polish():
+    import re
+
+    s = change_statement(crosswalk_matches("Michikamau-Smallwood"))
+    # 2+ sentences, dominant + secondary named with 1-decimal percentages
+    assert s.count(".") >= 2
+    assert "Michikamau-Smallwood" in s and "Nipishish-Goose" in s
+    assert "10.2%" in s
+    assert "—" not in s  # no em dash
+    assert not re.search(r"\d\.\d{2,}", s)  # every percentage is <=1 decimal
+
+
 def test_reliance_non_empty_and_broad_for_torngat():
     for name in load_manifest():
         dom = crosswalk_matches(name)[0]
