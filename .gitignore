@@ -13,6 +13,9 @@ build/
 dist/
 .pytest_cache/
 
+# JetBrains IDE settings — local, not part of the project
+.idea/
+
 # Generated factsheet text — keep the folder, ignore contents
 outputs/*
 !outputs/.gitkeep
