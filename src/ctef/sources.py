@@ -116,6 +116,22 @@ def _note(used: list[str], pending: list[str]) -> str:
     return ""
 
 
+def multi_jurisdiction_note(note: str, fdata) -> str:
+    """Append a 'description pending' flag when the ecoregion extends outside NL. Quebec
+    source-text extraction is a separate data-prep step (item 8) — never fabricate it."""
+    from .crosswalk import nonnl_ecodistrict_counts
+
+    nonnl = nonnl_ecodistrict_counts(fdata)
+    if not nonnl:
+        return note
+    parts = ", ".join(f"{c} in {j}" for j, c in nonnl)
+    flag = (
+        f"This unit extends outside Newfoundland and Labrador ({parts}); those portions' "
+        "descriptions are pending (Quebec source text not yet extracted)."
+    )
+    return f"{note} {flag}".strip() if note else flag
+
+
 def sources_for_matches(ecoregion: str, matches: list[CrosswalkMatch]) -> tuple[list[SourceExcerpt], str]:
     """Feed Atlas text for the CTEF ecoregion's NL match(es). Returns (excerpts, source_note)."""
     override = CTEF_ATLAS_OVERRIDE.get(_key(ecoregion))
@@ -129,7 +145,9 @@ def sources_for_matches(ecoregion: str, matches: list[CrosswalkMatch]) -> tuple[
         if budget <= 0:
             break
         if i == 0 and override:
-            files, label = list(override), ecoregion
+            # Label the excerpt with the OLD/jurisdictional NL unit name (e.g. "Torngat"),
+            # never the new CTEF name — the Atlas has no entry under the new name (item 6).
+            files, label = list(override), m.nl_unit
         else:
             fn = atlas_file_for_nl_unit(m.nl_unit)
             files, label = ([fn] if fn else []), m.nl_unit

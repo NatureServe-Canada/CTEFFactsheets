@@ -30,6 +30,34 @@ LIST_SLOTS = frozenset({"chips", "highlights"})
 _PROVENANCE_BASES = frozenset({"data", "document", "inference"})
 
 
+def _factsheet_schema() -> dict:
+    """Strict JSON schema for OpenAI Structured Outputs (Build 08 item 2): guarantees all
+    nine slots plus per-section provenance, with the right types, every time. Built from
+    SLOT_KEYS so it can never drift from the parser."""
+    props: dict = {}
+    for k in SLOT_KEYS:
+        props[k] = {"type": "array", "items": {"type": "string"}} if k in LIST_SLOTS else {"type": "string"}
+    props["provenance"] = {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {k: {"type": "string"} for k in SLOT_KEYS},
+        "required": list(SLOT_KEYS),
+    }
+    return {
+        "name": "ecoregion_factsheet",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": props,
+            "required": list(SLOT_KEYS) + ["provenance"],
+        },
+    }
+
+
+FACTSHEET_SCHEMA = _factsheet_schema()
+
+
 def _parse_json(raw: str) -> dict:
     """Tolerant JSON extraction (handles code-fenced output from either provider)."""
     text = (raw or "").strip()
@@ -53,6 +81,9 @@ def parse_slots(raw: str) -> dict:
 # a sentence connector and becomes a comma, not a hyphen.
 _NAME_DASH = re.compile(r"(?<=[A-Za-z])\s+[–-]\s+(?=[A-Za-z])")
 _EM_DASH = re.compile(r"\s*—\s*")
+# Item-7 formatting: km2/km^2 -> km²; standalone ctef -> CTEF (word-boundary, keeps CTEF2026).
+_KM2 = re.compile(r"\bkm\s*(?:2|\^2|²)\b", re.I)
+_CTEF = re.compile(r"\bctef\b", re.I)
 
 
 def _clean_text(s):
@@ -60,6 +91,8 @@ def _clean_text(s):
         return s
     s = _NAME_DASH.sub("-", s)
     s = _EM_DASH.sub(", ", s)
+    s = _KM2.sub("km²", s)
+    s = _CTEF.sub("CTEF", s)
     s = re.sub(r",\s*,", ", ", s)
     s = re.sub(r",\s*\.", ".", s)
     s = re.sub(r"\s+([,.;:])", r"\1", s)
@@ -81,7 +114,9 @@ def _provenance(data: dict) -> dict:
 
 def generate_slots(f: FactsheetData, *, provider: str, model: str) -> tuple[dict, dict]:
     """Return (slots, provenance). `provenance` maps each slot to data/document/inference."""
-    raw = provider_generate(build_messages(f), provider=provider, model=model)
+    raw = provider_generate(
+        build_messages(f), provider=provider, model=model, response_schema=FACTSHEET_SCHEMA
+    )
     data = _parse_json(raw)
     slots = clean_slots({k: data.get(k) for k in SLOT_KEYS})
     return slots, _provenance(data)

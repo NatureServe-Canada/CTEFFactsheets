@@ -25,6 +25,7 @@ from .datacontract import (
     CategoricalMetric,
     ClassShare,
     ContinuousMetric,
+    EcodistrictInfo,
     FactsheetData,
     slugify,
 )
@@ -147,6 +148,41 @@ def _class_columns(var: str) -> list[dict]:
     return _read_csv(METRICS_DIR / f"{var}_class_columns.csv")
 
 
+def _jurisdiction(prname: str) -> str:
+    """The English jurisdiction name from a bilingual PRNAME (e.g.
+    'Quebec / Québec' -> 'Quebec', 'Newfoundland and Labrador / ...' -> 'Newfoundland and Labrador')."""
+    return (prname or "").split(" / ", 1)[0].strip()
+
+
+def _ecodistricts(rows: list[dict]) -> list[EcodistrictInfo]:
+    """Per-ecodistrict detail (name, linkid, jurisdiction, area) sorted by name."""
+    out = [
+        EcodistrictInfo(
+            name=(r.get("Ecodistrict") or "").strip(),
+            linkid=r["LINKID"],
+            jurisdiction=_jurisdiction(r.get("PRNAME", "")),
+            area_m2=_f(r.get("Shape_Area")) or 0.0,
+        )
+        for r in rows
+    ]
+    return sorted(out, key=lambda e: e.name.casefold())
+
+
+def _jurisdiction_split(rows: list[dict]) -> list[tuple[str, float]]:
+    """Jurisdiction share of the ecoregion: PRNAME weighted by Shape_Area, percent,
+    sorted descending. Full precision (display rounding happens at the prompt boundary)."""
+    area: dict[str, float] = {}
+    for r in rows:
+        j = _jurisdiction(r.get("PRNAME", ""))
+        if j:
+            area[j] = area.get(j, 0.0) + (_f(r.get("Shape_Area")) or 0.0)
+    total = sum(area.values())
+    if not total:
+        return []
+    split = [(j, 100.0 * a / total) for j, a in area.items()]
+    return sorted(split, key=lambda x: -x[1])
+
+
 def _class_label(col: dict) -> str:
     lbl = (col.get("class_label") or "").strip()
     if not lbl or lbl.isdigit():
@@ -251,6 +287,8 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
     rows = [r for r in _lookup_rows() if r["Ecoregion"] == canonical]
     linkids = tuple(r["LINKID"] for r in rows)
     ecodistrict_names = sorted({r["Ecodistrict"] for r in rows if r.get("Ecodistrict")})
+    ecodistricts = _ecodistricts(rows)
+    jurisdictions = _jurisdiction_split(rows)
     ecozones = sorted({r["Ecozone"] for r in rows if r.get("Ecozone")})
     total_area_km2 = sum((_f(r.get("Shape_Area")) or 0.0) for r in rows) / 1e6
 
@@ -285,6 +323,8 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
         qa_notes=qa_notes,
         ecodistrict_ids=list(linkids),
         ecodistrict_names=ecodistrict_names,
+        ecodistricts=ecodistricts,
+        jurisdictions=jurisdictions,
         total_area_km2=round(total_area_km2, 1),
         status="Draft roll-up from Nadele's ecodistrict metrics (pilot).",
     )

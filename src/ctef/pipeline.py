@@ -22,7 +22,7 @@ from pathlib import Path
 
 from config.settings import get_settings
 
-from .crosswalk import change_statement
+from .crosswalk import change_section
 from .datacontract import to_dict
 from .generate import generate_slots
 from .ingest import load_factsheet_data
@@ -38,8 +38,9 @@ def run_one(ecoregion: str) -> dict:
 
     def _generate() -> tuple[dict, dict]:
         s, p = generate_slots(fdata, provider=settings.provider, model=settings.model)
-        # change_since_1995 is deterministic: built only from the crosswalk, not the LLM.
-        s["change_since_1995"] = change_statement(fdata.crosswalk_matches)
+        # change_since_1995 is deterministic: built only from the crosswalk + roll-up
+        # (per-ecodistrict origin, jurisdiction scoping), never the LLM (Build 08 item 5).
+        s["change_since_1995"] = change_section(fdata)
         p["change_since_1995"] = "data"
         return s, p
 
@@ -60,6 +61,8 @@ def run_one(ecoregion: str) -> dict:
         "total_area_km2": fdata.total_area_km2,
         "ecodistrict_count": len(fdata.ecodistrict_ids),
         "ecodistrict_names": fdata.ecodistrict_names,
+        "ecodistricts": rolled["ecodistricts"],
+        "jurisdictions": rolled["jurisdictions"],
         "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
         "old_ecoregion": fdata.old_ecoregion,
         "slots": slots,
@@ -94,8 +97,32 @@ def _write_record(record: dict, out_path: Path, preview: bool) -> None:
         print(f"  preview -> {html}")
 
 
-def _run_batch(preview: bool) -> int:
-    names = load_manifest()
+def _resolve_only(only: str) -> tuple[list[str] | None, int]:
+    """Resolve a comma-separated --only subset to canonical names. Returns (names, exit_code);
+    names is None on error. Every requested name must resolve, else we fail loudly (item 1)."""
+    from .rollup import resolve_name
+
+    requested = [n.strip() for n in only.split(",") if n.strip()]
+    if not requested:
+        print("[ERROR] --only was given but lists no names", file=sys.stderr)
+        return None, 2
+    selected: list[str] = []
+    for req in requested:
+        canonical = resolve_name(req)
+        if canonical is None:
+            print(f"[ERROR] --only: unknown ecoregion {req!r} (not in the lookup)", file=sys.stderr)
+            return None, 2
+        selected.append(canonical)
+    return selected, 0
+
+
+def _run_batch(preview: bool, only: str | None = None) -> int:
+    if only:
+        names, code = _resolve_only(only)
+        if names is None:
+            return code
+    else:
+        names = load_manifest()
     if not names:
         print("[ERROR] manifest is empty (data/labrador/labrador_ecoregions.txt)", file=sys.stderr)
         return 2
@@ -128,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="list pilot manifest names and exit")
     parser.add_argument("--all", action="store_true", help="with --list: list every ecoregion in the lookup")
     parser.add_argument("--batch", action="store_true", help="run every ecoregion in the manifest")
+    parser.add_argument("--only", default=None, help='with --batch: run only this comma-separated subset of ecoregions')
     parser.add_argument("--preview", action="store_true", help="also emit a self-contained HTML dev preview")
     args = parser.parse_args(argv)
 
@@ -138,7 +166,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.batch:
-        return _run_batch(preview=args.preview)
+        return _run_batch(preview=args.preview, only=args.only)
+
+    if args.only:
+        parser.error("--only is only valid together with --batch")
 
     if not args.ecoregion:
         parser.error("one of --ecoregion, --list, or --batch is required")

@@ -20,13 +20,18 @@ import re
 _MAX_TOKENS = 4000
 
 
-def generate(messages: list[dict], *, provider: str, model: str) -> str:
+def generate(
+    messages: list[dict], *, provider: str, model: str, response_schema: dict | None = None
+) -> str:
+    """One text generation. ``response_schema`` (an OpenAI json_schema spec) is honoured only
+    by the OpenAI branch (strict Structured Outputs); other providers ignore it and keep the
+    tolerant JSON path — a schema mode can be added for them later."""
     if provider == "mock":
         return _generate_mock(messages)
     if provider == "anthropic":
         return _generate_anthropic(messages, model)
     if provider == "openai":
-        return _generate_openai(messages, model)
+        return _generate_openai(messages, model, response_schema)
     if provider == "gemini":
         return _generate_gemini(messages, model)
     raise ValueError(f"Unknown provider: {provider!r}")
@@ -59,7 +64,7 @@ def _generate_anthropic(messages: list[dict], model: str) -> str:
     return "".join(b.text for b in resp.content if getattr(b, "type", None) == "text")
 
 
-def _generate_openai(messages: list[dict], model: str) -> str:
+def _generate_openai(messages: list[dict], model: str, response_schema: dict | None = None) -> str:
     import openai  # lazy
 
     from config.settings import get_settings
@@ -70,6 +75,13 @@ def _generate_openai(messages: list[dict], model: str) -> str:
         kwargs["base_url"] = s.base_url
     client = openai.OpenAI(**kwargs)
 
+    # Strict Structured Outputs when a schema is supplied (guarantees all nine slots +
+    # provenance); otherwise fall back to plain JSON mode.
+    if response_schema:
+        response_format = {"type": "json_schema", "json_schema": response_schema}
+    else:
+        response_format = {"type": "json_object"}
+
     resp = client.chat.completions.create(
         model=model,
         messages=messages,
@@ -78,7 +90,7 @@ def _generate_openai(messages: list[dict], model: str) -> str:
         # part of this budget on reasoning tokens before any output; gpt-4o-mini just caps
         # actual output well below this.
         max_completion_tokens=16000,
-        response_format={"type": "json_object"},
+        response_format=response_format,
     )
     return resp.choices[0].message.content or ""
 
@@ -136,10 +148,6 @@ def _generate_mock(messages: list[dict]) -> str:
     except json.JSONDecodeError:
         auth = {}
     try:
-        change = json.loads(_extract_fence(user, "change_context") or "{}")
-    except json.JSONDecodeError:
-        change = {}
-    try:
         cw = json.loads(_extract_fence(user, "crosswalk_overlap") or "{}")
     except json.JSONDecodeError:
         cw = {}
@@ -152,7 +160,7 @@ def _generate_mock(messages: list[dict]) -> str:
     categorical = auth.get("categorical", [])
     by_name = {c["name"]: c for c in continuous}
 
-    ident = re.search(r"Ecoregion identity:\s*(.*?)\s*\(ecozone:\s*(.*?)\)", user)
+    ident = re.search(r"Ecoregion(?:\s+identity)?:\s*(.*?)\s*\(ecozone:\s*(.*?)\)", user)
     name = ident.group(1) if ident else "This ecoregion"
     zone = ident.group(2) if ident else ""
 

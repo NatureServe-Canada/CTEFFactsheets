@@ -109,7 +109,11 @@ def test_missing_zone_handled(torngat):
 
 def test_manifest_integrity():
     manifest = load_manifest()
-    assert len(manifest) == 11
+    assert len(manifest) == 13  # Build 08: the two cross-border units are no longer dropped
+    resolved = {resolve_name(n) for n in manifest}
+    # The previously-dropped cross-border (mostly-Quebec) units are now in the manifest.
+    assert resolve_name("Middle and Lower Côte-Nord Plateau") in resolved
+    assert resolve_name("Nord-du-Québec Central Plateau") in resolved
     for name in manifest:
         assert resolve_name(name) is not None, f"manifest name not in lookup: {name!r}"
         data = rollup_ecoregion(name)

@@ -60,6 +60,27 @@ class CategoricalMetric:
 
 
 @dataclass
+class EcodistrictInfo:
+    """One constituent CTEF ecodistrict of an ecoregion (from the lookup)."""
+
+    name: str
+    linkid: str
+    jurisdiction: str  # first-language PRNAME token, e.g. "Newfoundland and Labrador"
+    area_m2: float
+
+
+@dataclass
+class EcodistrictOrigin:
+    """Which former NL/jurisdictional ecoregion a CTEF ecodistrict was drawn from
+    (dominant match from the NL crosswalk). QC ecodistricts have no NL origin."""
+
+    name: str  # CTEF ecodistrict name
+    linkid: str
+    former_nl_ecoregion: str  # cleaned display name
+    pct: float  # % of this ecodistrict's area drawn from that former unit
+
+
+@dataclass
 class CrosswalkRecord:
     new_id: str
     new_name: str
@@ -105,6 +126,12 @@ class FactsheetData:
     qa_notes: list[str] = field(default_factory=list)
     ecodistrict_ids: list[str] = field(default_factory=list)
     ecodistrict_names: list[str] = field(default_factory=list)  # from lookup, sorted A-Z
+    # Per-ecodistrict detail (name, linkid, jurisdiction, area) — Build 08.
+    ecodistricts: list[EcodistrictInfo] = field(default_factory=list)
+    # Jurisdiction split (PRNAME weighted by Shape_Area), sorted desc: [(name, pct), ...].
+    jurisdictions: list = field(default_factory=list)
+    # Per-ecodistrict former-NL origin (crosswalk-derived); NL ecodistricts only.
+    ecodistrict_origins: list = field(default_factory=list)
     total_area_km2: Optional[float] = None
     status: str = ""
 
@@ -144,6 +171,9 @@ def from_dict(d: dict) -> FactsheetData:
         qa_notes=list(d.get("qa_notes", [])),
         ecodistrict_ids=list(d.get("ecodistrict_ids", [])),
         ecodistrict_names=list(d.get("ecodistrict_names", [])),
+        ecodistricts=[EcodistrictInfo(**e) for e in d.get("ecodistricts", [])],
+        jurisdictions=[tuple(j) for j in d.get("jurisdictions", [])],
+        ecodistrict_origins=[EcodistrictOrigin(**o) for o in d.get("ecodistrict_origins", [])],
         total_area_km2=d.get("total_area_km2"),
         status=d.get("_status", d.get("status", "")),
     )
@@ -175,6 +205,9 @@ def to_dict(f: FactsheetData) -> dict:
         "qa_notes": list(f.qa_notes),
         "ecodistrict_ids": list(f.ecodistrict_ids),
         "ecodistrict_names": list(f.ecodistrict_names),
+        "ecodistricts": [vars(e) for e in f.ecodistricts],
+        "jurisdictions": [list(j) for j in f.jurisdictions],
+        "ecodistrict_origins": [vars(o) for o in f.ecodistrict_origins],
     }
     if f.status:
         out["_status"] = f.status

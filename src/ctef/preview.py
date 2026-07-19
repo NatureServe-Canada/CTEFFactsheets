@@ -69,6 +69,37 @@ def _bullets(title: str, items, basis=None) -> str:
     return f'<h2>{_e(title)} {_lane("llm")}{_basis(basis)}</h2>\n<ul class="hl">{lis}</ul>'
 
 
+_NL = "Newfoundland and Labrador"
+
+
+def _ecodistrict_block(record: dict) -> str:
+    """Ecodistricts list. For multi-jurisdiction units, name the Labrador ecodistricts and
+    summarize the rest by count and jurisdiction (Build 08 item 3) — a full dump of dozens of
+    French QC names we have no descriptions for is noise."""
+    eds = record.get("ecodistricts") or []
+    names = [n for n in record.get("ecodistrict_names", []) if n]
+    if not names and not eds:
+        return ""
+    jurisdictions = record.get("jurisdictions") or []
+    multi = len({j for j, _ in jurisdictions}) > 1 if jurisdictions else False
+    if not (multi and eds):
+        body = f"{_e(', '.join(names))}."
+    else:
+        nl_names = sorted({e["name"] for e in eds if e.get("jurisdiction") == _NL}, key=str.casefold)
+        others: dict[str, set] = {}
+        for e in eds:
+            j = e.get("jurisdiction")
+            if j != _NL and e["name"] not in set(nl_names):
+                others.setdefault(j, set()).add(e["name"])
+        parts = []
+        if nl_names:
+            parts.append(f"{len(nl_names)} in Labrador: {_e(', '.join(nl_names))}")
+        for j, ns in sorted(others.items(), key=lambda kv: -len(kv[1])):
+            parts.append(f"{len(ns)} in {_e(j)}")
+        body = "; ".join(parts) + "."
+    return f'<h2>Ecodistricts {_lane("det")}</h2>\n<p style="font-size:14px;">{body}</p>'
+
+
 def render_html(record: dict) -> str:
     cont = _by_name(record.get("continuous", []))
     cats = _by_name(record.get("categorical", []))
@@ -102,12 +133,7 @@ def render_html(record: dict) -> str:
     note = record.get("source_note")
     note_html = f'<div class="note">{_e(note)}</div>' if note else ""
 
-    ecods = [n for n in record.get("ecodistrict_names", []) if n]
-    ecod_html = (
-        f'<h2>Ecodistricts {_lane("det")}</h2>\n<p style="font-size:14px;">{_e(", ".join(ecods))}.</p>'
-        if ecods
-        else ""
-    )
+    ecod_html = _ecodistrict_block(record)
 
     change = slots.get("change_since_1995")
     change_html = (
@@ -115,6 +141,18 @@ def render_html(record: dict) -> str:
         if change
         else ""
     )
+
+    juris = record.get("jurisdictions") or []
+    juris_html = ""
+    if len({j for j, _ in juris}) > 1:
+        def _p(x):
+            r = round(x, 1)
+            return int(r) if r == int(r) else r
+        juris_html = (
+            '<div class="meta" style="margin-top:4px;">'
+            + " · ".join(f"{_p(p)}% {_e(j)}" for j, p in juris)
+            + "</div>"
+        )
 
     meta = record.get("provenance", {})
 
@@ -170,6 +208,7 @@ def render_html(record: dict) -> str:
     <div class="ecozone">{_e(record.get('ecozone_name'))} ecozone</div>
     <h1>{_e(record.get('ecoregion_name'))}</h1>
     <div class="meta">{_fmt(record.get('total_area_km2'))} km² · {_e(record.get('ecodistrict_count'))} ecodistricts</div>
+    {juris_html}
   </header>
 
   {note_html}

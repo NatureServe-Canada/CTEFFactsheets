@@ -76,6 +76,23 @@ def allowed_numbers(data: FactsheetData) -> set[float]:
         for pct in (getattr(m, "ctef_overlap_pct", None), getattr(m, "nl_overlap_pct", None)):
             if pct is not None:
                 allowed.add(float(pct))
+    # Jurisdiction split percentages (deterministic from PRNAME x Shape_Area) — authoritative;
+    # the LLM restates them in `identity` and the change section reproduces them (Build 08).
+    for _juris, pct in getattr(data, "jurisdictions", []) or []:
+        allowed.add(float(pct))
+    # Per-ecodistrict former-NL origin percentages (deterministic change section).
+    for o in getattr(data, "ecodistrict_origins", []) or []:
+        p = getattr(o, "pct", None)
+        if p is not None:
+            allowed.add(float(p))
+    # Ecodistrict counts named in the change section (NL districts + per-jurisdiction totals).
+    from .crosswalk import nonnl_ecodistrict_counts
+
+    nonnl = nonnl_ecodistrict_counts(data)
+    for _juris, count in nonnl:
+        allowed.add(float(count))
+    if nonnl:
+        allowed.add(float(sum(c for _, c in nonnl)))
     return allowed
 
 

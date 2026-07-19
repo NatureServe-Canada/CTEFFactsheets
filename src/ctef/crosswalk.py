@@ -24,6 +24,9 @@ _LAB_INPUT = "NL_LABRADOR_ECODISTRICTS"
 SECONDARY_MIN_PCT = 10.0  # secondaries must cover >=10% of the CTEF unit (guide §9)
 
 
+_NL = "Newfoundland and Labrador"
+
+
 @dataclass
 class CrosswalkMatch:
     nl_unit: str
@@ -148,6 +151,57 @@ def crosswalk_matches(ctef_ecoregion: str) -> list[CrosswalkMatch]:
     return _aggregate().get(_norm_lookup(ctef_ecoregion), [])
 
 
+@lru_cache(maxsize=1)
+def _origins() -> dict[str, list[tuple[str, str, str, float]]]:
+    """Per CTEF ecodistrict (LINKID), its dominant former NL/jurisdictional ecoregion.
+
+    Returns {normalised CTEF ecoregion -> [(linkid, ecodistrict_name, former_nl_ecoregion,
+    pct), ...]} where pct is the share of that ecodistrict's area drawn from the former unit.
+    Only NL Labrador ecodistricts appear (the crosswalk's input is NL-only); QC/Nunavut
+    ecodistricts are absent and handled as 'description pending' downstream.
+    """
+    with open(_csv_path(), newline="", encoding="utf-8-sig") as fh:
+        rows = [
+            r
+            for r in csv.DictReader(fh)
+            if r.get("XW_PT_INPUT_ID") == _LAB_INPUT and r.get("XW_MATCHED") == "1"
+        ]
+
+    # Per LINKID: overlap area by former NL ecoregion, the CTEF ecodistrict area, and names.
+    overlap: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    link_ctef_area: dict[str, float] = {}
+    link_name: dict[str, str] = {}
+    link_eco: dict[str, str] = {}
+    for r in rows:
+        lid = r["LINKID"]
+        overlap[lid][r["PT_NL_LAB_Ecoreg"]] += _f(r["XW_AREA_M2"])
+        link_ctef_area[lid] = _f(r["XW_CTEF_AREA_M2"])
+        link_name[lid] = (r.get("Ecodistrict") or "").strip()
+        link_eco[lid] = r["Ecoregion"]
+
+    out: dict[str, list[tuple[str, str, str, float]]] = defaultdict(list)
+    for lid, by_former in overlap.items():
+        former, ov = max(by_former.items(), key=lambda kv: kv[1])
+        denom = link_ctef_area.get(lid) or sum(by_former.values())
+        pct = (100.0 * ov / denom) if denom else 0.0
+        out[_norm(link_eco[lid])].append(
+            (lid, link_name[lid], clean_unit_name(former), pct)
+        )
+    for eco in out:
+        out[eco].sort(key=lambda t: t[1].casefold())  # by ecodistrict name
+    return out
+
+
+def ecodistrict_origins(ctef_ecoregion: str):
+    """List of EcodistrictOrigin for a CTEF ecoregion's NL ecodistricts (dominant former unit)."""
+    from .datacontract import EcodistrictOrigin
+
+    return [
+        EcodistrictOrigin(name=name, linkid=lid, former_nl_ecoregion=former, pct=pct)
+        for lid, name, former, pct in _origins().get(_norm(ctef_ecoregion), [])
+    ]
+
+
 def _fmt_pct(x: float) -> str:
     """Round a displayed percentage to 1 decimal (whole number if integral)."""
     r = round(float(x), 1)
@@ -219,6 +273,107 @@ def change_statement(matches: list[CrosswalkMatch]) -> str:
         )
     else:
         sents.append(f"It corresponds closely to the former NL {dname} ecoregion.")
+
+    return " ".join(sents)
+
+
+def nonnl_ecodistrict_counts(fdata) -> list[tuple[str, int]]:
+    """Non-NL jurisdictions and how many distinct ecodistricts fall in each, excluding
+    names that also appear in NL (border-split slivers of an NL district). Sorted desc."""
+    eds = list(getattr(fdata, "ecodistricts", []) or [])
+    nl_names = {e.name for e in eds if e.jurisdiction == _NL}
+    by_juris: dict[str, set] = defaultdict(set)
+    for e in eds:
+        if e.jurisdiction != _NL and e.name not in nl_names:
+            by_juris[e.jurisdiction].add(e.name)
+    return sorted(((j, len(n)) for j, n in by_juris.items()), key=lambda x: -x[1])
+
+
+def _fmt_group(names_pcts: list[tuple[str, float]]) -> str:
+    """'A, B and C (100% each)' when all share a rounded %, else 'A (99%), B (100%)'."""
+    rounded = [_fmt_pct(p) for _, p in names_pcts]
+    names = [n for n, _ in names_pcts]
+    if len(set(rounded)) == 1:
+        each = " each" if len(names) > 1 else ""
+        return f"{_join(names)} ({rounded[0]}%{each})"
+    return _join([f"{n} ({r}%)" for (n, _), r in zip(names_pcts, rounded)])
+
+
+def _origin_sentence(origins: list) -> str:
+    """Sentence 2: which CTEF ecodistricts derive from which former NL ecoregion."""
+    if not origins:
+        return ""
+    if len(origins) == 1:
+        o = origins[0]
+        return (
+            f"Its single ecodistrict, {o.name}, is drawn from the former NL "
+            f"{clean_unit_name(o.former_nl_ecoregion)} ecoregion ({_fmt_pct(o.pct)}%)."
+        )
+    groups: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    for o in origins:
+        groups[clean_unit_name(o.former_nl_ecoregion)].append((o.name, o.pct))
+    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0].casefold()))
+    clauses = []
+    for i, (former, items) in enumerate(ordered):
+        lead = "come from" if i == 0 else "from"
+        clauses.append(f"{_fmt_group(items)} {lead} the former NL {former}")
+    return "By ecodistrict, " + "; ".join(clauses) + "."
+
+
+def change_section(fdata) -> str:
+    """Deterministic, per-ecoregion-unique 'change since the former delineation' (Build 08).
+
+    Sentence 1 states the dominant former NL unit and remainder (scoped to the Labrador
+    portion for majority-non-NL units); sentence 2 gives the per-ecodistrict origin; a
+    closing note flags any ecodistricts outside NL whose descriptions are pending. Plain
+    declarative (Yukon voice), no em dashes; every percentage carries a % symbol.
+    """
+    matches = list(getattr(fdata, "crosswalk_matches", []) or [])
+    if not matches:
+        return "A comparison with the former ecological delineation is not yet available."
+
+    juris = list(getattr(fdata, "jurisdictions", []) or [])
+    dom_juris, dom_juris_pct = juris[0] if juris else (_NL, 100.0)
+    nl_majority = dom_juris == _NL
+
+    d = matches[0]
+    dname = clean_unit_name(d.nl_unit)
+    secondaries = matches[1:]
+    sents: list[str] = []
+
+    if nl_majority:
+        s1 = f"The new unit corresponds to about {_fmt_pct(d.ctef_overlap_pct)}% of the former NL {dname} ecoregion."
+        if secondaries:
+            parts = [
+                f"the former NL {clean_unit_name(m.nl_unit)} ({_fmt_pct(m.ctef_overlap_pct)}%)"
+                for m in secondaries
+            ]
+            s1 += f" The remainder is drawn from {_join(parts)}."
+        sents.append(s1)
+    else:
+        sents.append(
+            f"Most of this unit lies in {dom_juris} ({_fmt_pct(dom_juris_pct)}%), whose "
+            f"description is pending. Its Labrador portion corresponds to about "
+            f"{_fmt_pct(d.ctef_overlap_pct)}% of the former NL {dname} ecoregion."
+        )
+
+    origin = _origin_sentence(list(getattr(fdata, "ecodistrict_origins", []) or []))
+    if origin:
+        sents.append(origin)
+
+    nonnl = nonnl_ecodistrict_counts(fdata)
+    if nonnl:
+        tot = sum(c for _, c in nonnl)
+        verb = "ecodistrict lies" if tot == 1 else "ecodistricts lie"
+        if len(nonnl) == 1:
+            j, c = nonnl[0]
+            sents.append(f"A further {c} {verb} in {j}, with descriptions pending.")
+        else:
+            parts = _join([f"{c} in {j}" for j, c in nonnl])
+            sents.append(
+                f"A further {tot} {verb} outside Newfoundland and Labrador ({parts}), "
+                "with descriptions pending."
+            )
 
     return " ".join(sents)
 

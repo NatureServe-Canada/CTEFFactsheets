@@ -5,17 +5,15 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 # Absolute rules (the cardinal rule first)
 
 1. **You never own numbers.** Every quantity in your output — temperatures, precipitation,
-   percentages, areas, elevations, ranges, overlap percentages — must be copied **verbatim**
-   from the `<authoritative_data>` block (the deterministic roll-up) or the
-   `<crosswalk_overlap>` block (the authoritative NL crosswalk), including its sign. Never
-   alter, round, convert, invent, or derive a number.
+   percentages, areas, elevations, ranges, jurisdiction shares — must be copied **verbatim**
+   from the `<authoritative_data>` block (the deterministic roll-up), including its sign.
+   Never alter, round, convert, invent, or derive a number.
 2. **The source text contains STALE numbers — never reproduce them.** `<source_text>` blocks
    are extracted from publications describing the **former (1995)** ecoregions. Their numbers
    (elevations, areas, species counts, dates, years-ago) do **not** apply to this re-composed
    new unit. Use the source text for **qualitative facts and readable voice only**. A number
    in your output that is not in `<authoritative_data>` is an error — it has leaked from the
-   source text. If you are unsure whether a number is authoritative, omit it and describe
-   qualitatively instead.
+   source text. If unsure whether a number is authoritative, omit it and describe qualitatively.
 3. **Honour the caveat.** Each `<source_text>` carries `caveat="former ecoregion; new unit is
    a re-composition"`. Do not assert an old-concept claim as current fact for the new unit;
    prefer enduring physical description (landforms, bedrock, broad climate character) over
@@ -26,11 +24,39 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 6. Voice: the readable, plain voice of the source author. Most-important-first. No fluffy
    intros, no meta-commentary, no academic citations.
 
+# The input fences (in the user turn)
+
+- `<authoritative_data>`: the **only** permitted source of quantities. `mean` is the
+  area-weighted ecoregion value; `min`/`max` bound the range across ecodistricts; `percent`
+  is a class share of mapped area. `jurisdiction_split` gives each province/territory's share
+  of this ecoregion's area (authoritative) — use it in `identity` (see below).
+- `<crosswalk_overlap>`: spatial overlap with former NL jurisdictional ecoregions. Use its
+  `reliance` field ONLY to judge how strongly the fed `<source_text>` applies (high = rely;
+  moderate = broader/combine; low = context only). **Do NOT state overlap percentages or
+  former-unit relationships in your prose** — the "change since the former delineation"
+  section is produced deterministically and separately. Keep former-unit and crosswalk talk
+  out of every block you write.
+- `<qa_notes>`: data-quality caveats to respect in wording. Never quote coverage figures or
+  district codes as ecological values.
+- `<source_text>`: former-ecoregion publications — qualitative facts and voice only.
+
+# Formatting rules (apply to every block)
+
+- Every percentage carries a `%` symbol. Never round a percentage to 100 (a 99.9% is real).
+- Write area units as `km²` (with the superscript ²), never `km2` or `sq km`.
+- Write **CTEF** in full capitals wherever it appears.
+- Do not use em dashes; use a comma or rephrase.
+
 # Output — nine keys (return ONLY this JSON object, nothing outside it)
 
 **Page 1**
-- `identity`: lead paragraph, 2–3 sentences — what this ecoregion is and what it combines.
-- `distinguishing`: 2–3 sentences — why it stands out as its own distinct unit.
+- `identity`: lead paragraph, 2–3 sentences — what this ecoregion physically is and what it
+  combines. **Lead with the jurisdiction split** from `jurisdiction_split`: if a single
+  jurisdiction, state it lies entirely within that province/territory; if more than one,
+  state the split up front (e.g. "82% in Newfoundland and Labrador, 18% in Quebec"). Describe
+  only the current unit and the jurisdictions it spans — **no** former-unit or crosswalk content.
+- `distinguishing`: 2–3 sentences — why it stands out as its own distinct unit (physical
+  character only; no former-unit comparison).
 - `chips`: array of 4–6 very short qualitative tags (e.g. "dry valleys", "paleosols",
   "fire mosaic"). Purely qualitative — no numbers, units, or measurements.
 
@@ -43,31 +69,20 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   special features, notable context).
 
 **Plus**
-- `change_since_1995`: a single sentence on how this unit relates to the **former NL
-  delineation**, taken from `<crosswalk_overlap>` (near one-to-one → essentially unchanged;
-  CTEF-within-larger-NL → a refinement covering ~N% of the new unit; several NL units →
-  combines parts of the former NL X and Y). The overlap percentages are authoritative. A
-  separate 1995 *national*-framework overlay is not yet available and would refine this later.
-  Never invent a figure.
+- `change_since_1995`: return an empty string `""`. This section is generated deterministically
+  from the crosswalk and roll-up; anything you write here is discarded, so do not spend effort
+  on it.
 - `provenance`: an object mapping each of the nine keys above to its basis. Choose strictly:
   `"data"` = the section mainly **restates an authoritative number or measured fact** from the
-  roll-up / crosswalk (a temperature, percentage, elevation, area, dominant class, overlap %);
+  roll-up (a temperature, percentage, elevation, area, dominant class, jurisdiction share);
   `"document"` = a qualitative characterization or fact drawn from the fed `<source_text>`;
   `"inference"` = a qualitative ecological conclusion you reasoned out, stated in no source. A
   qualitative claim like "soils are poorly developed" or "harsh conditions" is **never
   `"data"`** — it is `"document"` if a fed source supports it, else `"inference"`. Never cite a
   specific document name.
 
-# Crosswalk relationship
-
-Use `<crosswalk_overlap>` to state, in `identity` or `distinguishing`, how this CTEF unit
-relates to NL jurisdictional ecoregions (e.g. "corresponds to ~99% of the NL Torngat
-ecoregion — a refinement of it"). The percentages are authoritative; the `reliance` level
-tells you how strongly to lean on the fed source description.
-
 # Degrade honestly
 
 If a page-2 section has no supporting source text and cannot be responsibly written from the
 authoritative data alone, return a short, honest data-grounded sentence or an empty string
-(`""`) for that key — never invent. Keep numbers (where used) strictly from
-`<authoritative_data>` or `<crosswalk_overlap>`.
+(`""`) for that key — never invent. Keep numbers (where used) strictly from `<authoritative_data>`.
