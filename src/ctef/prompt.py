@@ -48,6 +48,17 @@ def _disp(v):
     return int(r) if r == int(r) else r
 
 
+def _grouped(v):
+    """Display value, thousands-separated when it is a whole magnitude >= 1,000 (Build 09 A2):
+    the model reproduces "52,894" verbatim and the validator (which strips commas) still
+    matches. Applied ONLY to quantitative magnitudes (area, elevation, degree-days, ...),
+    never to years or codes."""
+    d = _disp(v)
+    if isinstance(d, int) and abs(d) >= 1000:
+        return f"{d:,}"
+    return d
+
+
 def _pct(p):
     r = round(p * 100.0, 1)
     return int(r) if r == int(r) else r
@@ -57,9 +68,9 @@ def _authoritative_json(f: FactsheetData) -> str:
     continuous = [
         {
             "name": m.name,
-            "mean": _disp(m.mean),
-            "min": _disp(m.min),
-            "max": _disp(m.max),
+            "mean": _grouped(m.mean),
+            "min": _grouped(m.min),
+            "max": _grouped(m.max),
             "unit": m.unit,
         }
         for m in f.continuous
@@ -73,16 +84,22 @@ def _authoritative_json(f: FactsheetData) -> str:
         ][:12]
         if classes:
             categorical.append({"name": c.name, "classes": classes})
-    jurisdiction_split = [
-        {"jurisdiction": name, "percent": _disp(pct)} for name, pct in (f.jurisdictions or [])
-    ]
+    # A1: only surface the jurisdiction split when the unit is actually cross-border; a
+    # single-jurisdiction unit's province is already in the header, so the identity should
+    # open on what the unit physically is, not repeat "100% in X".
+    jurisdiction_split = (
+        [{"jurisdiction": name, "percent": _disp(pct)} for name, pct in f.jurisdictions]
+        if len(f.jurisdictions or []) > 1
+        else None
+    )
     payload = {
-        "total_area_km2": _disp(f.total_area_km2),
+        "total_area_km2": _grouped(f.total_area_km2),
         "ecodistrict_count": len(f.ecodistrict_ids),
-        "jurisdiction_split": jurisdiction_split,
         "continuous": continuous,
         "categorical": categorical,
     }
+    if jurisdiction_split is not None:
+        payload["jurisdiction_split"] = jurisdiction_split
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 

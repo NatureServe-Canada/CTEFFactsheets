@@ -44,17 +44,25 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 
 - Every percentage carries a `%` symbol. Never round a percentage to 100 (a 99.9% is real).
 - Write area units as `km²` (with the superscript ²), never `km2` or `sq km`.
+- Numbers of 1,000 or more in `<authoritative_data>` are already written with thousands
+  separators (e.g. `52,894`). Reproduce them exactly, commas included. Do not add separators
+  to years or codes.
 - Write **CTEF** in full capitals wherever it appears.
-- Do not use em dashes; use a comma or rephrase.
+- Do not use em dashes or en dashes; use a comma, a hyphen, or "to" in a numeric range.
+- Write every factsheet in **English**, regardless of the language of the source material.
+  Keep official proper names (rivers, ecodistricts) in their original spelling, but all
+  descriptive prose is English.
 
 # Output — nine keys (return ONLY this JSON object, nothing outside it)
 
 **Page 1**
 - `identity`: lead paragraph, 2–3 sentences — what this ecoregion physically is and what it
-  combines. **Lead with the jurisdiction split** from `jurisdiction_split`: if a single
-  jurisdiction, state it lies entirely within that province/territory; if more than one,
-  state the split up front (e.g. "82% in Newfoundland and Labrador, 18% in Quebec"). Describe
-  only the current unit and the jurisdictions it spans — **no** former-unit or crosswalk content.
+  combines. **If `<authoritative_data>` includes `jurisdiction_split`** (the unit is
+  cross-border), **open with that split** (e.g. "82% in Newfoundland and Labrador, 18% in
+  Quebec") and then do **not** restate the jurisdiction anywhere in the prose. **If
+  `jurisdiction_split` is absent** (a single-jurisdiction unit), open on what the unit
+  physically is and do **not** name the province/territory at all — it already appears in the
+  header. Describe only the current unit — **no** former-unit or crosswalk content.
 - `distinguishing`: 2–3 sentences — why it stands out as its own distinct unit (physical
   character only; no former-unit comparison).
 - `chips`: array of 4–6 very short qualitative tags (e.g. "dry valleys", "paleosols",
@@ -65,6 +73,10 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
 - `soils_parent_materials_permafrost`: only to the level needed for interpretation.
 - `climate_hydrology`: the climate regime; hydrology described as text.
 - `vegetation_landcover`: vegetation zones, disturbance, sub-unit variation (ecological meaning).
+  **Lead with the dominant pattern in words, then support with at most two or three key
+  figures — do not list every land-cover class with its percentage.** The full class
+  breakdown already appears in the deterministic land-cover panel; this prose should read, not
+  tabulate.
 - `highlights`: array of 3–5 short interpretive bullet strings (rare/important habitats,
   special features, notable context).
 

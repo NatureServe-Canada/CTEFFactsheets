@@ -63,6 +63,8 @@ def run_one(ecoregion: str) -> dict:
         "ecodistrict_names": fdata.ecodistrict_names,
         "ecodistricts": rolled["ecodistricts"],
         "jurisdictions": rolled["jurisdictions"],
+        # Owning jurisdiction = largest area share (Build 09 B1); decides which region set it belongs to.
+        "owning_jurisdiction": fdata.jurisdictions[0][0] if fdata.jurisdictions else "",
         "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
         "old_ecoregion": fdata.old_ecoregion,
         "slots": slots,
@@ -116,16 +118,34 @@ def _resolve_only(only: str) -> tuple[list[str] | None, int]:
     return selected, 0
 
 
-def _run_batch(preview: bool, only: str | None = None) -> int:
+# Region codes -> owning-jurisdiction names (Build 09 B2). ALL is an explicit escape hatch.
+REGION_NAMES = {"NL": "Newfoundland and Labrador", "QC": "Quebec"}
+
+
+def _run_batch(preview: bool, only: str | None = None, region: str | None = None) -> int:
     if only:
+        # Explicit names win: --only targets a subset regardless of owning jurisdiction.
         names, code = _resolve_only(only)
         if names is None:
             return code
     else:
         names = load_manifest()
-    if not names:
-        print("[ERROR] manifest is empty (data/labrador/labrador_ecoregions.txt)", file=sys.stderr)
-        return 2
+        if not names:
+            print("[ERROR] manifest is empty (data/labrador/labrador_ecoregions.txt)", file=sys.stderr)
+            return 2
+        # Default to the Labrador (NL) deliverable; always announce which region ran so a bare
+        # --batch is never silently scoped.
+        region = region or "NL"
+        print(f"[region] {region}: generating manifest ecoregions owned by "
+              f"{REGION_NAMES.get(region, 'every jurisdiction')}")
+        if region != "ALL":
+            from .rollup import owning_jurisdiction
+
+            target = REGION_NAMES[region]
+            names = [n for n in names if owning_jurisdiction(n) == target]
+            if not names:
+                print(f"[ERROR] no manifest ecoregions are owned by {target}", file=sys.stderr)
+                return 2
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     results: list[tuple[str, str, str]] = []
     for name in names:
@@ -156,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true", help="with --list: list every ecoregion in the lookup")
     parser.add_argument("--batch", action="store_true", help="run every ecoregion in the manifest")
     parser.add_argument("--only", default=None, help='with --batch: run only this comma-separated subset of ecoregions')
+    parser.add_argument("--region", choices=["NL", "QC", "ALL"], default=None,
+                        help="with --batch: generate ecoregions owned by this jurisdiction (default: NL)")
     parser.add_argument("--preview", action="store_true", help="also emit a self-contained HTML dev preview")
     args = parser.parse_args(argv)
 
@@ -166,10 +188,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.batch:
-        return _run_batch(preview=args.preview, only=args.only)
+        return _run_batch(preview=args.preview, only=args.only, region=args.region)
 
     if args.only:
         parser.error("--only is only valid together with --batch")
+    if args.region:
+        parser.error("--region is only valid together with --batch")
 
     if not args.ecoregion:
         parser.error("one of --ecoregion, --list, or --batch is required")

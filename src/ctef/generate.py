@@ -75,11 +75,13 @@ def parse_slots(raw: str) -> dict:
     return {k: data.get(k) for k in SLOT_KEYS}
 
 
-# Em dashes read as machine-generated; strip them from every slot. Also normalise spaced
-# en-dash / hyphen inside names (e.g. "Michikamau – Smallwood" -> "Michikamau-Smallwood").
-# Note: the name rule deliberately excludes the em dash (U+2014) — an em dash between words is
-# a sentence connector and becomes a comma, not a hyphen.
+# Both dash types read as machine-generated; normalise them out of every slot.
+# Name rule: spaced en-dash / hyphen inside a name (e.g. "Michikamau – Smallwood" -> hyphen).
+# Build 09 A4a: ANY remaining en-dash (U+2013) becomes " to " inside a numeric range, else a
+# hyphen (catches mid-prose "north–south"). Em-dash (U+2014) stays a comma (sentence connector).
 _NAME_DASH = re.compile(r"(?<=[A-Za-z])\s+[–-]\s+(?=[A-Za-z])")
+_EN_RANGE = re.compile(r"(?<=\d)\s*–\s*(?=\d)")
+_EN_DASH = re.compile(r"\s*–\s*")
 _EM_DASH = re.compile(r"\s*—\s*")
 # Item-7 formatting: km2/km^2 -> km²; standalone ctef -> CTEF (word-boundary, keeps CTEF2026).
 _KM2 = re.compile(r"\bkm\s*(?:2|\^2|²)\b", re.I)
@@ -90,6 +92,8 @@ def _clean_text(s):
     if not isinstance(s, str):
         return s
     s = _NAME_DASH.sub("-", s)
+    s = _EN_RANGE.sub(" to ", s)
+    s = _EN_DASH.sub("-", s)
     s = _EM_DASH.sub(", ", s)
     s = _KM2.sub("km²", s)
     s = _CTEF.sub("CTEF", s)

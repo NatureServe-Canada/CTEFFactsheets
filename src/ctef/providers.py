@@ -135,9 +135,20 @@ def _extract_fence(text: str, tag: str) -> str:
     return m.group(1) if m else ""
 
 
+def _num(v):
+    """Coerce an injected numeric value to float, tolerating thousands separators (Build 09
+    A2 injects magnitudes >= 1,000 as strings like "1,581")."""
+    if isinstance(v, str):
+        try:
+            return float(v.replace(",", ""))
+        except ValueError:
+            return None
+    return v
+
+
 def _mean_of(by_name: dict, name: str):
     c = by_name.get(name)
-    return c["mean"] if c and c.get("mean") is not None else None
+    return _num(c["mean"]) if c and c.get("mean") is not None else None
 
 
 def _generate_mock(messages: list[dict]) -> str:
@@ -173,8 +184,9 @@ def _generate_mock(messages: list[dict]) -> str:
 
     climate = "a cold arctic climate" if (mat is not None and mat < -4) else "a cold continental climate" if (mat is not None and mat < 0) else "a cool climate"
     relief = "low-relief terrain"
-    if elev and elev.get("max") is not None:
-        relief = "high-relief terrain" if elev["max"] >= 1000 else "moderate-relief terrain" if elev["max"] >= 400 else "low-relief terrain"
+    elev_max = _num(elev.get("max")) if elev else None
+    if elev_max is not None:
+        relief = "high-relief terrain" if elev_max >= 1000 else "moderate-relief terrain" if elev_max >= 400 else "low-relief terrain"
     rugged = ""
     if slope is not None:
         rugged = "steep, rugged slopes" if slope >= 8 else "moderately rugged ground" if slope >= 3 else "gentle slopes"

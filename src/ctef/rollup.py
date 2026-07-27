@@ -124,6 +124,17 @@ def resolve_name(name: str) -> str | None:
     return _name_index().get(_norm(name))
 
 
+def owning_jurisdiction(ecoregion_name: str) -> str:
+    """The jurisdiction holding the largest area share of an ecoregion (Build 09 B1). Lookup-only
+    (no metric tables), so it is cheap enough to run across the whole manifest for region filtering."""
+    canonical = resolve_name(ecoregion_name)
+    if canonical is None:
+        raise ValueError(f"Unknown ecoregion {ecoregion_name!r}: not present in {LOOKUP.name}.")
+    rows = [r for r in _lookup_rows() if r["Ecoregion"] == canonical]
+    split = _jurisdiction_split(rows)
+    return split[0][0] if split else ""
+
+
 def load_manifest() -> list[str]:
     if not MANIFEST.exists():
         return []

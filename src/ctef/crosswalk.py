@@ -214,6 +214,11 @@ def clean_unit_name(name: str) -> str:
     return re.sub(r"(?<=[A-Za-z])\s+[–—-]\s+(?=[A-Za-z])", "-", name or "").strip()
 
 
+def _same_name(a: str, b: str) -> str:
+    """True when two unit names are the same up to dash/whitespace/case normalisation."""
+    return _norm(a).casefold() == _norm(b).casefold()
+
+
 def _join(items: list[str]) -> str:
     if len(items) == 1:
         return items[0]
@@ -320,60 +325,114 @@ def _origin_sentence(origins: list) -> str:
     return "By ecodistrict, " + "; ".join(clauses) + "."
 
 
-def change_section(fdata) -> str:
-    """Deterministic, per-ecoregion-unique 'change since the former delineation' (Build 08).
+def _former_join(matches: list) -> str:
+    """'M% from the former NL X (and P% from the former NL Y)'."""
+    return _join(
+        [
+            f"{_fmt_pct(m.ctef_overlap_pct)}% from the former NL {clean_unit_name(m.nl_unit)}"
+            for m in matches
+        ]
+    )
 
-    Sentence 1 states the dominant former NL unit and remainder (scoped to the Labrador
-    portion for majority-non-NL units); sentence 2 gives the per-ecodistrict origin; a
-    closing note flags any ecodistricts outside NL whose descriptions are pending. Plain
-    declarative (Yukon voice), no em dashes; every percentage carries a % symbol.
+
+def _composition_sentence(subject: str, new_name: str, matches: list) -> str:
+    """Sentence 1, framed as the composition of the NEW unit (Build 09 A3). `subject` is a
+    lowercase noun phrase ('this unit' / "this unit's Labrador portion"). Branches on whether
+    the dominant former unit shares the new unit's name so the different-name case reads as a
+    deliberate re-composition, not an error."""
+    dom = matches[0]
+    dname = clean_unit_name(dom.nl_unit)
+    dpct = _fmt_pct(dom.ctef_overlap_pct)
+    secondaries = matches[1:]
+    subj_cap = subject[0].upper() + subject[1:]
+    same_dom = _same_name(dname, new_name)
+    same_sec = next((m for m in secondaries if _same_name(clean_unit_name(m.nl_unit), new_name)), None)
+
+    # Same name, near one-to-one: identity continuity holds.
+    if same_dom and dom.ctef_overlap_pct >= 95:
+        s = f"{subj_cap} is essentially the former NL {dname}, with {dpct}% of its area carried over"
+        if secondaries:
+            s += f"; the remainder is drawn from {_former_join(secondaries)}"
+        return s + "."
+
+    # Same name, but a real split.
+    if same_dom:
+        s = f"About {dpct}% of {subject} is drawn from the former NL {dname}"
+        if secondaries:
+            s += f", and {_former_join(secondaries)}"
+        return s + "."
+
+    # Different-name dominant while the new name survives as a secondary: flag it explicitly
+    # so it does not read as a mislabel (the Nipishish-Goose case).
+    if same_sec:
+        others = [m for m in secondaries if m is not same_sec]
+        s = (
+            f"Despite the shared name, most of {subject} is drawn from a different former "
+            f"ecoregion: about {dpct}% comes from the former NL {dname}, and "
+            f"{_fmt_pct(same_sec.ctef_overlap_pct)}% from the former NL {clean_unit_name(same_sec.nl_unit)}"
+        )
+        if others:
+            s += f", with {_former_join(others)}"
+        return s + "."
+
+    # Plain different-name composition. Special-case a single (near-)complete source so the
+    # phrasing does not read as an awkward "about 100%".
+    if not secondaries:
+        if dom.ctef_overlap_pct >= 99.95:
+            return f"{subj_cap} is drawn entirely from the former NL {dname} ecoregion (100%)."
+        if dom.ctef_overlap_pct >= 99:
+            return f"{subj_cap} is drawn almost entirely from the former NL {dname} ecoregion ({dpct}%)."
+        return f"About {dpct}% of {subject} is drawn from the former NL {dname} ecoregion."
+    return f"About {dpct}% of {subject} is drawn from the former NL {dname}, and {_former_join(secondaries)}."
+
+
+def change_section(fdata) -> str:
+    """Deterministic, per-ecoregion-unique 'change since the former delineation' (Build 09).
+
+    Sentence 1 describes the composition of the NEW unit (directionally unambiguous, with an
+    explicit flag when the dominant former unit is differently named); sentence 2 gives the
+    per-ecodistrict origin. For a majority-non-NL (cross-border, jurisdiction-owned) unit, the
+    composition is scoped to the Labrador portion and a single closing clause points at the
+    owning jurisdiction's (pending) sources, collapsing the old double 'pending'. Plain
+    declarative (Yukon voice), no em/en dashes; every percentage carries a % symbol.
     """
     matches = list(getattr(fdata, "crosswalk_matches", []) or [])
     if not matches:
         return "A comparison with the former ecological delineation is not yet available."
 
     juris = list(getattr(fdata, "jurisdictions", []) or [])
-    dom_juris, dom_juris_pct = juris[0] if juris else (_NL, 100.0)
-    nl_majority = dom_juris == _NL
+    owner, owner_pct = juris[0] if juris else (_NL, 100.0)
+    nl_majority = owner == _NL
+    new_name = clean_unit_name(getattr(fdata, "ecoregion_name", ""))
+    subject = "this unit" if nl_majority else "this unit's Labrador portion"
 
-    d = matches[0]
-    dname = clean_unit_name(d.nl_unit)
-    secondaries = matches[1:]
-    sents: list[str] = []
-
-    if nl_majority:
-        s1 = f"The new unit corresponds to about {_fmt_pct(d.ctef_overlap_pct)}% of the former NL {dname} ecoregion."
-        if secondaries:
-            parts = [
-                f"the former NL {clean_unit_name(m.nl_unit)} ({_fmt_pct(m.ctef_overlap_pct)}%)"
-                for m in secondaries
-            ]
-            s1 += f" The remainder is drawn from {_join(parts)}."
-        sents.append(s1)
-    else:
-        sents.append(
-            f"Most of this unit lies in {dom_juris} ({_fmt_pct(dom_juris_pct)}%), whose "
-            f"description is pending. Its Labrador portion corresponds to about "
-            f"{_fmt_pct(d.ctef_overlap_pct)}% of the former NL {dname} ecoregion."
-        )
+    sents: list[str] = [_composition_sentence(subject, new_name, matches)]
 
     origin = _origin_sentence(list(getattr(fdata, "ecodistrict_origins", []) or []))
     if origin:
         sents.append(origin)
 
-    nonnl = nonnl_ecodistrict_counts(fdata)
-    if nonnl:
-        tot = sum(c for _, c in nonnl)
-        verb = "ecodistrict lies" if tot == 1 else "ecodistricts lie"
-        if len(nonnl) == 1:
-            j, c = nonnl[0]
-            sents.append(f"A further {c} {verb} in {j}, with descriptions pending.")
-        else:
-            parts = _join([f"{c} in {j}" for j, c in nonnl])
-            sents.append(
-                f"A further {tot} {verb} outside Newfoundland and Labrador ({parts}), "
-                "with descriptions pending."
-            )
+    if nl_majority:
+        nonnl = nonnl_ecodistrict_counts(fdata)
+        if nonnl:
+            tot = sum(c for _, c in nonnl)
+            verb = "ecodistrict lies" if tot == 1 else "ecodistricts lie"
+            if len(nonnl) == 1:
+                j, c = nonnl[0]
+                sents.append(f"A further {c} {verb} in {j}, with descriptions pending.")
+            else:
+                parts = _join([f"{c} in {j}" for j, c in nonnl])
+                sents.append(
+                    f"A further {tot} {verb} outside Newfoundland and Labrador ({parts}), "
+                    "with descriptions pending."
+                )
+    else:
+        # Owning jurisdiction (e.g. Quebec) portion: one honest closing clause (no double pending).
+        count = dict(nonnl_ecodistrict_counts(fdata)).get(owner, 0)
+        sents.append(
+            f"The {owner} portion ({_fmt_pct(owner_pct)}%, {count} ecodistricts) is described "
+            f"from {owner} sources, which are not yet extracted."
+        )
 
     return " ".join(sents)
 

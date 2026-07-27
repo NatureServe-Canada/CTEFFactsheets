@@ -17,8 +17,12 @@ Style rules:
 - Frame features spatially — by elevation (m asl), aspect, and relation to one another.
 - Where the source supports it, link process to outcome (e.g. landforms + climate + fire -> a forest
   mosaic). Canadian spelling.
-- Never use em dashes. Use commas, periods, or restructure the sentence. Do not use " — " as a
-  connector. Write numeric ranges as "X to Y".
+- Never use em dashes or en dashes. Use commas, periods, or restructure the sentence. Do not use
+  " — " or " – " as a connector. Write numeric ranges as "X to Y".
+- Do not tabulate in prose. Lead with the dominant pattern in words, then cite at most two or three
+  key figures. Never string together every land-cover class with its percentage ("forest at 47.2%
+  and treed non-wetland at 42.4% and taiga needleleaf 8%") — that is what the panel is for.
+- Write in English regardless of the source language; keep proper names in their original spelling.
 
 Exemplars — copy the STYLE ONLY, never the content (these are Yukon; the factsheet is Labrador):
 - "Glaciated, rounded and rolling hills, subdued plateaus and broad valleys are surrounded by higher
