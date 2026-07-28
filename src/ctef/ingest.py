@@ -13,6 +13,7 @@ from .crosswalk import crosswalk_matches, ecodistrict_origins
 from .datacontract import FactsheetData
 from .rollup import resolve_name, rollup_ecoregion
 from .sources import multi_jurisdiction_note, sources_for_matches
+from .species import indval_for_ecoregion
 
 
 def load_factsheet_data(ecoregion: str) -> FactsheetData:
@@ -34,4 +35,13 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     )
     # Flag ecodistricts outside NL (Quebec source text not yet extracted — item 8).
     fdata.source_note = multi_jurisdiction_note(fdata.source_note, fdata)
+    # Tree-species IndVal (General boreal group) as an area-weighted continuous metric (Build 10).
+    iv = indval_for_ecoregion(fdata.ecodistrict_ids)
+    fdata.species_indval = iv.groups
+    if iv.general is not None:
+        fdata.continuous.append(iv.general)
+    if iv.qa_notes:
+        fdata.qa_notes.extend(iv.qa_notes)
+    if iv.note:
+        fdata.source_note = f"{fdata.source_note} {iv.note}".strip() if fdata.source_note else iv.note
     return fdata

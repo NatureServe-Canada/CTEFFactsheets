@@ -72,6 +72,30 @@ def _bullets(title: str, items, basis=None) -> str:
 _NL = "Newfoundland and Labrador"
 
 
+_INDVAL_NAME = "Indicator value (General boreal group)"
+
+
+def _indval_block(record: dict) -> str:
+    """Deterministic tree-species indicator row (Build 10). Summed IndVal, area-weighted; NOT a
+    percentage, so no % sign. Other groups are noted negligible/withheld, not printed as ~0s."""
+    m = next((c for c in record.get("continuous", []) if c.get("name") == _INDVAL_NAME), None)
+    if not m or m.get("mean") is None:
+        return ""
+    val = round(m["mean"], 1)
+    val = int(val) if val == int(val) else val
+    gloss = (
+        "Summed indicator value (Dufrene and Legendre 1997) for the General boreal group "
+        "(balsam fir, black and white spruce, jack pine, white birch, poplar, aspen), "
+        "area-weighted across ecodistricts. A relative index, not a percentage; higher means a "
+        "stronger boreal tree-indicator signal. Other species groups are negligible here."
+    )
+    return (
+        f'<h2>Boreal tree indicators {_lane("det")}</h2>\n'
+        f'<p style="font-size:15px;margin:0 0 4px;"><b>IndVal (General group, area-weighted): {val}</b></p>\n'
+        f'<p class="note" style="border:none;background:none;color:#6b6658;padding:0;margin:0;">{_e(gloss)}</p>'
+    )
+
+
 def _ecodistrict_block(record: dict) -> str:
     """Ecodistricts list. For multi-jurisdiction units, name the Labrador ecodistricts and
     summarize the rest by count and jurisdiction (Build 08 item 3) — a full dump of dozens of
@@ -228,6 +252,7 @@ def render_html(record: dict) -> str:
       <table>{''.join(lc_rows)}</table>
     </div>
   </div>
+  {_indval_block(record)}
 
   <div class="page">Page 2</div>
   {_prose("Physical setting", slots.get("physical_setting"), prov.get("physical_setting"))}

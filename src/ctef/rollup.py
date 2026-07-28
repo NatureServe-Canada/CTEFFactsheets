@@ -124,6 +124,19 @@ def resolve_name(name: str) -> str | None:
     return _name_index().get(_norm(name))
 
 
+def area_weights(linkids: tuple[str, ...] | list[str]) -> dict[str, float]:
+    """Per-ecodistrict area weight for roll-ups that have no native raster table (e.g. the
+    tree-species IndVal, Build 10). Borrows ``area_from_cells_m2`` from the MAT reference table
+    so IndVal is weighted exactly like every other continuous metric and no-data zones (e.g.
+    ED1013, weight 0) self-exclude identically. Missing/blank -> 0.0."""
+    table = _metric_table("MAT")
+    out: dict[str, float] = {}
+    for lid in linkids:
+        r = table.get(lid)
+        out[lid] = (_f(r.get("area_from_cells_m2")) or 0.0) if r else 0.0
+    return out
+
+
 def owning_jurisdiction(ecoregion_name: str) -> str:
     """The jurisdiction holding the largest area share of an ecoregion (Build 09 B1). Lookup-only
     (no metric tables), so it is cheap enough to run across the whole manifest for region filtering."""

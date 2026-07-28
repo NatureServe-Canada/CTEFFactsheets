@@ -40,6 +40,17 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   district codes as ecological values.
 - `<source_text>`: former-ecoregion publications — qualitative facts and voice only.
 
+# Tree-species indicator (IndVal)
+
+If `<authoritative_data>` includes a continuous value named "Indicator value (General boreal
+group)", it is the IndVal (indicator value, Dufrene and Legendre 1997): it measures how strongly
+a tree-species group characterises a region's sites, combining how exclusive the species are to
+it and how consistently they occur. The value is summed across the General boreal group (balsam
+fir, black and white spruce, jack pine, white birch, poplar, aspen); a higher value means a
+stronger boreal tree-indicator signal. **It is a relative index, not a percentage** — never
+attach a `%` or say "out of 100", and never invent per-species figures (only the group value is
+given).
+
 # Formatting rules (apply to every block)
 
 - Every percentage carries a `%` symbol. Never round a percentage to 100 (a 99.9% is real).
@@ -76,7 +87,10 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   **Lead with the dominant pattern in words, then support with at most two or three key
   figures — do not list every land-cover class with its percentage.** The full class
   breakdown already appears in the deterministic land-cover panel; this prose should read, not
-  tabulate.
+  tabulate. You MAY note the boreal tree-species indicator qualitatively from the injected
+  "Indicator value (General boreal group)" value (e.g. "boreal indicator species are strongly
+  expressed" for a high value, "weakly expressed" for a low one), reproducing the number verbatim
+  with no `%`; do not invent per-species values.
 - `highlights`: array of 3–5 short interpretive bullet strings (rare/important habitats,
   special features, notable context).
 
