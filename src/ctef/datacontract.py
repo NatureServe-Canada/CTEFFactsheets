@@ -97,6 +97,9 @@ class SourceExcerpt:
     text: str
     document: str
     kind: str = "qualitative"
+    # Per-excerpt caveat shown to the model (Build 11). Atlas excerpts describe the FORMER unit;
+    # CERQ excerpts carry decoded abiotic attributes for the Quebec component.
+    caveat: str = "former ecoregion; new unit is a re-composition"
 
 
 @dataclass

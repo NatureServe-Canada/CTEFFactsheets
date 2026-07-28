@@ -166,7 +166,9 @@ def test_change_plain_different_name_entire():
 def test_change_qc_owned_single_pending_non_circular():
     s = _cs(COTE_NORD)
     assert "this unit's Labrador portion" in s                 # scoped, not "the new unit"
-    assert "described from Quebec sources, which are not yet extracted" in s
+    # Build 11: the Quebec portion now cites decoded CERQ, not "not yet extracted".
+    assert "described from decoded CERQ Level 3/4 abiotic attributes" in s
+    assert "not yet extracted" not in s
     assert "pending" not in s                                   # double "pending" collapsed
     assert "described in that jurisdiction's factsheet" not in s  # not the circular wording
     assert "corresponds to about" not in s                      # old ambiguous phrasing gone

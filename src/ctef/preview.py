@@ -48,25 +48,39 @@ def _lane(kind: str) -> str:
 _BASIS_LABEL = {"data": "data", "document": "Nature Atlas", "inference": "inferred"}
 
 
-def _basis(b) -> str:
-    """Short per-section citation tag: data / Nature Atlas / inferred."""
+def _doc_label(record: dict) -> str:
+    """What a 'document'-basis section cites, from the sheet's actual sources (Build 11):
+    CERQ (QC-owned), Nature Atlas (NL), or 'Atlas / CERQ' when both contribute."""
+    docs = [e.get("document", "") for e in record.get("excerpts", [])]
+    has_cerq = any(d.startswith("CERQ") for d in docs)
+    has_atlas = any("Atlas" in d for d in docs)
+    if has_cerq and has_atlas:
+        return "Atlas / CERQ"
+    if has_cerq:
+        return "CERQ"
+    return "Nature Atlas"
+
+
+def _basis(b, doc_label: str = "Nature Atlas") -> str:
+    """Short per-section citation tag: data / <document source> / inferred."""
     if b not in _BASIS_LABEL:
         return ""
-    return f'<span class="basis basis-{b}">{_BASIS_LABEL[b]}</span>'
+    label = doc_label if b == "document" else _BASIS_LABEL[b]
+    return f'<span class="basis basis-{b}">{_e(label)}</span>'
 
 
-def _prose(title: str, body, basis=None) -> str:
+def _prose(title: str, body, basis=None, doc_label: str = "Nature Atlas") -> str:
     if not body:
         return ""
-    return f"<h2>{_e(title)} {_lane('llm')}{_basis(basis)}</h2>\n<p>{_e(body)}</p>"
+    return f"<h2>{_e(title)} {_lane('llm')}{_basis(basis, doc_label)}</h2>\n<p>{_e(body)}</p>"
 
 
-def _bullets(title: str, items, basis=None) -> str:
+def _bullets(title: str, items, basis=None, doc_label: str = "Nature Atlas") -> str:
     items = [i for i in (items or []) if i]
     if not items:
         return ""
     lis = "".join(f"<li>{_e(i)}</li>" for i in items)
-    return f'<h2>{_e(title)} {_lane("llm")}{_basis(basis)}</h2>\n<ul class="hl">{lis}</ul>'
+    return f'<h2>{_e(title)} {_lane("llm")}{_basis(basis, doc_label)}</h2>\n<ul class="hl">{lis}</ul>'
 
 
 _NL = "Newfoundland and Labrador"
@@ -129,6 +143,7 @@ def render_html(record: dict) -> str:
     cats = _by_name(record.get("categorical", []))
     slots = record.get("slots", {})
     prov = record.get("section_provenance", {})
+    doc_label = _doc_label(record)  # CERQ / Nature Atlas / both (Build 11)
 
     climate_rows = []
     for key, label in _CLIMATE:
@@ -238,8 +253,8 @@ def render_html(record: dict) -> str:
   {note_html}
 
   <div class="page">Page 1</div>
-  {_prose("Identity", slots.get("identity"), prov.get("identity"))}
-  {_prose("Distinguishing characteristics", slots.get("distinguishing"), prov.get("distinguishing"))}
+  {_prose("Identity", slots.get("identity"), prov.get("identity"), doc_label)}
+  {_prose("Distinguishing characteristics", slots.get("distinguishing"), prov.get("distinguishing"), doc_label)}
   {chips_html}
 
   <div class="cols">
@@ -255,11 +270,11 @@ def render_html(record: dict) -> str:
   {_indval_block(record)}
 
   <div class="page">Page 2</div>
-  {_prose("Physical setting", slots.get("physical_setting"), prov.get("physical_setting"))}
-  {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"), prov.get("soils_parent_materials_permafrost"))}
-  {_prose("Climate & hydrology", slots.get("climate_hydrology"), prov.get("climate_hydrology"))}
-  {_prose("Vegetation & land cover", slots.get("vegetation_landcover"), prov.get("vegetation_landcover"))}
-  {_bullets("Highlights and special features", slots.get("highlights"), prov.get("highlights"))}
+  {_prose("Physical setting", slots.get("physical_setting"), prov.get("physical_setting"), doc_label)}
+  {_prose("Soils, parent materials & permafrost", slots.get("soils_parent_materials_permafrost"), prov.get("soils_parent_materials_permafrost"), doc_label)}
+  {_prose("Climate & hydrology", slots.get("climate_hydrology"), prov.get("climate_hydrology"), doc_label)}
+  {_prose("Vegetation & land cover", slots.get("vegetation_landcover"), prov.get("vegetation_landcover"), doc_label)}
+  {_bullets("Highlights and special features", slots.get("highlights"), prov.get("highlights"), doc_label)}
   {ecod_html}
   {change_html}
 

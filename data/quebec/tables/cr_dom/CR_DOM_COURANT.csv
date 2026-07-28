@@ -1,0 +1,21 @@
+﻿CODE,DESCRIPTIO,DEFINITION,NIV_3,NIV_4,NIV_5,NIV_6,NIV_7
+CA,CA : Courant d'Atlantique, ,1,0,0,0,0
+CAN,CAN : Courant du contour de l'île d'Anticosti, ,1,0,0,0,0
+CG,CG : Courant de Gaspé, ,1,0,0,0,0
+CL,CL : Courant du Labrador, ,1,0,0,0,0
+M,M : Marée, ,1,0,0,0,0
+MD,MD : Marée descendante, ,1,0,0,0,0
+MU,MU : Marée montante, ,1,0,0,0,0
+NA,NA : Ne s'applique pas, ,1,0,0,0,0
+UP,UP : Upwelling, ,1,0,0,0,0
+CA-UP,CA-UP : Courant d'Atlantique avec upwelling, ,1,0,0,0,0
+COT,COT : Courant vers le Nord le long de la côte ouest de Terre-Neuve, ,1,0,0,0,0
+ND,ND : Non déterminé, ,1,0,0,0,0
+CA-CG-UP,CA-CG-UP : Courants d'Atlantique et de Gaspé avec upwelling, ,1,0,0,0,0
+GY,GY : Gyre, ,1,0,0,0,0
+CA-CG-UP-GY,CA-CG-UP-GY : Courants d'Atlantique et de Gaspé avec upwelling et gyre, ,1,0,0,0,0
+CA-GY,CA-GY : Courants d'Atlantique et gyre, ,1,0,0,0,0
+CL-M,CL-M :Courant du Labrador et marée, ,1,0,0,0,0
+CL-UP,CL-UP : Courant du Labrador et upwelling, ,1,0,0,0,0
+M-CG,M-CG : Marée et courant de Gaspé, ,1,0,0,0,0
+CCB,CCB : Courant du Cap Breton, ,1,0,0,0,0

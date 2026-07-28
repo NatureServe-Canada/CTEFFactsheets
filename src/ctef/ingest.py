@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from .crosswalk import crosswalk_matches, ecodistrict_origins
 from .datacontract import FactsheetData
+from .quebec import cerq_bundle, multi_jurisdiction_note
 from .rollup import resolve_name, rollup_ecoregion
-from .sources import multi_jurisdiction_note, sources_for_matches
+from .sources import sources_for_matches
 from .species import indval_for_ecoregion
 
 
@@ -33,8 +34,13 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     fdata.excerpts, fdata.source_note = sources_for_matches(
         fdata.ecoregion_name, fdata.crosswalk_matches
     )
-    # Flag ecodistricts outside NL (Quebec source text not yet extracted — item 8).
-    fdata.source_note = multi_jurisdiction_note(fdata.source_note, fdata)
+    # Quebec CERQ (Build 11): decode the QC component's abiotic attributes and feed the compact
+    # bundle as a source excerpt, alongside the NL Atlas text (the multi-jurisdiction hierarchy).
+    cerq = cerq_bundle(fdata.ecoregion_name)
+    if cerq.excerpt is not None:
+        fdata.excerpts.append(cerq.excerpt)
+    # QC-aware source note: Quebec portion now cites decoded CERQ; other jurisdictions stay pending.
+    fdata.source_note = multi_jurisdiction_note(fdata.source_note, fdata, cerq)
     # Tree-species IndVal (General boreal group) as an area-weighted continuous metric (Build 10).
     iv = indval_for_ecoregion(fdata.ecodistrict_ids)
     fdata.species_indval = iv.groups

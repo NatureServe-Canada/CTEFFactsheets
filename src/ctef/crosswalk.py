@@ -429,9 +429,15 @@ def change_section(fdata) -> str:
     else:
         # Owning jurisdiction (e.g. Quebec) portion: one honest closing clause (no double pending).
         count = dict(nonnl_ecodistrict_counts(fdata)).get(owner, 0)
+        has_cerq = owner == "Quebec" and any(
+            getattr(e, "document", "").startswith("CERQ") for e in getattr(fdata, "excerpts", []) or []
+        )
+        if has_cerq:
+            tail = "is described from decoded CERQ Level 3/4 abiotic attributes"  # Build 11
+        else:
+            tail = f"is described from {owner} sources, which are not yet extracted"
         sents.append(
-            f"The {owner} portion ({_fmt_pct(owner_pct)}%, {count} ecodistricts) is described "
-            f"from {owner} sources, which are not yet extracted."
+            f"The {owner} portion ({_fmt_pct(owner_pct)}%, {count} ecodistricts) {tail}."
         )
 
     return " ".join(sents)

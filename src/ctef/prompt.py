@@ -128,7 +128,7 @@ def _qa_block(f: FactsheetData) -> str:
     return "\n".join(f"- {sanitize_source(n)}" for n in f.qa_notes)
 
 
-_SOURCE_CAVEAT = "former ecoregion; new unit is a re-composition"
+_DEFAULT_CAVEAT = "former ecoregion; new unit is a re-composition"
 
 
 def _source_block(f: FactsheetData) -> str:
@@ -141,8 +141,9 @@ def _source_block(f: FactsheetData) -> str:
         )
     blocks = []
     for e in f.excerpts:
+        caveat = getattr(e, "caveat", None) or _DEFAULT_CAVEAT
         blocks.append(
-            f'<source_text source="{sanitize_source(e.document)}" caveat="{_SOURCE_CAVEAT}">\n'
+            f'<source_text source="{sanitize_source(e.document)}" caveat="{sanitize_source(caveat)}">\n'
             f"{sanitize_source(e.text)}\n"
             "</source_text>"
         )

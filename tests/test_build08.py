@@ -186,4 +186,6 @@ def test_multi_jurisdiction_source_note():
     from ctef.ingest import load_factsheet_data
 
     f = load_factsheet_data(COTE_NORD)
-    assert "Quebec source text not yet extracted" in f.source_note
+    # Build 11 retired "not yet extracted": the Quebec portion now cites decoded CERQ attributes.
+    assert "decoded CERQ" in f.source_note
+    assert "not yet extracted" not in f.source_note

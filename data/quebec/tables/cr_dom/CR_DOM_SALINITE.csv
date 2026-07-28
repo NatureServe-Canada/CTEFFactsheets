@@ -1,0 +1,11 @@
+﻿CODE,DESCRIPTIO,DEFINITION,NIV_3,NIV_4,NIV_5,NIV_6,NIV_7
+NA,NA : Ne s'applique pas, ,1,0,0,0,0
+ED,ED : Eau douce, ,1,0,0,0,0
+M,M : Marin (>28‰), ,1,0,0,0,0
+M1,M1 : Marin (28-30‰), ,1,0,0,0,0
+M2,M2 : Marin (>30‰), ,1,0,0,0,0
+MH,MH : Mésohalin (5-18‰), ,1,0,0,0,0
+OH,"OH : Oligohalin (0,5-5‰)", ,1,0,0,0,0
+OH-MH,"OH-MH : Oligohalin (0,5-5‰) - Mésohalin (5-18‰)", ,1,0,0,0,0
+PH,PH : Polyhalin (18-28‰), ,1,0,0,0,0
+ND,ND : Non déterminé, ,1,0,0,0,0
