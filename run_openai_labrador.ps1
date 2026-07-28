@@ -1,5 +1,7 @@
-# Runs ALL Labrador pilot ecoregions (the 11 in labrador_ecoregions.txt) through OpenAI,
-# saving JSON + HTML for each into outputs\.
+# Runs the Labrador (NL) factsheet set through OpenAI, saving JSON + HTML into outputs\.
+# `--batch` defaults to `--region NL`, so this generates the 11 ecoregions whose owning
+# jurisdiction is Newfoundland and Labrador. The manifest also lists 2 Quebec-owned
+# cross-border units; generate those separately with `--region QC` (or all 13 with `--region ALL`).
 # Usage (repo root, venv active):  .\run_openai_labrador.ps1
 # Requires OPENAI_API_KEY in your .env.
 $ErrorActionPreference = "Stop"
