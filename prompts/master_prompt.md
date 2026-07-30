@@ -36,8 +36,10 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   former-unit relationships in your prose** — the "change since the former delineation"
   section is produced deterministically and separately. Keep former-unit and crosswalk talk
   out of every block you write.
-- `<qa_notes>`: data-quality caveats to respect in wording. Never quote coverage figures or
-  district codes as ecological values.
+- `<qa_notes>`: **internal** data-quality caveats, to respect in wording but **never to restate**.
+  They are notes to our own data team, not reader content: never quote a coverage figure, a
+  district code, a method caveat, a source-file warning or a bibliographic reference from them,
+  and never treat any number inside them as an authoritative quantity.
 - `<source_text>`: former-ecoregion publications — qualitative facts and voice only.
 
 # Tree-species indicator (IndVal)

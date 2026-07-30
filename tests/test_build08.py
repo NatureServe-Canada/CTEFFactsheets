@@ -136,8 +136,11 @@ def test_change_section_qc_majority_scoped():
     from ctef.ingest import load_factsheet_data
 
     cs = change_section(load_factsheet_data(COTE_NORD))
-    assert "Quebec" in cs and "Labrador portion" in cs
-    assert "88" in cs  # the majority-Quebec share is stated up front
+    assert "Within Labrador" in cs and "of its Labrador area" in cs  # Build 12 wording
+    assert "In Quebec, the unit takes in" in cs
+    # Build 12 item 2: the whole-unit Quebec share (88.4%) is deliberately gone from this
+    # paragraph — it was a third, unlabelled denominator. It still appears in the page header.
+    assert "88.4%" not in cs
 
 
 @_data_only
@@ -186,6 +189,7 @@ def test_multi_jurisdiction_source_note():
     from ctef.ingest import load_factsheet_data
 
     f = load_factsheet_data(COTE_NORD)
-    # Build 11 retired "not yet extracted": the Quebec portion now cites decoded CERQ attributes.
-    assert "decoded CERQ" in f.source_note
+    # Build 11 retired "not yet extracted"; Build 12 compressed the clause to one short phrase.
+    assert f.source_note.startswith("Description:")
+    assert "the Quebec portion from CERQ Level 3/4 abiotic attributes" in f.source_note
     assert "not yet extracted" not in f.source_note

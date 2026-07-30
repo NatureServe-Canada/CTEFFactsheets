@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 # Climate variables shown in the panel (only those we actually have).
@@ -50,8 +51,16 @@ _BASIS_LABEL = {"data": "data", "document": "Nature Atlas", "inference": "inferr
 
 def _doc_label(record: dict) -> str:
     """What a 'document'-basis section cites, from the sheet's actual sources (Build 11):
-    CERQ (QC-owned), Nature Atlas (NL), or 'Atlas / CERQ' when both contribute."""
-    docs = [e.get("document", "") for e in record.get("excerpts", [])]
+    CERQ (QC-owned), Nature Atlas (NL), or 'Atlas / CERQ' when both contribute.
+
+    Reads ``source_documents`` (the compact list of document names the pipeline records).
+    Build 12 fix: the pipeline previously omitted the sources from the record entirely, so
+    every sheet fell through to "Nature Atlas" and the QC sheets were mis-attributed. The
+    ``excerpts`` fallback keeps records built straight from ``to_dict`` working.
+    """
+    docs = list(record.get("source_documents") or []) or [
+        e.get("document", "") for e in record.get("excerpts", [])
+    ]
     has_cerq = any(d.startswith("CERQ") for d in docs)
     has_atlas = any("Atlas" in d for d in docs)
     if has_cerq and has_atlas:
@@ -89,53 +98,118 @@ _NL = "Newfoundland and Labrador"
 _INDVAL_NAME = "Indicator value (General boreal group)"
 
 
-def _indval_block(record: dict) -> str:
-    """Deterministic tree-species indicator row (Build 10). Summed IndVal, area-weighted; NOT a
-    percentage, so no % sign. Other groups are noted negligible/withheld, not printed as ~0s."""
+_INDVAL_GLOSS = (
+    "Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white "
+    "spruce, jack pine, birch, poplar, aspen)."
+)
+
+
+def _indval_row(record: dict) -> tuple[str, str]:
+    """The tree-species indicator, folded into the land-cover panel as one more row (Build 12
+    item 3) rather than left as an orphan number under its own heading. Returns (table row,
+    one-line gloss).
+
+    The value carries a scale anchor -- the observed range across the pilot set -- because a bare
+    summed indicator score is uninterpretable. It is NOT a percentage, so it never takes a `%`,
+    and no invented 0 to 100 framing or named "weak/strong" threshold is implied.
+    """
     m = next((c for c in record.get("continuous", []) if c.get("name") == _INDVAL_NAME), None)
     if not m or m.get("mean") is None:
-        return ""
+        return "", ""
     val = round(m["mean"], 1)
     val = int(val) if val == int(val) else val
-    gloss = (
-        "Summed indicator value (Dufrene and Legendre 1997) for the General boreal group "
-        "(balsam fir, black and white spruce, jack pine, white birch, poplar, aspen), "
-        "area-weighted across ecodistricts. A relative index, not a percentage; higher means a "
-        "stronger boreal tree-indicator signal. Other species groups are negligible here."
+    rng = record.get("indval_pilot_range") or []
+    anchor = f' <span class="rng">pilot range {rng[0]} to {rng[1]}</span>' if len(rng) == 2 else ""
+    row = (
+        '<tr class="folded"><td>Boreal tree-species indicator</td>'
+        f"<td>{val}{anchor}</td></tr>"
     )
-    return (
-        f'<h2>Boreal tree indicators {_lane("det")}</h2>\n'
-        f'<p style="font-size:15px;margin:0 0 4px;"><b>IndVal (General group, area-weighted): {val}</b></p>\n'
-        f'<p class="note" style="border:none;background:none;color:#6b6658;padding:0;margin:0;">{_e(gloss)}</p>'
-    )
+    return row, _INDVAL_GLOSS
+
+
+def _juris_label(j: str) -> str:
+    return "Labrador" if j == _NL else j
 
 
 def _ecodistrict_block(record: dict) -> str:
-    """Ecodistricts list. For multi-jurisdiction units, name the Labrador ecodistricts and
-    summarize the rest by count and jurisdiction (Build 08 item 3) — a full dump of dozens of
-    French QC names we have no descriptions for is noise."""
-    eds = record.get("ecodistricts") or []
+    """Every constituent ecodistrict, as a jurisdiction-grouped alphabetical table (Build 12
+    item 4). Quebec names are included now that CERQ describes them, kept in their original
+    French spelling.
+
+    A name carried by two LINKIDs, one per jurisdiction (a border-split district such as
+    *Basses collines de la Rivière Mistanipisipou*, ED0740 in NL and ED1406 in QC), appears
+    ONCE with both jurisdictions named, so it cannot be mistaken for a duplication bug. The
+    count line states the unit/name gap explicitly for the same reason: the roll-up is computed
+    over LINKID reporting units, which is why the header count can exceed the number of names.
+    """
+    eds = [e for e in (record.get("ecodistricts") or []) if e.get("name")]
     names = [n for n in record.get("ecodistrict_names", []) if n]
-    if not names and not eds:
-        return ""
-    jurisdictions = record.get("jurisdictions") or []
-    multi = len({j for j, _ in jurisdictions}) > 1 if jurisdictions else False
-    if not (multi and eds):
-        body = f"{_e(', '.join(names))}."
+    if not eds:  # no per-ecodistrict detail on the record: fall back to the plain name list
+        if not names:
+            return ""
+        return (
+            f'<h2>Ecodistricts {_lane("det")}</h2>\n'
+            f'<p style="font-size:14px;">{_e(", ".join(names))}.</p>'
+        )
+
+    # name -> {jurisdiction: area}, so a shared name is grouped under its larger jurisdiction.
+    # Internal whitespace runs in the source names are collapsed for display (a typo in the
+    # lookup, not a spelling variant) -- the French spelling itself is left untouched.
+    by_name: dict[str, dict[str, float]] = {}
+    for e in eds:
+        name = re.sub(r"\s+", " ", e["name"]).strip()
+        by_name.setdefault(name, {})
+        j = e.get("jurisdiction") or ""
+        by_name[name][j] = by_name[name].get(j, 0.0) + (e.get("area_m2") or 0.0)
+
+    primary: dict[str, list[str]] = {}  # jurisdiction -> its names
+    juris_of: dict[str, list[str]] = {}  # name -> jurisdictions, largest share first
+    for name, areas in by_name.items():
+        ordered = [j for j, _a in sorted(areas.items(), key=lambda kv: -kv[1])]
+        juris_of[name] = ordered
+        primary.setdefault(ordered[0], []).append(name)
+
+    # Distinct-name counts per jurisdiction (a shared name counts in each), for the count line.
+    counts: dict[str, int] = {}
+    for name, ordered in juris_of.items():
+        for j in ordered:
+            counts[j] = counts.get(j, 0) + 1
+    # Labrador leads on a Labrador sheet, then the rest by descending count.
+    ranked = sorted(counts.items(), key=lambda kv: (kv[0] != _NL, -kv[1], kv[0]))
+    shared = sum(1 for o in juris_of.values() if len(o) > 1)
+
+    distinct, units = len(by_name), len(eds)
+    lead = f"{units} ecodistricts" if units == distinct else f"{units} ecodistrict units ({distinct} distinct names)"
+    if len(ranked) == 1:
+        line = f"{lead}, all in {_juris_label(ranked[0][0])}."
     else:
-        nl_names = sorted({e["name"] for e in eds if e.get("jurisdiction") == _NL}, key=str.casefold)
-        others: dict[str, set] = {}
-        for e in eds:
-            j = e.get("jurisdiction")
-            if j != _NL and e["name"] not in set(nl_names):
-                others.setdefault(j, set()).add(e["name"])
-        parts = []
-        if nl_names:
-            parts.append(f"{len(nl_names)} in Labrador: {_e(', '.join(nl_names))}")
-        for j, ns in sorted(others.items(), key=lambda kv: -len(kv[1])):
-            parts.append(f"{len(ns)} in {_e(j)}")
-        body = "; ".join(parts) + "."
-    return f'<h2>Ecodistricts {_lane("det")}</h2>\n<p style="font-size:14px;">{body}</p>'
+        line = f"{lead}: " + ", ".join(f"{c} in {_juris_label(j)}" for j, c in ranked)
+        if shared:
+            verb = "names occur" if shared > 1 else "name occurs"
+            line += f"; {shared} {verb} in both jurisdictions"
+        line += "."
+
+    rows = ["<tr><th>Ecodistrict</th><th>Jurisdiction</th></tr>"]
+    for j, _c in ranked:
+        for name in sorted(primary.get(j, []), key=str.casefold):
+            label = "; ".join(_juris_label(x) for x in juris_of[name])
+            rows.append(f"<tr><td>{_e(name)}</td><td>{_e(label)}</td></tr>")
+    return (
+        f'<h2>Ecodistricts {_lane("det")}</h2>\n'
+        f'<p style="font-size:14px;">{_e(line)}</p>\n'
+        f'<table class="eds">{"".join(rows)}</table>'
+    )
+
+
+def _references_block(record: dict) -> str:
+    """APA 7th reference list for the datasets this sheet actually used (Build 12 item 5).
+    Alphabetical by author, smaller type, end of page 2. Entries are resolved deterministically
+    in ``references.py`` from the citations shipped with each dataset."""
+    refs = [r.get("apa") for r in (record.get("references") or []) if r.get("apa")]
+    if not refs:
+        return ""
+    lis = "".join(f"<li>{_e(r)}</li>" for r in refs)
+    return f'<h2>References {_lane("det")}</h2>\n<ul class="refs">{lis}</ul>'
 
 
 def render_html(record: dict) -> str:
@@ -162,6 +236,10 @@ def render_html(record: dict) -> str:
             pct = round(s["proportion"] * 100, 1)
             pct = int(pct) if pct == int(pct) else pct
             lc_rows.append(f"<tr><td>{_e(s['label'])}</td><td>{pct}%</td></tr>")
+    # The tree-species indicator rides in the land-cover panel as one more row (Build 12 item 3).
+    indval_row, indval_gloss = _indval_row(record)
+    lc_rows.append(indval_row)
+    gloss_html = f'<p class="gloss">{_e(indval_gloss)}</p>' if indval_gloss else ""
 
     chips = [c for c in slots.get("chips", []) if c]
     chips_html = ""
@@ -221,6 +299,17 @@ def render_html(record: dict) -> str:
   table {{ width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }}
   td {{ padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }}
   td:last-child {{ text-align: right; font-variant-numeric: tabular-nums; }}
+  th {{ font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }}
+  th:last-child {{ text-align: right; }}
+  tr.folded td {{ border-top: 1px solid #ddd; padding-top: 8px; }}
+  .gloss {{ font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }}
+  table.eds {{ font-size: 13px; }}
+  table.eds td {{ padding: 3px 0; }}
+  table.eds td:last-child {{ color: #6b6658; font-size: 12px; }}
+  ul.refs {{ list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }}
+  ul.refs li {{ padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }}
   .rng {{ color: #888; font-size: 12px; margin-left: 4px; }}
   .changed {{ font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
              border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }}
@@ -265,9 +354,9 @@ def render_html(record: dict) -> str:
     <div>
       <h2>Land cover {_lane('det')}</h2>
       <table>{''.join(lc_rows)}</table>
+      {gloss_html}
     </div>
   </div>
-  {_indval_block(record)}
 
   <div class="page">Page 2</div>
   {_prose("Physical setting", slots.get("physical_setting"), prov.get("physical_setting"), doc_label)}
@@ -277,6 +366,7 @@ def render_html(record: dict) -> str:
   {_bullets("Highlights and special features", slots.get("highlights"), prov.get("highlights"), doc_label)}
   {ecod_html}
   {change_html}
+  {_references_block(record)}
 
   <footer>
     Generated by {_e(meta.get('provider'))} · {_e(meta.get('model'))} · {_e(meta.get('generated_at'))}

@@ -93,6 +93,14 @@ def allowed_numbers(data: FactsheetData) -> set[float]:
         allowed.add(float(count))
     if nonnl:
         allowed.add(float(sum(c for _, c in nonnl)))
+    # How many CERQ ecological districts the Quebec part takes in (Build 12): a deterministic
+    # count of distinct CERQ Level 4 ids from the QC crosswalk, stated by the change section.
+    if any(j == "Quebec" for j, _ in nonnl):
+        from .quebec import cerq_correspondence
+
+        corr = cerq_correspondence(data.ecoregion_name)
+        if corr is not None:
+            allowed.add(float(corr.district_count))
     return allowed
 
 

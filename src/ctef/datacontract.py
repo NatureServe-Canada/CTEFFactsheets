@@ -137,6 +137,9 @@ class FactsheetData:
     ecodistrict_origins: list = field(default_factory=list)
     # Tree-species IndVal by group (all five, audit record); only General is reader-facing (Build 10).
     species_indval: dict = field(default_factory=dict)
+    # APA references for the datasets this sheet actually used (Build 12); each is a dict with
+    # key / apa / verified / stated_in, so the rendered list stays auditable.
+    references: list = field(default_factory=list)
     total_area_km2: Optional[float] = None
     status: str = ""
 
@@ -180,6 +183,7 @@ def from_dict(d: dict) -> FactsheetData:
         jurisdictions=[tuple(j) for j in d.get("jurisdictions", [])],
         ecodistrict_origins=[EcodistrictOrigin(**o) for o in d.get("ecodistrict_origins", [])],
         species_indval=dict(d.get("species_indval", {})),
+        references=list(d.get("references", [])),
         total_area_km2=d.get("total_area_km2"),
         status=d.get("_status", d.get("status", "")),
     )
@@ -215,6 +219,7 @@ def to_dict(f: FactsheetData) -> dict:
         "jurisdictions": [list(j) for j in f.jurisdictions],
         "ecodistrict_origins": [vars(o) for o in f.ecodistrict_origins],
         "species_indval": dict(f.species_indval),
+        "references": list(f.references),
     }
     if f.status:
         out["_status"] = f.status

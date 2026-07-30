@@ -22,13 +22,14 @@ for the data owner. All five are still computed into the audit record.
 from __future__ import annotations
 
 import csv
+import math
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
 from .datacontract import ContinuousMetric
-from .rollup import area_weights
+from .rollup import area_weights, load_manifest
 
 SPECIES_DIR = (Path(__file__).resolve().parents[2] / "data" / "labrador" / "tables" / "species").resolve()
 INDVAL_CSV = SPECIES_DIR / "IndVal_groups_ecodistrict.csv"
@@ -149,15 +150,48 @@ def indval_for_ecoregion(linkids: list[str]) -> IndValResult:
             qa_note=INDVAL_CAVEAT,
         )
 
+    # Build 12 item 1: the method caveat and the source-column anomaly are INTERNAL. They belong
+    # in qa_notes (recorded, fed to the model as constraints, never rendered) — printing either on
+    # a factsheet invites a reviewer to doubt the whole sheet.
+    qa_notes.append(INDVAL_CAVEAT)
     # Flag the anomalous Western columns if they are non-trivial here (they are impossible for
     # Labrador) so the record carries the warning for the data owner. Eastern ~0 needs no note.
-    note = INDVAL_CAVEAT
     west = max((groups.get(g) or 0.0) for g in ("WesternTemperate", "WesternMontane"))
     if west >= 1.0:
-        note += (
-            " NOTE: the source file's WesternTemperate/WesternMontane columns show high values "
-            "here, which is ecologically impossible for Labrador (those species are absent); "
-            "those groups are treated as anomalous and withheld pending confirmation."
+        qa_notes.append(
+            "NOTE for the data owner: the source file's WesternTemperate/WesternMontane columns "
+            "show high values here, which is ecologically impossible for Labrador (those species "
+            "are absent); those groups are treated as anomalous and withheld pending confirmation."
         )
+    # Other groups are deliberately not surfaced — an internal decision, not reader content.
+    qa_notes.append(
+        "Only the General boreal group is reader-facing; the other four groups are recorded in "
+        "species_indval but not printed."
+    )
 
-    return IndValResult(general=metric, groups=groups, qa_notes=qa_notes, note=note)
+    return IndValResult(general=metric, groups=groups, qa_notes=qa_notes, note="")
+
+
+@lru_cache(maxsize=1)
+def indval_pilot_range() -> tuple[int, int] | None:
+    """Observed range of the ecoregion-level General IndVal across the pilot manifest, as the
+    scale anchor the reader needs (Build 12 item 3). Deterministic and honest: it is the real
+    minimum and maximum of the values we ourselves publish, floored/ceiled to whole numbers so a
+    sheet at either extreme never reads as falling outside its own range. **Not** a 0 to 100
+    framing and **not** a named threshold: neither exists for a summed indicator score.
+    """
+    from .rollup import _lookup_rows, resolve_name
+
+    rows = _lookup_rows()
+    values: list[float] = []
+    for name in load_manifest():
+        canonical = resolve_name(name)
+        if canonical is None:
+            continue
+        linkids = [r["LINKID"] for r in rows if r["Ecoregion"] == canonical]
+        res = indval_for_ecoregion(linkids)
+        if res.general is not None and res.general.mean is not None:
+            values.append(res.general.mean)
+    if not values:
+        return None
+    return int(math.floor(min(values))), int(math.ceil(max(values)))

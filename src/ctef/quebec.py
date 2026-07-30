@@ -32,11 +32,9 @@ DOM_DIR = QC_ROOT / "tables" / "cr_dom"
 VALID_INPUT_ID = "QC_CERQ2026_NIV4_DISTRICT_ECOLOGIQUE"
 CERQ_SOURCE = "CERQ (Cadre écologique de référence du Québec)"
 CERQ_CAVEAT = "decoded CERQ Level 3/4 abiotic attributes; Quebec component; abiotic only, coarser than the Atlas"
-# Reader-facing source_note phrasing (Build 11 retires "Quebec source text not yet extracted").
-CERQ_NOTE = (
-    "decoded CERQ Level 3/4 abiotic attributes (landform, morphology, deposit, geology; "
-    "abiotic only, coarser than the Nature Atlas)"
-)
+# Reader-facing source_note clause (Build 12 item 1 compresses the Build 11 wording; the full
+# "abiotic only, coarser than the Nature Atlas" explanation now lives in the references block).
+CERQ_FRAGMENT = "the Quebec portion from CERQ Level 3/4 abiotic attributes"
 
 # Crosswalk field -> CR_DOM table (guide §11). ZONE_TER is deliberately excluded (guide §4.4).
 _FIELD_DOMAIN = {
@@ -178,25 +176,63 @@ def _bundle_text(rows: list[dict]) -> tuple[str, list]:
     return "\n".join(lines), sorted(unresolved)
 
 
-def multi_jurisdiction_note(base_note: str, fdata, cerq: CerqBundle) -> str:
-    """QC-aware replacement for the Build 08 'pending' note. For a unit extending outside NL,
-    the Quebec portion now cites decoded CERQ; other jurisdictions (e.g. Nunavut) stay pending
-    until their source is wired. Genuinely blank/unresolved CERQ is disclosed, never faked."""
+def jurisdiction_fragments(fdata, cerq: CerqBundle) -> tuple[list[str], list[str]]:
+    """Source-note clauses for the parts of a unit outside Newfoundland and Labrador, plus the
+    internal qa notes. The Quebec portion cites decoded CERQ; other jurisdictions (e.g. Nunavut)
+    stay undescribed until their source is wired. Coverage gaps are disclosed in qa, never faked.
+
+    Returns (reader-facing fragments, qa notes) — Build 12 item 1 keeps the counts and the
+    coverage-gap wording out of the reader-facing note.
+    """
     from .crosswalk import nonnl_ecodistrict_counts
 
-    nonnl = nonnl_ecodistrict_counts(fdata)
-    if not nonnl:
-        return base_note
-    parts: list[str] = []
-    for jur, count in nonnl:
+    fragments: list[str] = []
+    for jur, _count in nonnl_ecodistrict_counts(fdata):
         if jur == "Quebec" and cerq.present:
-            parts.append(f"The Quebec portion ({count} ecodistricts) is described from {CERQ_NOTE}.")
+            fragments.append(CERQ_FRAGMENT)
         else:
-            parts.append(f"The {jur} portion ({count} ecodistricts) description is pending.")
-    if cerq.note:
-        parts.append(cerq.note)
-    flag = " ".join(parts)
-    return f"{base_note} {flag}".strip() if base_note else flag
+            fragments.append(f"the {jur} portion not yet described")
+    return fragments, ([cerq.note] if cerq.note else [])
+
+
+@dataclass
+class CerqCorrespondence:
+    """What the CTEF unit's Quebec part corresponds to in Quebec's own framework: how many CERQ
+    ecological districts (the CERQ Level 4 unit, ``NOM_DIST_E`` = *district écologique*) it takes
+    in, and the natural province (Level 1) they sit in. Both are deterministic crosswalk facts,
+    so the count is an authoritative number the change section may state (Build 12 item 2)."""
+
+    district_count: int
+    province: str  # dominant natural province, verbatim French
+    single_province: bool  # False when the unit straddles more than one natural province
+
+
+def cerq_correspondence(ecoregion_name: str) -> CerqCorrespondence | None:
+    """The Quebec-side correspondence for an ecoregion, or None when it has no Quebec component.
+
+    Districts are counted by distinct ``PT_QC_N4_ID_NIV_04`` (one id per CERQ district polygon),
+    never by crosswalk row: a district straddling two CTEF ecodistricts produces two rows.
+    """
+    rows = [
+        r
+        for r in _rows_by_ecoregion().get(_norm(ecoregion_name), [])
+        if r.get("XW_PT_INPUT_ID") == VALID_INPUT_ID
+    ]
+    if not rows:
+        return None
+    districts = {d for r in rows if (d := (r.get("PT_QC_N4_ID_NIV_04") or "").strip())}
+    provinces: dict[str, float] = defaultdict(float)
+    for r in rows:
+        if p := (r.get("PT_QC_N1_NOM_PROV_N") or "").strip():
+            provinces[p] += _f(r.get("XW_AREA_M2"))
+    if not districts or not provinces:
+        return None
+    ordered = sorted(provinces.items(), key=lambda kv: -kv[1])
+    return CerqCorrespondence(
+        district_count=len(districts),
+        province=ordered[0][0],
+        single_province=len(ordered) == 1,
+    )
 
 
 def cerq_bundle(ecoregion_name: str) -> CerqBundle:

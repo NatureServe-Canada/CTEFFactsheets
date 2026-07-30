@@ -199,7 +199,7 @@ def test_sources_atlas_driven():
     # Torngat -> NL Torngat -> Nature Atlas Vol 2 (torngat.txt)
     ex, note = sources_for_matches(TORNGAT, crosswalk_matches(TORNGAT))
     assert len(ex) == 1 and ex[0].document == "Nature Atlas Vol 2 — Torngat" and ex[0].text
-    assert "Nature Atlas Vol 2" in note
+    assert "Nature Atlas Vol. 2" in note.fragment  # Build 12: a SourceNote, not a bare string
     # McPhayden now HAS an Atlas entry (Build 05 flagged it pending; Atlas has since arrived)
     ex2, note2 = sources_for_matches("McPhayden Plateau", crosswalk_matches("McPhayden Plateau"))
     assert ex2 and ex2[0].document.startswith("Nature Atlas Vol 2")

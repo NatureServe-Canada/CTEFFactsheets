@@ -294,34 +294,61 @@ def nonnl_ecodistrict_counts(fdata) -> list[tuple[str, int]]:
     return sorted(((j, len(n)) for j, n in by_juris.items()), key=lambda x: -x[1])
 
 
+# A per-ecodistrict origin share this high tells the reader nothing that the word does not
+# (Build 12 item 2): print the number only when it is materially below ENTIRE/ALMOST.
+_ENTIRE_PCT = 99.5
+_ALMOST_PCT = 95.0
+
+
 def _fmt_group(names_pcts: list[tuple[str, float]]) -> str:
-    """'A, B and C (100% each)' when all share a rounded %, else 'A (99%), B (100%)'."""
-    rounded = [_fmt_pct(p) for _, p in names_pcts]
-    names = [n for n, _ in names_pcts]
-    if len(set(rounded)) == 1:
-        each = " each" if len(names) > 1 else ""
-        return f"{_join(names)} ({rounded[0]}%{each})"
-    return _join([f"{n} ({r}%)" for (n, _), r in zip(names_pcts, rounded)])
+    """Ecodistrict names for one former unit, with a percentage attached ONLY where the share is
+    materially below 95% (elsewhere the group's adverb carries the meaning)."""
+    return _join([n if p >= _ALMOST_PCT else f"{n} ({_fmt_pct(p)}%)" for n, p in names_pcts])
 
 
-def _origin_sentence(origins: list) -> str:
-    """Sentence 2: which CTEF ecodistricts derive from which former NL ecoregion."""
+def _group_verb(names_pcts: list[tuple[str, float]], singular: bool = False) -> str:
+    """'come(s) entirely from' / 'almost entirely from' / plain 'come(s) from', decided by the
+    weakest member of the group so the adverb is never stronger than the data."""
+    verb = "comes" if singular else "come"
+    lo = min(p for _, p in names_pcts)
+    if lo >= _ENTIRE_PCT:
+        return f"{verb} entirely from"
+    if lo >= _ALMOST_PCT:
+        return f"{verb} almost entirely from"
+    return f"{verb} from"
+
+
+def _origin_sentence(origins: list, order: list[str] | None = None) -> str:
+    """Sentence 2: which CTEF ecodistricts derive from which former NL ecoregion, stated
+    qualitatively. ``order`` is sentence 1's ranking of former units, so the dominant unit is
+    named first here too and the two sentences cannot appear to contradict each other."""
     if not origins:
         return ""
     if len(origins) == 1:
         o = origins[0]
+        former = clean_unit_name(o.former_nl_ecoregion)
+        # When the sole ecodistrict carries the former unit's own name, sentence 1 has already
+        # said everything this sentence would (the Paradise River case): drop it rather than
+        # repeat one name three times.
+        if _same_name(o.name, former):
+            return ""
+        item = [(o.name, o.pct)]
         return (
-            f"Its single ecodistrict, {o.name}, is drawn from the former NL "
-            f"{clean_unit_name(o.former_nl_ecoregion)} ecoregion ({_fmt_pct(o.pct)}%)."
+            f"Its single ecodistrict, {o.name}, {_group_verb(item, singular=True)} the former "
+            f"NL {former} ecoregion."
         )
     groups: dict[str, list[tuple[str, float]]] = defaultdict(list)
     for o in origins:
         groups[clean_unit_name(o.former_nl_ecoregion)].append((o.name, o.pct))
-    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0].casefold()))
-    clauses = []
-    for i, (former, items) in enumerate(ordered):
-        lead = "come from" if i == 0 else "from"
-        clauses.append(f"{_fmt_group(items)} {lead} the former NL {former}")
+    rank = {name: i for i, name in enumerate(order or [])}
+    ordered = sorted(
+        groups.items(),
+        key=lambda kv: (rank.get(kv[0], len(rank)), -len(kv[1]), kv[0].casefold()),
+    )
+    clauses = [
+        f"{_fmt_group(items)} {_group_verb(items)} the former NL {former}"
+        for former, items in ordered
+    ]
     return "By ecodistrict, " + "; ".join(clauses) + "."
 
 
@@ -335,55 +362,84 @@ def _former_join(matches: list) -> str:
     )
 
 
-def _composition_sentence(subject: str, new_name: str, matches: list) -> str:
-    """Sentence 1, framed as the composition of the NEW unit (Build 09 A3). `subject` is a
-    lowercase noun phrase ('this unit' / "this unit's Labrador portion"). Branches on whether
-    the dominant former unit shares the new unit's name so the different-name case reads as a
-    deliberate re-composition, not an error."""
+def _minor_formers(matches: list, origins: list) -> list[str]:
+    """Former NL units that are the dominant origin of at least one ecodistrict but fall below
+    the crosswalk's 10% secondary floor, so sentence 1 would otherwise never name them while
+    sentence 2 does (the Côte-Nord / Mecatina River case). Deterministic, order-stable."""
+    named = {_norm(clean_unit_name(m.nl_unit)).casefold() for m in matches}
+    out: list[str] = []
+    for o in origins:
+        n = clean_unit_name(o.former_nl_ecoregion)
+        if _norm(n).casefold() not in named and n not in out:
+            out.append(n)
+    return out
+
+
+def _composition_sentence(
+    lead: str, of_subject: str, denom: str, new_name: str, matches: list, minor: list[str]
+) -> str:
+    """Sentence 1, framed as the composition of the NEW unit (Build 09 A3). Every percentage
+    names its denominator in words (Build 12 item 2): `of_subject` is the noun phrase the
+    percentage is *of* ("the unit's total area" / "this unit's Labrador area") and `denom` its
+    possessive short form. Branches on whether the dominant former unit shares the new unit's
+    name, so the different-name case reads as a deliberate re-composition, not an error."""
     dom = matches[0]
     dname = clean_unit_name(dom.nl_unit)
     dpct = _fmt_pct(dom.ctef_overlap_pct)
     secondaries = matches[1:]
-    subj_cap = subject[0].upper() + subject[1:]
     same_dom = _same_name(dname, new_name)
     same_sec = next((m for m in secondaries if _same_name(clean_unit_name(m.nl_unit), new_name)), None)
+    # Units too small to reach the crosswalk's secondary floor, kept qualitative on purpose.
+    tail = f", with a small part from the former NL {_join(minor)}" if minor else ""
 
     # Same name, near one-to-one: identity continuity holds.
     if same_dom and dom.ctef_overlap_pct >= 95:
-        s = f"{subj_cap} is essentially the former NL {dname}, with {dpct}% of its area carried over"
+        s = f"{lead} is essentially the former NL {dname}, with {dpct}% of {denom} carried over"
         if secondaries:
             s += f"; the remainder is drawn from {_former_join(secondaries)}"
-        return s + "."
-
     # Same name, but a real split.
-    if same_dom:
-        s = f"About {dpct}% of {subject} is drawn from the former NL {dname}"
+    elif same_dom:
+        s = f"About {dpct}% of {of_subject} is drawn from the former NL {dname}"
         if secondaries:
             s += f", and {_former_join(secondaries)}"
-        return s + "."
-
     # Different-name dominant while the new name survives as a secondary: flag it explicitly
     # so it does not read as a mislabel (the Nipishish-Goose case).
-    if same_sec:
+    elif same_sec:
         others = [m for m in secondaries if m is not same_sec]
         s = (
-            f"Despite the shared name, most of {subject} is drawn from a different former "
+            f"Despite the shared name, most of {of_subject} is drawn from a different former "
             f"ecoregion: about {dpct}% comes from the former NL {dname}, and "
             f"{_fmt_pct(same_sec.ctef_overlap_pct)}% from the former NL {clean_unit_name(same_sec.nl_unit)}"
         )
         if others:
             s += f", with {_former_join(others)}"
-        return s + "."
+    # Plain different-name composition. A single (near-)complete source is worded with an adverb
+    # so the phrasing does not read as an awkward "about 100%".
+    elif not secondaries and dom.ctef_overlap_pct >= 99.95:
+        s = f"{lead} is drawn entirely from the former NL {dname} ecoregion (100% of {denom})"
+    elif not secondaries and dom.ctef_overlap_pct >= _ALMOST_PCT:
+        s = f"{lead} is drawn almost entirely from the former NL {dname} ecoregion ({dpct}% of {denom})"
+    elif not secondaries:
+        s = f"About {dpct}% of {of_subject} is drawn from the former NL {dname} ecoregion"
+    else:
+        s = (
+            f"About {dpct}% of {of_subject} is drawn from the former NL {dname}, "
+            f"and {_former_join(secondaries)}"
+        )
+    return s + tail + "."
 
-    # Plain different-name composition. Special-case a single (near-)complete source so the
-    # phrasing does not read as an awkward "about 100%".
-    if not secondaries:
-        if dom.ctef_overlap_pct >= 99.95:
-            return f"{subj_cap} is drawn entirely from the former NL {dname} ecoregion (100%)."
-        if dom.ctef_overlap_pct >= 99:
-            return f"{subj_cap} is drawn almost entirely from the former NL {dname} ecoregion ({dpct}%)."
-        return f"About {dpct}% of {subject} is drawn from the former NL {dname} ecoregion."
-    return f"About {dpct}% of {subject} is drawn from the former NL {dname}, and {_former_join(secondaries)}."
+
+def _cerq_sentence(corr) -> str:
+    """Sentence 3 for a unit with a Quebec component: what it corresponds to in Quebec's own
+    framework (Build 12 item 2). A change statement, not a sourcing statement. No level number
+    is printed: in the CERQ, "ecological district" *is* the Level 4 unit, so the parenthetical
+    would be redundant and would put a bare digit into a validated slot."""
+    unit = "CERQ ecological district" if corr.district_count == 1 else "CERQ ecological districts"
+    where = "within" if corr.single_province else "mainly within"
+    return (
+        f"In Quebec, the unit takes in {corr.district_count} {unit} {where} the "
+        f"{corr.province} natural province."
+    )
 
 
 def change_section(fdata) -> str:
@@ -391,54 +447,65 @@ def change_section(fdata) -> str:
 
     Sentence 1 describes the composition of the NEW unit (directionally unambiguous, with an
     explicit flag when the dominant former unit is differently named); sentence 2 gives the
-    per-ecodistrict origin. For a majority-non-NL (cross-border, jurisdiction-owned) unit, the
-    composition is scoped to the Labrador portion and a single closing clause points at the
-    owning jurisdiction's (pending) sources, collapsing the old double 'pending'. Plain
-    declarative (Yukon voice), no em/en dashes; every percentage carries a % symbol.
+    per-ecodistrict origin; sentence 3 states what the Quebec part corresponds to in Quebec's
+    own framework. For any cross-border unit, sentences 1 and 2 are scoped to the Labrador
+    portion, because that is the crosswalk's own denominator.
+
+    Build 12 item 2: every percentage names its denominator in words, per-ecodistrict shares of
+    95% and up are stated as "entirely"/"almost entirely" rather than as noise-precision
+    numbers, and the closing sentence states a *change* (the CERQ correspondence) rather than
+    where the text came from. Plain declarative (Yukon voice), no em/en dashes.
     """
+    from .quebec import cerq_correspondence  # local: keeps crosswalk usable without the QC package
+
     matches = list(getattr(fdata, "crosswalk_matches", []) or [])
     if not matches:
         return "A comparison with the former ecological delineation is not yet available."
 
     juris = list(getattr(fdata, "jurisdictions", []) or [])
-    owner, owner_pct = juris[0] if juris else (_NL, 100.0)
-    nl_majority = owner == _NL
     new_name = clean_unit_name(getattr(fdata, "ecoregion_name", ""))
-    subject = "this unit" if nl_majority else "this unit's Labrador portion"
+    origins = list(getattr(fdata, "ecodistrict_origins", []) or [])
+    # The crosswalk's own denominator is the unit's NL-jurisdiction area: its input is
+    # NL_LABRADOR_ECODISTRICTS, so `XW_CTEF_AREA_M2` sums only the Labrador ecodistricts (verified:
+    # it equals Σ Shape_Area over the NL LINKIDs exactly, for every pilot unit). So "of its total
+    # area" is truthful ONLY for a single-jurisdiction unit; any cross-border unit must say
+    # "Labrador area", whichever jurisdiction holds the majority. Naming the denominator in words
+    # (Build 12 item 2) is what makes this visible.
+    cross_border = len({j for j, _ in juris}) > 1
+    lead = "Within Labrador, this unit" if cross_border else "This unit"
+    of_subject = "this unit's Labrador area" if cross_border else "the unit's total area"
+    denom = "its Labrador area" if cross_border else "its total area"
 
-    sents: list[str] = [_composition_sentence(subject, new_name, matches)]
+    sents: list[str] = [
+        _composition_sentence(
+            lead, of_subject, denom, new_name, matches, _minor_formers(matches, origins)
+        )
+    ]
 
-    origin = _origin_sentence(list(getattr(fdata, "ecodistrict_origins", []) or []))
-    if origin:
+    # Sentence 2 follows sentence 1's ranking of former units, then the small ones it names.
+    order = [clean_unit_name(m.nl_unit) for m in matches] + _minor_formers(matches, origins)
+    if origin := _origin_sentence(origins, order):
         sents.append(origin)
 
-    if nl_majority:
-        nonnl = nonnl_ecodistrict_counts(fdata)
-        if nonnl:
-            tot = sum(c for _, c in nonnl)
-            verb = "ecodistrict lies" if tot == 1 else "ecodistricts lie"
-            if len(nonnl) == 1:
-                j, c = nonnl[0]
-                sents.append(f"A further {c} {verb} in {j}, with descriptions pending.")
-            else:
-                parts = _join([f"{c} in {j}" for j, c in nonnl])
-                sents.append(
-                    f"A further {tot} {verb} outside Newfoundland and Labrador ({parts}), "
-                    "with descriptions pending."
-                )
-    else:
-        # Owning jurisdiction (e.g. Quebec) portion: one honest closing clause (no double pending).
-        count = dict(nonnl_ecodistrict_counts(fdata)).get(owner, 0)
-        has_cerq = owner == "Quebec" and any(
-            getattr(e, "document", "").startswith("CERQ") for e in getattr(fdata, "excerpts", []) or []
-        )
-        if has_cerq:
-            tail = "is described from decoded CERQ Level 3/4 abiotic attributes"  # Build 11
+    nonnl = nonnl_ecodistrict_counts(fdata)
+    corr = cerq_correspondence(fdata.ecoregion_name) if any(j == "Quebec" for j, _ in nonnl) else None
+    if corr:
+        sents.append(_cerq_sentence(corr))
+    # Jurisdictions whose correspondence is not yet wired stay honestly undescribed.
+    rest = [(j, c) for j, c in nonnl if not (j == "Quebec" and corr)]
+    if rest:
+        tot = sum(c for _, c in rest)
+        verb = "ecodistrict lies" if tot == 1 else "ecodistricts lie"
+        if len(rest) == 1:
+            j, c = rest[0]
+            count = "One further" if c == 1 else f"A further {c}"
+            sents.append(f"{count} {verb} in {j}, with descriptions pending.")
         else:
-            tail = f"is described from {owner} sources, which are not yet extracted"
-        sents.append(
-            f"The {owner} portion ({_fmt_pct(owner_pct)}%, {count} ecodistricts) {tail}."
-        )
+            parts = _join([f"{c} in {j}" for j, c in rest])
+            sents.append(
+                f"A further {tot} {verb} outside Newfoundland and Labrador ({parts}), "
+                "with descriptions pending."
+            )
 
     return " ".join(sents)
 

@@ -142,7 +142,9 @@ def test_change_same_name_one_to_one():
 @_data_only
 def test_change_same_name_split():
     s = _cs("Michikamau-Smallwood")
-    assert "About 89.5% of this unit is drawn from the former NL Michikamau-Smallwood" in s
+    # Build 12: the denominator is named, and it is the LABRADOR area (the crosswalk's own
+    # denominator), not the whole cross-border unit.
+    assert "About 89.5% of this unit's Labrador area is drawn from the former NL Michikamau-Smallwood" in s
     assert "10.2% from the former NL Nipishish-Goose" in s
     assert "essentially" not in s  # a real split, not identity continuity
 
@@ -158,16 +160,18 @@ def test_change_different_name_shared_secondary_flagged():
 @_data_only
 def test_change_plain_different_name_entire():
     s = _cs("Boreal Woodland Torngat Mountains")
-    assert "drawn entirely from the former NL Torngat ecoregion (100%)" in s
+    assert "drawn entirely from the former NL Torngat ecoregion (100% of its total area)" in s
     assert "About 100%" not in s  # the awkward phrasing is special-cased away
 
 
 @_data_only
 def test_change_qc_owned_single_pending_non_circular():
     s = _cs(COTE_NORD)
-    assert "this unit's Labrador portion" in s                 # scoped, not "the new unit"
-    # Build 11: the Quebec portion now cites decoded CERQ, not "not yet extracted".
-    assert "described from decoded CERQ Level 3/4 abiotic attributes" in s
+    assert "this unit's Labrador area" in s or "Within Labrador" in s  # scoped, not "the new unit"
+    # Build 12: the closing sentence states the Quebec CHANGE (the CERQ correspondence), not
+    # where the Quebec text came from. That belongs in source_note, and only there.
+    assert "In Quebec, the unit takes in 225 CERQ ecological districts" in s
+    assert "described from" not in s
     assert "not yet extracted" not in s
     assert "pending" not in s                                   # double "pending" collapsed
     assert "described in that jurisdiction's factsheet" not in s  # not the circular wording

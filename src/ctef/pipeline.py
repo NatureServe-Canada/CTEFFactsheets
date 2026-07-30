@@ -27,6 +27,7 @@ from .datacontract import to_dict
 from .generate import generate_slots
 from .ingest import load_factsheet_data
 from .rollup import load_manifest, valid_ecoregion_names
+from .species import indval_pilot_range
 from .validate import validate_slots
 
 OUTPUT_DIR = Path(__file__).resolve().parents[2] / "outputs"
@@ -80,6 +81,13 @@ def run_one(ecoregion: str) -> dict:
         "crosswalk_matches": rolled["crosswalk_matches"],
         "source_note": fdata.source_note,
         "qa_notes": fdata.qa_notes,
+        # Which documents were fed, by name only (never the source text itself). The preview needs
+        # this for the per-section citation tag; Build 11 shipped without it, so every sheet fell
+        # back to "Nature Atlas" and the Quebec sheets were mis-attributed.
+        "source_documents": [e.document for e in fdata.excerpts],
+        "references": fdata.references,
+        # Scale anchor for the tree-species indicator: the observed pilot-set range (Build 12).
+        "indval_pilot_range": list(indval_pilot_range() or []),
         "provenance": {
             "provider": settings.provider,
             "model": settings.model,

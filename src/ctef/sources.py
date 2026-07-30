@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -98,42 +99,48 @@ def clean_source_text(raw: str, cap: int = TOTAL_ATLAS_CAP) -> str:
     return re.sub(r"\s+", " ", " ".join(kept)).strip()[:cap]
 
 
-def _note(used: list[str], pending: list[str]) -> str:
+ATLAS_LABEL = "Labrador Nature Atlas Vol. 2"
+# Standing second sentence: the sheet's quantities always come from the same deterministic place.
+QUANT_SENTENCE = "Quantitative values from the CTEF ClORP ecodistrict metrics."
+
+
+@dataclass
+class SourceNote:
+    """Split note (Build 12 item 1). ``fragment`` is the short reader-facing clause naming
+    where the *description* came from; ``qa_notes`` carry the internal caveats, which are
+    recorded on the record but never rendered."""
+
+    fragment: str = ""
+    qa_notes: list[str] = field(default_factory=list)
+
+
+def compose_source_note(fragments: list[str]) -> str:
+    """The whole reader-facing ``source_note``: one sentence naming the description source(s),
+    one naming the quantitative source. Nothing else belongs here (Build 12 item 1)."""
+    body = "; ".join(f for f in fragments if f)
+    return f"Description: {body}. {QUANT_SENTENCE}" if body else QUANT_SENTENCE
+
+
+def _note(used: list[str], pending: list[str]) -> SourceNote:
     used_u = ", ".join(dict.fromkeys(used))
     pend_u = ", ".join(dict.fromkeys(pending))
-    if used and pending:
-        return (
-            f"Description drawn from the Labrador Nature Atlas Vol 2 ({used_u}). NL unit(s) "
-            f"{pend_u} have no Atlas entry — those sections rely on the deterministic data only."
+    qa: list[str] = []
+    if pending:
+        qa.append(
+            f"No Labrador Nature Atlas entry for NL unit(s) {pend_u}; those sections rely on "
+            "the deterministic data only."
         )
     if used:
-        return f"Description drawn from the Labrador Nature Atlas Vol 2 ({used_u})."
+        return SourceNote(fragment=f"{ATLAS_LABEL} ({used_u})", qa_notes=qa)
     if pending:
-        return (
-            f"No Labrador Nature Atlas entry for NL unit(s) {pend_u} — sections rely on the "
-            "deterministic data only."
-        )
-    return ""
+        return SourceNote(fragment="no matched source text; deterministic data only", qa_notes=qa)
+    return SourceNote()
 
 
-def multi_jurisdiction_note(note: str, fdata) -> str:
-    """Append a 'description pending' flag when the ecoregion extends outside NL. Quebec
-    source-text extraction is a separate data-prep step (item 8) — never fabricate it."""
-    from .crosswalk import nonnl_ecodistrict_counts
-
-    nonnl = nonnl_ecodistrict_counts(fdata)
-    if not nonnl:
-        return note
-    parts = ", ".join(f"{c} in {j}" for j, c in nonnl)
-    flag = (
-        f"This unit extends outside Newfoundland and Labrador ({parts}); those portions' "
-        "descriptions are pending (Quebec source text not yet extracted)."
-    )
-    return f"{note} {flag}".strip() if note else flag
-
-
-def sources_for_matches(ecoregion: str, matches: list[CrosswalkMatch]) -> tuple[list[SourceExcerpt], str]:
-    """Feed Atlas text for the CTEF ecoregion's NL match(es). Returns (excerpts, source_note)."""
+def sources_for_matches(
+    ecoregion: str, matches: list[CrosswalkMatch]
+) -> tuple[list[SourceExcerpt], SourceNote]:
+    """Feed Atlas text for the CTEF ecoregion's NL match(es). Returns (excerpts, SourceNote)."""
     override = CTEF_ATLAS_OVERRIDE.get(_key(ecoregion))
     excerpts: list[SourceExcerpt] = []
     used: list[str] = []

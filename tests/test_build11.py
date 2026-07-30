@@ -88,7 +88,9 @@ def test_qc_owned_sheet_carries_cerq_excerpt_and_note():
     f = load_factsheet_data(NORD_QC)
     cerq = [e for e in f.excerpts if e.document.startswith("CERQ")]
     assert cerq and cerq[0].caveat != "former ecoregion; new unit is a re-composition"
-    assert "decoded CERQ" in f.source_note and "not yet extracted" not in f.source_note
+    # Build 12 compressed the Build 11 clause; the Quebec sourcing is still stated, once.
+    assert "CERQ Level 3/4 abiotic attributes" in f.source_note
+    assert "not yet extracted" not in f.source_note
 
 
 @_data_only
@@ -97,7 +99,7 @@ def test_cross_border_nl_unit_gets_cerq_for_qc_part():
 
     f = load_factsheet_data("Michikamau-Smallwood")  # NL-owned, but has QC ecodistricts
     assert any(e.document.startswith("CERQ") for e in f.excerpts)
-    assert "decoded CERQ" in f.source_note
+    assert "CERQ Level 3/4 abiotic attributes" in f.source_note
 
 
 @_data_only

@@ -103,8 +103,11 @@ def test_only_general_reader_facing_western_withheld():
         "General", "EasternTemperate", "EasternTemperateToBoreal",
         "WesternTemperate", "WesternMontane",
     }
-    # ...and the impossible Western columns are flagged, not shipped.
-    assert "anomalous" in f.source_note and "Western" in f.source_note
+    # ...and the impossible Western columns are flagged, not shipped. Build 12 item 1 moved that
+    # flag out of the reader-facing source_note and into the internal qa_notes.
+    qa = " ".join(f.qa_notes)
+    assert "anomalous" in qa and "Western" in qa
+    assert "anomalous" not in f.source_note and "Western" not in f.source_note
 
 
 @_data_only
@@ -127,7 +130,7 @@ def test_validator_accepts_indval_and_no_percent_in_preview():
               "validation": {"passed": True, "flagged": {}}, "ecodistrict_count": 1,
               "provenance": {"provider": "mock", "model": "mock", "generated_at": "now", "data_status": ""}}
     html = render_html(record)
-    assert "Boreal tree indicators" in html
+    assert "Boreal tree-species indicator" in html  # Build 12 heading/label
     # The IndVal figure must never carry a percent sign.
     import re
     assert not re.search(r"IndVal[^<]*\d+(\.\d+)?\s*%", html)
