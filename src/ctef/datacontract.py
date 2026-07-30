@@ -100,6 +100,10 @@ class SourceExcerpt:
     # Per-excerpt caveat shown to the model (Build 11). Atlas excerpts describe the FORMER unit;
     # CERQ excerpts carry decoded abiotic attributes for the Quebec component.
     caveat: str = "former ecoregion; new unit is a re-composition"
+    # Share of the unit this source actually accounts for (Build 13). The budget floor guarantees
+    # a small contributor is present, which makes its text volume over-represent it; this is what
+    # the model must weight its prose by instead.
+    overlap_pct: Optional[float] = None
 
 
 @dataclass
@@ -140,6 +144,8 @@ class FactsheetData:
     # APA references for the datasets this sheet actually used (Build 12); each is a dict with
     # key / apa / verified / stated_in, so the rendered list stays auditable.
     references: list = field(default_factory=list)
+    # Per-source budget accounting (Build 13): chars available/fed/truncated per source. Internal.
+    source_budget: list = field(default_factory=list)
     total_area_km2: Optional[float] = None
     status: str = ""
 
@@ -184,6 +190,7 @@ def from_dict(d: dict) -> FactsheetData:
         ecodistrict_origins=[EcodistrictOrigin(**o) for o in d.get("ecodistrict_origins", [])],
         species_indval=dict(d.get("species_indval", {})),
         references=list(d.get("references", [])),
+        source_budget=list(d.get("source_budget", [])),
         total_area_km2=d.get("total_area_km2"),
         status=d.get("_status", d.get("status", "")),
     )
@@ -220,6 +227,7 @@ def to_dict(f: FactsheetData) -> dict:
         "ecodistrict_origins": [vars(o) for o in f.ecodistrict_origins],
         "species_indval": dict(f.species_indval),
         "references": list(f.references),
+        "source_budget": list(f.source_budget),
     }
     if f.status:
         out["_status"] = f.status

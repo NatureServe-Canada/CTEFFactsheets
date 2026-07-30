@@ -85,6 +85,8 @@ def run_one(ecoregion: str) -> dict:
         # this for the per-section citation tag; Build 11 shipped without it, so every sheet fell
         # back to "Nature Atlas" and the Quebec sheets were mis-attributed.
         "source_documents": [e.document for e in fdata.excerpts],
+        # How much of each source was read (Build 13). Audit trail, never rendered.
+        "source_budget": fdata.source_budget,
         "references": fdata.references,
         # Scale anchor for the tree-species indicator: the observed pilot-set range (Build 12).
         "indval_pilot_range": list(indval_pilot_range() or []),
@@ -154,6 +156,11 @@ def _run_batch(preview: bool, only: str | None = None, region: str | None = None
             if not names:
                 print(f"[ERROR] no manifest ecoregions are owned by {target}", file=sys.stderr)
                 return 2
+    # Always announce the provider. PROVIDER defaults to `mock`, so a batch launched without it
+    # set produces a full set of placeholder sheets that look exactly like real ones in the
+    # summary line. Saying so up front is the cheapest guard against shipping mock text.
+    settings = get_settings()
+    print(f"[provider] {settings.provider} / {settings.model}")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     results: list[tuple[str, str, str]] = []
     for name in names:

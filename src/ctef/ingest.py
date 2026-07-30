@@ -39,6 +39,8 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     fdata.excerpts = excerpts
     fragments = [note.fragment]
     fdata.qa_notes.extend(note.qa_notes)
+    # How much of each source was actually read (Build 13) — auditable, never rendered.
+    fdata.source_budget = note.budget
     # Quebec CERQ (Build 11): decode the QC component's abiotic attributes and feed the compact
     # bundle as a source excerpt, alongside the NL Atlas text (the multi-jurisdiction hierarchy).
     cerq = cerq_bundle(fdata.ecoregion_name)

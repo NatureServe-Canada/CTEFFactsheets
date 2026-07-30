@@ -142,8 +142,14 @@ def _source_block(f: FactsheetData) -> str:
     blocks = []
     for e in f.excerpts:
         caveat = getattr(e, "caveat", None) or _DEFAULT_CAVEAT
+        # Build 13: state each source's real overlap share. The budget floor guarantees a small
+        # contributor is *present*, which makes its text volume over-represent it (a 10% source
+        # can receive ~15% of the fed characters). The share is what the model must weight by;
+        # it is crosswalk-derived, so the validator already treats it as authoritative.
+        pct = getattr(e, "overlap_pct", None)
+        share = f' overlap="{_disp(pct)}%"' if pct is not None else ""
         blocks.append(
-            f'<source_text source="{sanitize_source(e.document)}" caveat="{sanitize_source(caveat)}">\n'
+            f'<source_text source="{sanitize_source(e.document)}"{share} caveat="{sanitize_source(caveat)}">\n'
             f"{sanitize_source(e.text)}\n"
             "</source_text>"
         )

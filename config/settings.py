@@ -31,6 +31,50 @@ _KEY_VARS = {
 }
 
 
+@dataclass(frozen=True)
+class SourceBudget:
+    """How much qualitative source text one prompt may carry (Build 13).
+
+    ``total_chars`` is the whole per-prompt budget; ``floor_chars`` is the minimum any single
+    contributing source is guaranteed, so a dominant source can never consume the lot and
+    starve a secondary one. Both are tunable from the environment because Yukon and Ontario
+    source files are larger than Labrador's.
+    """
+
+    total_chars: int = 40_000
+    floor_chars: int = 6_000
+
+
+def _env_int(name: str, default: int) -> int:
+    """A positive int from the environment, or the default. A malformed or non-positive value
+    is a configuration error we refuse rather than silently coerce: a wrong budget here
+    quietly starves source text, which is exactly the failure Build 13 exists to remove."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise RuntimeError(f"{name} must be an integer, got {raw!r}.") from None
+    if value <= 0:
+        raise RuntimeError(f"{name} must be a positive integer, got {value}.")
+    return value
+
+
+@lru_cache(maxsize=1)
+def get_source_budget() -> SourceBudget:
+    budget = SourceBudget(
+        total_chars=_env_int("SOURCE_BUDGET_CHARS", SourceBudget.total_chars),
+        floor_chars=_env_int("SOURCE_FLOOR_CHARS", SourceBudget.floor_chars),
+    )
+    if budget.floor_chars > budget.total_chars:
+        raise RuntimeError(
+            f"SOURCE_FLOOR_CHARS ({budget.floor_chars}) exceeds SOURCE_BUDGET_CHARS "
+            f"({budget.total_chars}): every source would need more than the whole budget."
+        )
+    return budget
+
+
 @dataclass(repr=False)
 class Settings:
     provider: str

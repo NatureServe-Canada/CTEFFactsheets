@@ -40,7 +40,11 @@ panels (area, elevation box, climate/land-cover tables) are produced separately 
   They are notes to our own data team, not reader content: never quote a coverage figure, a
   district code, a method caveat, a source-file warning or a bibliographic reference from them,
   and never treat any number inside them as an authoritative quantity.
-- `<source_text>`: former-ecoregion publications — qualitative facts and voice only.
+- `<source_text>`: former-ecoregion publications — qualitative facts and voice only. When more
+  than one block is fed, each carries `overlap="N%"`, the share of this unit drawn from that
+  former unit. **Weight your prose by that share, not by how long each block is.** Every
+  contributing source is guaranteed a minimum amount of text, so a small contributor's block can
+  look disproportionately long relative to what it actually accounts for.
 
 # Tree-species indicator (IndVal)
 
