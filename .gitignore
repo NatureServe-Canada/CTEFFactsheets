@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Secrets — never commit
 .env
 *.env
@@ -27,7 +26,6 @@ outputs/*
 data/labrador/tables/ecodistrict_metrics/*
 !data/labrador/tables/ecodistrict_metrics/.gitkeep
 data/labrador/sources/parks_ecoregions/*.pdf
-=======
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -246,4 +244,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
->>>>>>> d16ac9918b77c0b32c2899d8d4913c308d968177
+
+# Agent / editor session folders
+.claude/
+.cursor/
+*~
+~$*

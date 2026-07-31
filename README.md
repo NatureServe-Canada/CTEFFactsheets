@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # CTEF Factsheet Pipeline
 
 This system generates the prose of standardised two-page ecoregion factsheets from
@@ -107,7 +106,3 @@ placeholder values. Never commit a real key.
 - `docs/OPERATIONS.md` - the runbook: how to configure, run, verify and troubleshoot.
 - `docs/ROADMAP.md` - what is not built, in priority order, with a first step for each.
 - `CHANGELOG.md` - how the system arrived at its current shape.
-=======
-# CTEFFactsheets
-LLM API coding to help generate factsheets for CTEF delineations at each ecolevel
->>>>>>> d16ac9918b77c0b32c2899d8d4913c308d968177
