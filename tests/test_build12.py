@@ -103,7 +103,7 @@ def test_internal_caveats_land_in_qa_notes():
 
 @_data_only
 def test_every_percentage_names_its_denominator():
-    """Any sentence stating a share must say what it is a share OF (Build 12 item 2)."""
+    """Any sentence stating a share must say what it is a share OF."""
     from ctef.crosswalk import change_section
     from ctef.rollup import load_manifest
 

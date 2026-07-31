@@ -1,4 +1,4 @@
-"""APA 7th references for the datasets a sheet actually used — Build 12 item 5.
+"""APA 7th references for the datasets a sheet actually used.
 
 **Hard rule: nothing here is invented.** Every entry below was read out of the documentation
 shipped with its dataset (``CTEF info/Template and Database/Draft database/
@@ -268,6 +268,11 @@ def references_for(fdata) -> tuple[list[dict], list[str]]:
     keys: list[str] = list(_ALWAYS)
 
     for metric in list(getattr(fdata, "continuous", [])) + list(getattr(fdata, "categorical", [])):
+        # A variable withheld from both the prose and the panel is not used by the sheet, so
+        # citing it would overstate what the sheet drew on. If its labels are fixed upstream the
+        # variable becomes visible again and its citation returns with it.
+        if getattr(metric, "label_quality", ""):
+            continue
         keys.extend(_VAR_REFS.get(_var_of(getattr(metric, "source", "")), ()))
     for excerpt in getattr(fdata, "excerpts", []) or []:
         keys.extend(_keys_for_document(getattr(excerpt, "document", "")))

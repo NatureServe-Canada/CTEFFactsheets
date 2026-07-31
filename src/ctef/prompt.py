@@ -1,12 +1,12 @@
-"""Assemble the structured, provenance-fenced prompt (Build 02; reordered in Build 08).
+"""Assemble the structured, provenance-fenced prompt.
 
 The stable instructions (rules, fence descriptions, return spec, formatting) live in the
 system prompt so the shared prefix is identical across the batch and OpenAI can auto-cache
-it; only the per-ecoregion data fences vary, in the user turn, last (Build 08 item 3).
+it; only the per-ecoregion data fences vary, in the user turn, last.
 
 The `<authoritative_data>` fence serialises the rolled-up structures: continuous metrics
 (mean + min…max range), categorical class composition, and the jurisdiction split (identity
-leads with it — Build 08 item 4). Numbers are display-rounded here (clean prose, fewer
+leads with it). Numbers are display-rounded here (clean prose, fewer
 rounding artifacts); the validator matches precision-aware against full-precision values.
 
 `change_since_1995` is produced deterministically by the pipeline from the crosswalk +
@@ -32,6 +32,17 @@ _FENCE_TOKENS = re.compile(
 )
 _INSTRUCTION_LINE = re.compile(r"(?im)^\s*#\s*INSTRUCTION\b.*$")
 
+#: Categorical variables kept off the prompt, so no sentence can place two land-cover figures
+#: from different classification systems side by side. Two land-cover classifications are
+#: carried: a land-accounting register (authoritative, with land-use accounting vocabulary such
+#: as "treed non-wetland") and a satellite land-cover classification whose class names are
+#: ecological ("temperate or sub-polar needleleaf forest", "wetland"). Both stay on the record
+#: and in the deterministic panel, where the headings distinguish them, but only the ecological
+#: one supplies prose vocabulary: the accounting labels read as database field names and were
+#: the direct cause of sentences that looked like arithmetic errors.
+#: See docs/DATA.md, "Why two land-cover registers".
+NON_NARRATIVE_CATEGORICAL = frozenset({"Land cover register"})
+
 
 def sanitize_source(text: str) -> str:
     if not text:
@@ -49,7 +60,7 @@ def _disp(v):
 
 
 def _grouped(v):
-    """Display value, thousands-separated when it is a whole magnitude >= 1,000 (Build 09 A2):
+    """Display value, thousands-separated when it is a whole magnitude >= 1,000:
     the model reproduces "52,894" verbatim and the validator (which strips commas) still
     matches. Applied ONLY to quantitative magnitudes (area, elevation, degree-days, ...),
     never to years or codes."""
@@ -77,6 +88,8 @@ def _authoritative_json(f: FactsheetData) -> str:
     ]
     categorical = []
     for c in f.categorical:
+        if c.name in NON_NARRATIVE_CATEGORICAL or c.label_quality:
+            continue
         classes = [
             {"label": s.label, "percent": _pct(s.proportion)}
             for s in c.classes
@@ -84,7 +97,7 @@ def _authoritative_json(f: FactsheetData) -> str:
         ][:12]
         if classes:
             categorical.append({"name": c.name, "classes": classes})
-    # A1: only surface the jurisdiction split when the unit is actually cross-border; a
+    # Only surface the jurisdiction split when the unit is actually cross-border; a
     # single-jurisdiction unit's province is already in the header, so the identity should
     # open on what the unit physically is, not repeat "100% in X".
     jurisdiction_split = (
@@ -142,7 +155,7 @@ def _source_block(f: FactsheetData) -> str:
     blocks = []
     for e in f.excerpts:
         caveat = getattr(e, "caveat", None) or _DEFAULT_CAVEAT
-        # Build 13: state each source's real overlap share. The budget floor guarantees a small
+        # State each source's real overlap share. The budget floor guarantees a small
         # contributor is *present*, which makes its text volume over-represent it (a 10% source
         # can receive ~15% of the fed characters). The share is what the model must weight by;
         # it is crosswalk-derived, so the validator already treats it as authoritative.
@@ -159,7 +172,7 @@ def _source_block(f: FactsheetData) -> str:
 def build_user_content(f: FactsheetData) -> str:
     """Per-ecoregion VARIABLE content only. All stable instructions (rules, fence
     descriptions, return spec, formatting) live in the system prompt so OpenAI can
-    auto-cache the shared prefix across the batch (Build 08 item 3). The variable data
+    auto-cache the shared prefix across the batch. The variable data
     fences come last, in the user turn."""
     return f"""Ecoregion: {f.ecoregion_name} (ecozone: {f.ecozone_name}).
 

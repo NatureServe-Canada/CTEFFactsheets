@@ -33,7 +33,7 @@ _KEY_VARS = {
 
 @dataclass(frozen=True)
 class SourceBudget:
-    """How much qualitative source text one prompt may carry (Build 13).
+    """How much qualitative source text one prompt may carry.
 
     ``total_chars`` is the whole per-prompt budget; ``floor_chars`` is the minimum any single
     contributing source is guaranteed, so a dominant source can never consume the lot and
@@ -48,7 +48,7 @@ class SourceBudget:
 def _env_int(name: str, default: int) -> int:
     """A positive int from the environment, or the default. A malformed or non-positive value
     is a configuration error we refuse rather than silently coerce: a wrong budget here
-    quietly starves source text, which is exactly the failure Build 13 exists to remove."""
+    quietly starves source text, which is difficult to notice in the output."""
     raw = os.environ.get(name, "").strip()
     if not raw:
         return default

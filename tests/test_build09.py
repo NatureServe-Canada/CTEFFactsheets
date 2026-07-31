@@ -142,7 +142,7 @@ def test_change_same_name_one_to_one():
 @_data_only
 def test_change_same_name_split():
     s = _cs("Michikamau-Smallwood")
-    # Build 12: the denominator is named, and it is the LABRADOR area (the crosswalk's own
+    # the denominator is named, and it is the LABRADOR area (the crosswalk's own
     # denominator), not the whole cross-border unit.
     assert "About 89.5% of this unit's Labrador area is drawn from the former NL Michikamau-Smallwood" in s
     assert "10.2% from the former NL Nipishish-Goose" in s
@@ -168,7 +168,7 @@ def test_change_plain_different_name_entire():
 def test_change_qc_owned_single_pending_non_circular():
     s = _cs(COTE_NORD)
     assert "this unit's Labrador area" in s or "Within Labrador" in s  # scoped, not "the new unit"
-    # Build 12: the closing sentence states the Quebec CHANGE (the CERQ correspondence), not
+    # the closing sentence states the Quebec CHANGE (the CERQ correspondence), not
     # where the Quebec text came from. That belongs in source_note, and only there.
     assert "In Quebec, the unit takes in 225 CERQ ecological districts" in s
     assert "described from" not in s

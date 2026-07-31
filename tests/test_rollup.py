@@ -1,6 +1,6 @@
 """Roll-up regression tests against the real Labrador data.
 
-Fixture values were computed independently from Nadele's CSVs and cross-checked against
+Fixture values were computed independently from the source CSVs and cross-checked against
 the brief's verified numbers for "Alpine Arctic Torngat Mountains" (8 ecodistricts).
 """
 
@@ -109,7 +109,7 @@ def test_missing_zone_handled(torngat):
 
 def test_manifest_integrity():
     manifest = load_manifest()
-    assert len(manifest) == 13  # Build 08: the two cross-border units are no longer dropped
+    assert len(manifest) == 13  # the two cross-border units are no longer dropped
     resolved = {resolve_name(n) for n in manifest}
     # The previously-dropped cross-border (mostly-Quebec) units are now in the manifest.
     assert resolve_name("Middle and Lower Côte-Nord Plateau") in resolved
@@ -199,8 +199,8 @@ def test_sources_atlas_driven():
     # Torngat -> NL Torngat -> Nature Atlas Vol 2 (torngat.txt)
     ex, note = sources_for_matches(TORNGAT, crosswalk_matches(TORNGAT))
     assert len(ex) == 1 and ex[0].document == "Nature Atlas Vol 2 — Torngat" and ex[0].text
-    assert "Nature Atlas Vol. 2" in note.fragment  # Build 12: a SourceNote, not a bare string
-    # McPhayden now HAS an Atlas entry (Build 05 flagged it pending; Atlas has since arrived)
+    assert "Nature Atlas Vol. 2" in note.fragment  # a SourceNote, not a bare string
+    # McPhayden now HAS an Atlas entry
     ex2, note2 = sources_for_matches("McPhayden Plateau", crosswalk_matches("McPhayden Plateau"))
     assert ex2 and ex2[0].document.startswith("Nature Atlas Vol 2")
     # Boreal Woodland Torngat is disambiguated to saglek.txt -> different text than Alpine Torngat
@@ -270,7 +270,7 @@ def test_preview_renders(torngat):
     assert "Alpine Arctic Torngat Mountains" in out
     assert "Identity" in out and "Physical setting" in out
     assert "Page 1" in out and "Page 2" in out
-    # Build 07: reader-facing cleanup
+    # reader-facing cleanup
     assert "Highlights and special features" in out
     assert "Ecodistricts" in out and "Cape Chidley" in out  # deterministic ecodistrict list
     assert "number-fidelity passed" not in out  # badge removed

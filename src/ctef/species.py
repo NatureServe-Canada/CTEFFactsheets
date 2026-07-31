@@ -1,6 +1,6 @@
-"""Tree-species indicator value (IndVal) roll-up — Build 10.
+"""Tree-species indicator value (IndVal) roll-up.
 
-Joins Nadele's per-ecodistrict IndVal table (Dufrêne & Legendre 1997 indicator values, summed
+Joins the per-ecodistrict indicator-value table (Dufrene and Legendre 1997 indicator values, summed
 per species-group, from the SCANFI forest inventory) to our ecodistricts by the shared 4-digit
 number (``DT0703`` <-> ``LINKID ED0703``), then rolls the **General boreal group** up to the
 ecoregion as an area-weighted mean, using the same ``area_from_cells_m2`` weight as every other
@@ -150,7 +150,7 @@ def indval_for_ecoregion(linkids: list[str]) -> IndValResult:
             qa_note=INDVAL_CAVEAT,
         )
 
-    # Build 12 item 1: the method caveat and the source-column anomaly are INTERNAL. They belong
+    # the method caveat and the source-column anomaly are INTERNAL. They belong
     # in qa_notes (recorded, fed to the model as constraints, never rendered) — printing either on
     # a factsheet invites a reviewer to doubt the whole sheet.
     qa_notes.append(INDVAL_CAVEAT)
@@ -175,7 +175,7 @@ def indval_for_ecoregion(linkids: list[str]) -> IndValResult:
 @lru_cache(maxsize=1)
 def indval_pilot_range() -> tuple[int, int] | None:
     """Observed range of the ecoregion-level General IndVal across the pilot manifest, as the
-    scale anchor the reader needs (Build 12 item 3). Deterministic and honest: it is the real
+    scale anchor the reader needs. Deterministic and honest: it is the real
     minimum and maximum of the values we ourselves publish, floored/ceiled to whole numbers so a
     sheet at either extreme never reads as falling outside its own range. **Not** a 0 to 100
     framing and **not** a named threshold: neither exists for a summed indicator score.

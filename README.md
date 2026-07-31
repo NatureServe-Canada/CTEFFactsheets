@@ -1,221 +1,108 @@
-# CTEF Factsheet Pilot — Phase 1
+# CTEF Factsheet Pipeline
 
-A runnable, provider-agnostic Python pipeline that generates the **text** of a
-two-page ecoregion factsheet for **Labrador** (Yukon later). Text generation only
-— no rendering, UI, or RAG. Built to `CTEF_Phase1_ClaudeCode_Build_Brief.md`.
+This system generates the prose of standardised two-page ecoregion factsheets from
+authoritative ecological data. A deterministic lane computes every quantity from source
+tables; a language model writes only the narrative around those quantities; a validation step
+then proves that every number in the finished text traces back to the data. The output is a
+JSON record per ecoregion plus an HTML preview, not a finished PDF.
 
-The architecture enforces five rules, which are also the security posture:
+An **ecoregion** is a mapped unit of ecological land classification. Ecoregions are built from
+smaller units called **ecodistricts** and roll up into larger ones called ecoprovinces and
+ecozones. All source data here is measured per ecodistrict and aggregated upward.
 
-1. **The LLM never owns numbers** — every quantity comes from Nadele's
-   authoritative tables, injected as fenced data and reproduced verbatim.
-2. **Source text is style + qualitative facts only** — never numbers, never citations.
-3. **One master prompt** for the whole country, branching on scenario.
-4. **Provider-swappable** by config, not code (OpenAI ⇄ Anthropic; Azure/Foundry later).
-5. **Auditable** — a validation step proves every output number traces to the table.
+## Status
 
-## Install
+Pilot phase: complete for what it covers, and no further.
 
-Requires Python 3.11+ (verified on 3.13). From the project root:
+- Covers one pilot region (Labrador, plus the cross-border units adjacent to it), at the
+  ecoregion level only. Thirteen ecoregions, of which eleven are the Labrador deliverable.
+- **Text generation only.** There is no page rendering, no mapping, no user interface and no
+  national rollout. See `docs/ROADMAP.md` for what is missing and where to start.
+- Quantitative inputs are **drafts pending final delivery**. No number in the current output
+  set should be treated as final.
+
+## Quick start
+
+Requires Python 3.11 or later (developed and verified on 3.13).
 
 ```bash
 py -m venv .venv
-# Windows PowerShell:  .venv\Scripts\Activate.ps1
-# Git Bash / Linux:    source .venv/bin/activate
+```
+
+Activate it (`.venv\Scripts\Activate.ps1` on Windows PowerShell, `source .venv/bin/activate`
+otherwise), then install:
+
+```bash
 pip install -r requirements.txt
-pip install -e .          # makes `python -m ctef.pipeline` work (src layout)
 ```
-
-> **Pinning:** `requirements.txt` carries lower bounds. After the first install,
-> freeze exact versions for a reproducible, audited dependency set:
-> `pip freeze > requirements.lock`.
-
-## Run
-
-The pipeline now runs on **Nadele's real ecodistrict tables**, rolled up
-deterministically to the requested ecoregion (by name). The default provider is `mock`
-— it runs the whole pipeline **offline, with no API key**, producing deterministic slot
-text built only from the rolled-up numbers (used for CI and smoke tests).
 
 ```bash
-# offline (mock)
-python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
-
-# live, low-cost
-PROVIDER=gemini python -m ctef.pipeline --ecoregion "Alpine Arctic Torngat Mountains"
-
-# discover names; run the whole pilot batch; emit an HTML dev preview alongside the JSON
-python -m ctef.pipeline --list                 # the 11 pilot manifest names
-python -m ctef.pipeline --list --all           # every ecoregion in the lookup
-python -m ctef.pipeline --batch                # run all 11 (PASS/FAIL summary; continues on error)
-python -m ctef.pipeline --ecoregion "Lake Melville" --preview   # also writes outputs/<slug>.html
+pip install -e .
 ```
 
-> The `--preview` HTML (`src/ctef/preview.py`) is a self-contained dev preview — **not** the
-> production WeasyPrint template (deferred). It tags each block by lane (prose = LLM, numeric
-> panels = deterministic) so you can see at a glance that numbers stay in the panels.
+The editable install is what makes `python -m ctef.pipeline` resolve, because the package uses
+a `src/` layout.
 
-Writes a validated, auditable record to `outputs/<slug>.json` with the three slots, the
-validation result, roll-up provenance (per-metric source CSVs), `qa_notes`, and the
-generating provider/model. Exit codes: `0` pass, `1` validation flagged for human review,
-`2` bad input (e.g. unknown ecoregion), `3` provider/transient error (set `CTEF_DEBUG=1`
-for a traceback). The pilot batch is listed in `data/labrador/labrador_ecoregions.txt`;
-any ecoregion present in the lookup is accepted.
-
-## Swapping providers (one `.env` change, no code change)
+Run offline, with no API key and no cost. This exercises the whole pipeline with a stub
+provider that returns placeholder prose built from the rolled-up numbers:
 
 ```bash
-cp .env.example .env        # then edit .env
+python -m ctef.pipeline --batch --preview
 ```
 
-```ini
-PROVIDER=gemini             # mock | anthropic | openai | gemini
-# MODEL=                    # blank uses the default per provider
-GEMINI_API_KEY=...
-```
-
-Defaults: `anthropic` → `claude-opus-4-8`, `openai` → `gpt-4o-mini`, `gemini` →
-`gemini-2.5-flash-lite` (lowest-cost tier — good for live testing). Switch
-`PROVIDER` between `mock`, `anthropic`, `openai`, and `gemini` and re-run —
-nothing else changes. **Never commit `.env`**; only `.env.example` (placeholders)
-is tracked.
-
-> Provider SDKs: official `anthropic`, `openai`, and Google `google-genai`
-> (the current unified Gen AI SDK; the legacy `google-generativeai` is not used).
-
-## The roll-up (deterministic; the LLM never owns numbers)
-
-`src/ctef/rollup.py` turns Nadele's per-ecodistrict ClORP metric tables into a
-per-ecoregion `FactsheetData`, following the rules in
-`data/labrador/tables/README_ClORP_ecodistrict_metrics_20260622.md` §6 exactly:
-
-- **Continuous** (MAT, MAP, …) → area-weighted mean (weight `area_from_cells_m2`) plus a
-  `min…max` range across districts. Medians / percentiles are never aggregated.
-- **Categorical** (land cover, …) → sum class areas, then divide by Σ`data_area_m2` (never
-  average `_prop`); classes decoded via the `*_class_columns.csv` legends.
-- **Total area** = Σ `Shape_Area` / 1e6 km². QA gaps (missing/sliver/no-coverage zones) are
-  surfaced in `qa_notes`, never silently zeroed.
-
-`src/ctef/datacontract.py` defines `FactsheetData` with `continuous: list[ContinuousMetric]`
-and `categorical: list[CategoricalMetric]`. The verified regression case
-("Alpine Arctic Torngat Mountains") is asserted in `tests/test_rollup.py`. The legacy
-`sample_factsheet_data.json` is retained only as a historical artifact.
-
-## Data (not committed)
-
-The ~14 MB metric tables under `data/labrador/tables/ecodistrict_metrics/` are git-ignored
-and pulled from the Teams `CTEF info` package (see `data/labrador/DATA_INVENTORY.md`). The
-lookup, manifest, and `reference/` CSVs are committed. `tests/test_rollup.py` skips cleanly
-when the metric tables are absent.
-
-## Output slots — the template's nine text blocks
-
-A single provider call returns one JSON object; number-fidelity validation runs on **every**
-slot. Page 1: `identity`, `distinguishing`, `chips` (qualitative tags). Page 2:
-`physical_setting`, `soils_parent_materials_permafrost`, `climate_hydrology`,
-`vegetation_landcover`, `highlights` (list). Plus `change_since_1995` (populated from the
-crosswalk, below) and `provenance` (below). Number-fidelity validation runs on every text slot.
-(The deterministic "AT A GLANCE" box, climate/land-cover tables, etc. are produced outside the
-LLM lane — out of scope here.)
-
-### Whole-document voice (Build 06)
-
-`prompts/voice_yukon.md` — a style card derived once from the Yukon ecoregion descriptions —
-is appended to the system prompt of **every** generation, so all nine slots read in one
-consistent, plainly declarative, no-fluff authorial voice. It governs *how* to write, never
-*what*: a hard rule forbids importing any Yukon place name, species, or fact; every fact still
-comes from this ecoregion's data + its Nature Atlas source.
-
-### Crosswalk-driven Nature Atlas sources (Build 06)
-
-`src/ctef/crosswalk.py` aggregates Nadele's authoritative NL jurisdictional crosswalk
-(`data/labrador/tables/crosswalk/`, per its `*_AI_Ready_Guide.md` §11.2/§13/§17): area-weighted
-overlap in both directions (dedup CTEF by `LINKID`, NL by `(XW_PT_INPUT_ID, XW_PT_OID)`),
-yielding the dominant + secondary (≥10%) NL units per CTEF ecoregion with overlap percentages,
-relationship, and reliance (Torngat → NL Torngat **99.0% / 49.6%**, verified). Those overlap
-percentages are **authoritative** (the validator allows them) and the model weaves the
-relationship into `identity`/`distinguishing` ("≈99% of the NL Torngat ecoregion — a refinement
-of it").
-
-The crosswalk drives source selection. The dominant/secondary NL unit(s) map — via
-`data/labrador/nature_atlas_map.json` — to the **Labrador Nature Atlas Vol 2** description
-(`data/labrador/sources/nature_atlas/*.txt`, already extracted, committed), which `sources.py`
-feeds as `<source_text>` (capped ~10 k chars, overview-first) for the page-2 prose; those
-sections are provenance `document`, and `source_note` records which Atlas entry was used. The
-two Torngat CTEF units both overlap NL "Torngat", so the Boreal-Woodland one is disambiguated to
-`saglek.txt`. The parks-ecoregion PDFs are retired to a labelled fallback (used only if an NL
-unit lacks an Atlas entry). The cardinal rule holds: voice/qualitative facts from the Atlas,
-every number from the roll-up/crosswalk — and the validator rejects any source number that leaks.
-
-**`change_since_1995` is populated from the crosswalk** (no longer pending): the dominant match's
-relationship + overlap % gives the plain statement (near one-to-one → "essentially unchanged";
-CTEF-within-larger-NL → "a refinement covering ~N%"; several NL units → "combines parts of the
-former NL X and Y"). This compares against the former NL/jurisdictional delineation; a 1995
-*national*-framework overlay would slot into the same statement later.
-
-### Per-statement provenance (Build 05)
-
-Every section carries a `provenance` basis — `data` (restates an authoritative number/measured
-fact), `document` (a qualitative fact from the fed source), or `inference` (ecological reasoning
-in no source) — surfaced in the JSON and tagged beside each heading in the preview, so a
-reviewer instantly sees what to check (an `inference` tag on "soils are poorly developed" is the
-flag Nadele asked for). To stay safe, the model never cites specific document names. This aids,
-not replaces, expert review.
-
-The master prompt (`prompts/master_prompt.md`) is country-wide.
-
-## Number-fidelity validation (precision-aware)
-
-`src/ctef/validate.py` extracts every numeric token from each slot and asserts it traces
-to a rolled-up authoritative value — every continuous `mean`/`min`/`max`, every categorical
-proportion (as fraction and ×100 percentage), the total area, and the ecodistrict count.
-Because real values are long floats that a model faithfully rounds, matching is
-**precision-aware**: a token passes iff some authoritative value, rounded to the token's own
-decimal precision, equals it (so `-6.07`/`-6.1`/`-6` all match `-6.0716`, and `32%` matches
-`31.99…`). Fabricated numbers match nothing at any precision and are flagged. Structural
-calendar references (`1995`, the documented `1995/96` framework) are allowed. Any flag fails
-the run; the pipeline regenerates once, then surfaces the result for human review.
-
-## Security notes
-
-- **Secrets** load only from the environment / `.env` (git-ignored) via
-  `config/settings.py`; never hard-coded, logged, or written to `outputs/`. The key
-  is redacted in `Settings.__repr__`.
-- **Prompt injection** — source excerpts are untrusted; `prompt.py` strips
-  fence-closing and instruction-like tokens before injecting them, and the
-  number-fidelity validator is the hard backstop: even a successful injection cannot
-  put a fabricated quantity into the output.
-- **Input validation** — the `--ecoregion` name is allowlisted against the real `Ecoregion`
-  values in Nadele's lookup (unknown names fail loudly). It is used only to filter rows,
-  never to build a filesystem path, so there is no path-traversal surface.
-- **Supply chain** — a short, pinned dependency set (official `anthropic`, `openai`, and
-  Google `google-genai` SDKs + `pypdf` + `python-dotenv`); no broad multi-provider shim.
-- **Untrusted source text** — parks-PDF text is sanitised (fence/instruction tokens stripped)
-  before injection, carries a "former ecoregion" caveat, and the number-fidelity validator is
-  the hard backstop against stale numbers leaking from it.
-
-## Tests
+Run for real, against a configured provider:
 
 ```bash
-pytest -q
+./run_openai_labrador.ps1
 ```
 
-Covers the data-contract round-trip, number fidelity **including the
-catch-a-wrong-number case**, formatting-variant tolerance, prompt-injection
-sanitisation, JSON parsing, and a mock end-to-end run.
+Output lands in `outputs/`: one `<ecoregion>.json` record and one `<ecoregion>.html` preview
+per ecoregion. The directory is git-ignored.
 
-## Phase 2 path — Microsoft Foundry, Canadian region (recommendation, not a dependency)
+> **Check which provider actually ran.** The provider defaults to the offline stub, so a batch
+> launched without configuration produces a full set of placeholder sheets that look completely
+> normal in the summary line. Every batch prints a `[provider]` banner as its first line, and
+> every record carries `provenance.model`. Confirm one of them before believing any output.
+> `docs/OPERATIONS.md` covers this in full.
 
-This code is written to lift to **Microsoft Foundry** in a **Canadian region**
-(Canada Central / East) as a *config swap, not a rewrite*:
+## The five rules the architecture enforces
 
-- `providers.py` already fronts everything behind one `generate()` call; a
-  `foundry`/`azure` target is one more branch with the same signature. Foundry now
-  serves both OpenAI **and** Claude first-party.
-- `config/settings.py` reads secrets from the environment today and from **Azure Key
-  Vault** later via the same code path (placeholders `AZURE_OPENAI_ENDPOINT`,
-  `AZURE_REGION` already exist in `.env.example`); `base_url`/`region` are wired
-  through.
-- No machine-specific paths or local-only dependencies — it runs unchanged in an
-  Azure Function.
-- A Canadian region keeps data **in-country** and adds **Entra ID** (identity) and
-  **Microsoft Purview** (governance).
+1. **The language model never owns a number.** Every quantity is computed by the deterministic
+   lane and injected into the prompt to be reproduced verbatim. A plausible but wrong number is
+   the failure mode that matters most for an auditable government deliverable.
+2. **Source documents supply voice and qualitative facts, never numbers.** The descriptive
+   sources describe the *former* ecological delineation, so their figures do not apply to the
+   re-composed units this system describes.
+3. **One prompt serves every ecoregion.** Behaviour varies by the data fed in, not by
+   per-region prompt forks, so a wording fix applies everywhere at once.
+4. **The provider is swappable by configuration, not by code.** All model access goes through a
+   single seam with one function signature.
+5. **Everything is auditable.** Validation rejects any number in the generated text that cannot
+   be traced to the data, and each record carries the inputs, sources and citations it used.
+
+## Repository map
+
+| Path | What it holds |
+| --- | --- |
+| `src/ctef/` | The pipeline. One module per stage; see `docs/ARCHITECTURE.md`. |
+| `config/` | Settings loading: provider selection, secrets, source budget. |
+| `prompts/` | The master prompt and the voice guide, as plain Markdown. |
+| `data/` | Input data per jurisdiction: lookups, metric tables, crosswalks, source text. |
+| `tests/` | The test suite. Run with `python -m pytest -q`. |
+| `outputs/` | Generated records and previews. Git-ignored. |
+| `docs/` | Architecture, data, operations and roadmap documents. |
+
+The large metric tables under `data/` are git-ignored and must be copied in from the data
+package; `data/labrador/DATA_INVENTORY.md` says what belongs where. Tests that need them skip
+cleanly when they are absent.
+
+Secrets live only in `.env`, which is git-ignored. `.env.example` lists the variable names with
+placeholder values. Never commit a real key.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md` - how the system is put together, module by module, and why.
+- `docs/DATA.md` - every input dataset, its join keys, its citation and its known problems.
+- `docs/OPERATIONS.md` - the runbook: how to configure, run, verify and troubleshoot.
+- `docs/ROADMAP.md` - what is not built, in priority order, with a first step for each.
+- `CHANGELOG.md` - how the system arrived at its current shape.

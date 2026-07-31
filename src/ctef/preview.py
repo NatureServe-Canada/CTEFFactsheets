@@ -1,4 +1,4 @@
-"""Lightweight HTML dev preview (Build 04).
+"""Lightweight HTML dev preview.
 
 Renders an ``outputs/<slug>.json`` record into a single self-contained
 ``outputs/<slug>.html`` (inline CSS, no external deps) laid onto the two-page template:
@@ -50,11 +50,11 @@ _BASIS_LABEL = {"data": "data", "document": "Nature Atlas", "inference": "inferr
 
 
 def _doc_label(record: dict) -> str:
-    """What a 'document'-basis section cites, from the sheet's actual sources (Build 11):
+    """What a 'document'-basis section cites, from the sheet's actual sources:
     CERQ (QC-owned), Nature Atlas (NL), or 'Atlas / CERQ' when both contribute.
 
     Reads ``source_documents`` (the compact list of document names the pipeline records).
-    Build 12 fix: the pipeline previously omitted the sources from the record entirely, so
+    The pipeline previously omitted the sources from the record entirely, so
     every sheet fell through to "Nature Atlas" and the QC sheets were mis-attributed. The
     ``excerpts`` fallback keeps records built straight from ``to_dict`` working.
     """
@@ -98,6 +98,23 @@ _NL = "Newfoundland and Labrador"
 _INDVAL_NAME = "Indicator value (General boreal group)"
 
 
+def _class_table(metric: dict | None, heading: str, limit: int = 5) -> str:
+    """One categorical variable as a labelled share table, or "" when it cannot be shown.
+
+    A variable whose class labels are raw codes, or where several classes share a label, is
+    withheld: a row reading "T: 45%" tells a reader nothing and reads as a broken sheet. The
+    values stay on the record, and the reason is recorded in the internal qa notes.
+    """
+    if not metric or metric.get("label_quality") or not metric.get("classes"):
+        return ""
+    rows = []
+    for s in metric["classes"][:limit]:
+        pct = round(s["proportion"] * 100, 1)
+        pct = int(pct) if pct == int(pct) else pct
+        rows.append(f"<tr><td>{_e(s['label'])}</td><td>{pct}%</td></tr>")
+    return f'<p class="subhead">{_e(heading)}</p>\n<table>{"".join(rows)}</table>'
+
+
 _INDVAL_GLOSS = (
     "Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white "
     "spruce, jack pine, birch, poplar, aspen)."
@@ -105,8 +122,7 @@ _INDVAL_GLOSS = (
 
 
 def _indval_row(record: dict) -> tuple[str, str]:
-    """The tree-species indicator, folded into the land-cover panel as one more row (Build 12
-    item 3) rather than left as an orphan number under its own heading. Returns (table row,
+    """The tree-species indicator, folded into the land-cover panel as one more row rather than left as an orphan number under its own heading. Returns (table row,
     one-line gloss).
 
     The value carries a scale anchor -- the observed range across the pilot set -- because a bare
@@ -132,8 +148,7 @@ def _juris_label(j: str) -> str:
 
 
 def _ecodistrict_block(record: dict) -> str:
-    """Every constituent ecodistrict, as a jurisdiction-grouped alphabetical table (Build 12
-    item 4). Quebec names are included now that CERQ describes them, kept in their original
+    """Every constituent ecodistrict, as a jurisdiction-grouped alphabetical table. Quebec names are included now that CERQ describes them, kept in their original
     French spelling.
 
     A name carried by two LINKIDs, one per jurisdiction (a border-split district such as
@@ -202,7 +217,7 @@ def _ecodistrict_block(record: dict) -> str:
 
 
 def _references_block(record: dict) -> str:
-    """APA 7th reference list for the datasets this sheet actually used (Build 12 item 5).
+    """APA 7th reference list for the datasets this sheet actually used.
     Alphabetical by author, smaller type, end of page 2. Entries are resolved deterministically
     in ``references.py`` from the citations shipped with each dataset."""
     refs = [r.get("apa") for r in (record.get("references") or []) if r.get("apa")]
@@ -217,7 +232,7 @@ def render_html(record: dict) -> str:
     cats = _by_name(record.get("categorical", []))
     slots = record.get("slots", {})
     prov = record.get("section_provenance", {})
-    doc_label = _doc_label(record)  # CERQ / Nature Atlas / both (Build 11)
+    doc_label = _doc_label(record)  # CERQ / Nature Atlas / both
 
     climate_rows = []
     for key, label in _CLIMATE:
@@ -229,16 +244,20 @@ def render_html(record: dict) -> str:
                 rng = f'<span class="rng">{_fmt(m["min"])} to {_fmt(m["max"])}</span>'
             climate_rows.append(f"<tr><td>{_e(label)}</td><td>{val} {rng}</td></tr>")
 
-    lc = cats.get("Land cover")
-    lc_rows = []
-    if lc:
-        for s in lc.get("classes", [])[:6]:
-            pct = round(s["proportion"] * 100, 1)
-            pct = int(pct) if pct == int(pct) else pct
-            lc_rows.append(f"<tr><td>{_e(s['label'])}</td><td>{pct}%</td></tr>")
-    # The tree-species indicator rides in the land-cover panel as one more row (Build 12 item 3).
+    # Both land-cover classifications are shown, each under its own heading, because they use
+    # different vocabularies and different denominators: printing their figures unlabelled side
+    # by side is what made the prose look like an arithmetic error.
+    lc_html = "".join(
+        _class_table(cats.get(name), label)
+        for name, label in (
+            ("Land cover register", "Land cover register"),
+            ("Land cover", "2020 Canada Land Cover"),
+        )
+    )
+    # The tree-species indicator rides in the land-cover panel as one more row.
     indval_row, indval_gloss = _indval_row(record)
-    lc_rows.append(indval_row)
+    if indval_row:
+        lc_html += f"<table>{indval_row}</table>"
     gloss_html = f'<p class="gloss">{_e(indval_gloss)}</p>' if indval_gloss else ""
 
     chips = [c for c in slots.get("chips", []) if c]
@@ -304,6 +323,8 @@ def render_html(record: dict) -> str:
   th:last-child {{ text-align: right; }}
   tr.folded td {{ border-top: 1px solid #ddd; padding-top: 8px; }}
   .gloss {{ font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }}
+  .subhead {{ font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }}
   table.eds {{ font-size: 13px; }}
   table.eds td {{ padding: 3px 0; }}
   table.eds td:last-child {{ color: #6b6658; font-size: 12px; }}
@@ -353,7 +374,7 @@ def render_html(record: dict) -> str:
     </div>
     <div>
       <h2>Land cover {_lane('det')}</h2>
-      <table>{''.join(lc_rows)}</table>
+      {lc_html}
       {gloss_html}
     </div>
   </div>

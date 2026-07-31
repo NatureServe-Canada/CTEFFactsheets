@@ -37,7 +37,7 @@ def data():
 
 
 def test_every_slot_has_a_provenance_tag(data):
-    """No text slot may ship without a data/document/inference basis (Build 05.1)."""
+    """No text slot may ship without a data/document/inference basis."""
     slots, provenance = generate_slots(data, provider="mock", model="mock")
     assert set(provenance) == set(SLOT_KEYS)
     for key in SLOT_KEYS:

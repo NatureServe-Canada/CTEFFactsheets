@@ -1,4 +1,4 @@
-"""Crosswalk aggregation regression tests (Build 05.1).
+"""Crosswalk aggregation regression tests.
 
 Pins the verified fixtures and the classification thresholds for the deterministic NL
 crosswalk math. Skips cleanly when the crosswalk CSV is absent (it is heavy-ish data).

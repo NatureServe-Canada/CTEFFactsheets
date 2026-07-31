@@ -1,4 +1,4 @@
-"""Qualitative source-text ingestion — Nature Atlas Vol 2, crosswalk-driven (Build 06).
+"""Qualitative source-text ingestion — Nature Atlas Vol 2, crosswalk-driven.
 
 The authoritative descriptions are the **Labrador Nature Atlas Vol 2** (already extracted to
 ``data/labrador/sources/nature_atlas/*.txt``). ``crosswalk.py`` names which NL jurisdictional
@@ -10,7 +10,7 @@ Cardinal rule unchanged: source text supplies **voice and qualitative facts only
 number in the output comes from the deterministic roll-up / crosswalk, and the validator
 rejects any number that leaks from the source.
 
-Build 13 replaces the old shared, first-come-first-served character budget. That budget was
+This replaces an older shared, first-come-first-served character budget. That budget was
 consumed in rank order, so a large rank-1 file could take all of it and a rank-2 source
 contributing nearly half an ecoregion was read as zero characters (Nipishish-Goose). The budget
 is now **allocated**: every contributing source is guaranteed a floor, the remainder is split in
@@ -96,7 +96,7 @@ def extract_pdf_text(path: Path) -> str:
 
 def clean_source_text(raw: str, cap: int | None = None) -> str:
     """Aggressive cleaning for the column-scrambled parks-PDF fallback. Uncapped by default —
-    the allocator decides how much of it is fed (Build 13)."""
+    the allocator decides how much of it is fed."""
     text = (raw or "").replace("−", "-")
     kept: list[str] = []
     for line in text.splitlines():
@@ -196,20 +196,20 @@ QUANT_SENTENCE = "Quantitative values from the CTEF ClORP ecodistrict metrics."
 
 @dataclass
 class SourceNote:
-    """Split note (Build 12 item 1). ``fragment`` is the short reader-facing clause naming
+    """Split note. ``fragment`` is the short reader-facing clause naming
     where the *description* came from; ``qa_notes`` carry the internal caveats, which are
     recorded on the record but never rendered."""
 
     fragment: str = ""
     qa_notes: list[str] = field(default_factory=list)
-    #: Per-source budget accounting (Build 13): what each source had, what it was fed, whether
+    #: Per-source budget accounting: what each source had, what it was fed, whether
     #: it was truncated. Auditable on the record; never rendered.
     budget: list[dict] = field(default_factory=list)
 
 
 def compose_source_note(fragments: list[str]) -> str:
     """The whole reader-facing ``source_note``: one sentence naming the description source(s),
-    one naming the quantitative source. Nothing else belongs here (Build 12 item 1)."""
+    one naming the quantitative source. Nothing else belongs here."""
     body = "; ".join(f for f in fragments if f)
     return f"Description: {body}. {QUANT_SENTENCE}" if body else QUANT_SENTENCE
 
@@ -229,7 +229,7 @@ def _note(used: list[str], pending: list[str], dominant_missing: str = "") -> So
     if dominant_missing:
         # A secondary source with no entry is a qa note; the DOMINANT source having no entry
         # leaves the sheet substantially undescribed, and the reader is entitled to know
-        # (Build 13). Kept to one short clause so the note stays inside its two sentences.
+        #. Kept to one short clause so the note stays inside its two sentences.
         fragments.append(f"no Atlas entry for the main former unit, NL {dominant_missing}")
     if not fragments:
         if pending:
@@ -242,7 +242,7 @@ def _note(used: list[str], pending: list[str], dominant_missing: str = "") -> So
 class SourceAllocationError(RuntimeError):
     """A contributing source that has a readable file was allocated no text. That is an
     allocator defect, not a data gap, so it fails the run loudly instead of producing a sheet
-    that silently omits a source (Build 13 item 4)."""
+    that silently omits a source."""
 
 
 @dataclass
@@ -289,7 +289,7 @@ def _contributors(
 
     for i, m in enumerate(matches):
         # Label the excerpt with the OLD/jurisdictional NL unit name (e.g. "Torngat"), never the
-        # new CTEF name — the Atlas has no entry under the new name (Build 08 item 6).
+        # new CTEF name — the Atlas has no entry under the new name.
         files = list(override) if (i == 0 and override) else (
             [fn] if (fn := atlas_file_for_nl_unit(m.nl_unit)) else []
         )
@@ -350,7 +350,7 @@ def sources_for_matches(
     ecoregion: str, matches: list[CrosswalkMatch]
 ) -> tuple[list[SourceExcerpt], SourceNote]:
     """Feed source text for the CTEF ecoregion's NL match(es), budget-allocated across every
-    contributing source (Build 13). Returns (excerpts, SourceNote); the note's ``budget`` records
+    contributing source. Returns (excerpts, SourceNote); the note's ``budget`` records
     what each source had available and what it actually received."""
     from config.settings import get_source_budget
 
@@ -401,7 +401,7 @@ def sources_for_matches(
         )
         # Digit-free qa notes on purpose: the exact counts live in `source_budget[]` on the
         # record, so no number that is not an ecological quantity is ever put in front of the
-        # model (the Build 11 CERQ-bundle discipline).
+        # model (the same discipline as the digit-free jurisdictional decode bundle).
         if truncated:
             note.qa_notes.append(
                 f"{c.label} source text was truncated to fit the source budget; exact character "

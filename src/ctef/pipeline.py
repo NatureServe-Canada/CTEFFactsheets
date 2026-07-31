@@ -40,7 +40,7 @@ def run_one(ecoregion: str) -> dict:
     def _generate() -> tuple[dict, dict]:
         s, p = generate_slots(fdata, provider=settings.provider, model=settings.model)
         # change_since_1995 is deterministic: built only from the crosswalk + roll-up
-        # (per-ecodistrict origin, jurisdiction scoping), never the LLM (Build 08 item 5).
+        # (per-ecodistrict origin, jurisdiction scoping), never the LLM.
         s["change_since_1995"] = change_section(fdata)
         p["change_since_1995"] = "data"
         return s, p
@@ -64,7 +64,7 @@ def run_one(ecoregion: str) -> dict:
         "ecodistrict_names": fdata.ecodistrict_names,
         "ecodistricts": rolled["ecodistricts"],
         "jurisdictions": rolled["jurisdictions"],
-        # Owning jurisdiction = largest area share (Build 09 B1); decides which region set it belongs to.
+        # Owning jurisdiction = largest area share; decides which region set it belongs to.
         "owning_jurisdiction": fdata.jurisdictions[0][0] if fdata.jurisdictions else "",
         "scenario": fdata.crosswalk.change_type if fdata.crosswalk else "pending-crosswalk",
         "old_ecoregion": fdata.old_ecoregion,
@@ -82,13 +82,13 @@ def run_one(ecoregion: str) -> dict:
         "source_note": fdata.source_note,
         "qa_notes": fdata.qa_notes,
         # Which documents were fed, by name only (never the source text itself). The preview needs
-        # this for the per-section citation tag; Build 11 shipped without it, so every sheet fell
+        # this for the per-section citation tag; an earlier version omitted it, so every sheet fell
         # back to "Nature Atlas" and the Quebec sheets were mis-attributed.
         "source_documents": [e.document for e in fdata.excerpts],
-        # How much of each source was read (Build 13). Audit trail, never rendered.
+        # How much of each source was read. Audit trail, never rendered.
         "source_budget": fdata.source_budget,
         "references": fdata.references,
-        # Scale anchor for the tree-species indicator: the observed pilot-set range (Build 12).
+        # Scale anchor for the tree-species indicator: the observed pilot-set range.
         "indval_pilot_range": list(indval_pilot_range() or []),
         "provenance": {
             "provider": settings.provider,
@@ -111,7 +111,7 @@ def _write_record(record: dict, out_path: Path, preview: bool) -> None:
 
 def _resolve_only(only: str) -> tuple[list[str] | None, int]:
     """Resolve a comma-separated --only subset to canonical names. Returns (names, exit_code);
-    names is None on error. Every requested name must resolve, else we fail loudly (item 1)."""
+    names is None on error. Every requested name must resolve, else we fail loudly."""
     from .rollup import resolve_name
 
     requested = [n.strip() for n in only.split(",") if n.strip()]
@@ -128,7 +128,7 @@ def _resolve_only(only: str) -> tuple[list[str] | None, int]:
     return selected, 0
 
 
-# Region codes -> owning-jurisdiction names (Build 09 B2). ALL is an explicit escape hatch.
+# Region codes -> owning-jurisdiction names. ALL is an explicit escape hatch.
 REGION_NAMES = {"NL": "Newfoundland and Labrador", "QC": "Quebec"}
 
 

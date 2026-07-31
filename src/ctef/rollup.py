@@ -1,16 +1,24 @@
-"""Deterministic ecodistrict -> ecoregion roll-up (Build 02).
+"""Deterministic roll-up from ecodistricts to one ecoregion.
 
-Turns Nadele's per-ecodistrict ClORP metric tables into a per-ecoregion
-``FactsheetData``, following the aggregation rules in
-``tables/README_ClORP_ecodistrict_metrics_20260622.md`` §6 exactly:
+Responsibility: turn the per-ecodistrict metric tables (the ClORP metrics package) into a single
+``FactsheetData``. This module is the only producer of quantities in the system. Nothing
+downstream computes a number; the language model may only restate what this module produced.
 
-* Continuous -> area-weighted mean (weight ``area_from_cells_m2``); range = min(min)…max(max).
-  Medians / percentile thresholds are never aggregated.
-* Categorical -> sum class areas, then divide by Σ ``data_area_m2`` (never average ``_prop``).
-* Total area -> Σ ``Shape_Area`` (m²) / 1e6 km².
+Aggregation follows the metrics package README, and the rules are statistical, not stylistic:
 
-The LLM never owns numbers — this module is the deterministic producer; everything is
-traceable to a source CSV named on each metric.
+* Continuous variables combine as an area-weighted mean, weighted by the area the raster
+  actually covered, not by polygon area. A district where the raster had no data contributes
+  nothing, rather than contributing a zero. The reported range is the minimum of the minima and
+  the maximum of the maxima across districts.
+* Medians and percentile thresholds are never averaged: the mean of two medians is not the
+  median of the union, so a higher-level median can only come from re-running the source raster.
+* Categorical variables combine by summing class areas and dividing by the summed mapped area,
+  never by averaging per-district proportions, which would weight a small district the same as
+  a large one.
+* Total area is the summed polygon area, converted to square kilometres.
+
+Invariant: every metric records the source CSV it came from, so any number on a factsheet can
+be traced back to a file and a row.
 """
 
 from __future__ import annotations
@@ -73,7 +81,7 @@ CATEGORICAL: list[tuple[str, str]] = [
     ("GeoMor90", "Geomorphon terrain form"),
 ]
 
-# Verified new -> old (1995/96) ecoregion name. Others stay blank pending Nadele's
+# Verified new -> old (1995/96) ecoregion name. Others stay blank pending the
 # authoritative crosswalk — we never guess a mapping.
 OLD_ECOREGION: dict[str, str] = {
     "Alpine Arctic Torngat Mountains": "Alpine Tundra (Torngat)",
@@ -126,7 +134,7 @@ def resolve_name(name: str) -> str | None:
 
 def area_weights(linkids: tuple[str, ...] | list[str]) -> dict[str, float]:
     """Per-ecodistrict area weight for roll-ups that have no native raster table (e.g. the
-    tree-species IndVal, Build 10). Borrows ``area_from_cells_m2`` from the MAT reference table
+    tree-species indicator). Borrows ``area_from_cells_m2`` from the reference metric table
     so IndVal is weighted exactly like every other continuous metric and no-data zones (e.g.
     ED1013, weight 0) self-exclude identically. Missing/blank -> 0.0."""
     table = _metric_table("MAT")
@@ -138,7 +146,7 @@ def area_weights(linkids: tuple[str, ...] | list[str]) -> dict[str, float]:
 
 
 def owning_jurisdiction(ecoregion_name: str) -> str:
-    """The jurisdiction holding the largest area share of an ecoregion (Build 09 B1). Lookup-only
+    """The jurisdiction holding the largest area share of an ecoregion. Lookup-only
     (no metric tables), so it is cheap enough to run across the whole manifest for region filtering."""
     canonical = resolve_name(ecoregion_name)
     if canonical is None:
@@ -260,6 +268,31 @@ def _rollup_continuous(var: str, name: str, unit: str, linkids: tuple[str, ...])
     )
 
 
+def _label_quality(classes: list[ClassShare]) -> str:
+    """Why a variable's class labels cannot be shown to a reader, or "" when they are fine.
+
+    Two failures make a categorical variable unusable in both prose and the rendered panel:
+    several distinct classes carrying the same label, so no share can be attributed to any one
+    class; and labels that are still raw source codes rather than class names. Either way the
+    honest move is to withhold the variable, because a row reading "T: 45%" teaches a reader
+    nothing and reasonably reads as a broken sheet.
+    """
+    labels = [s.label for s in classes]
+    if not labels:
+        return ""
+    if len(set(labels)) < len(labels):
+        return (
+            "several distinct classes share one label, so no share can be attributed to a "
+            "class; the class-to-label mapping needs correcting upstream"
+        )
+    if sum(1 for lb in labels if len(lb) <= 2) >= max(1, len(labels) // 2):
+        return (
+            "class labels are raw source codes rather than class names; they need decoding "
+            "upstream before this variable can be shown"
+        )
+    return ""
+
+
 def _rollup_categorical(var: str, name: str, linkids: tuple[str, ...]) -> CategoricalMetric:
     table = _metric_table(var)
     cols = _class_columns(var)
@@ -298,6 +331,7 @@ def _rollup_categorical(var: str, name: str, linkids: tuple[str, ...]) -> Catego
         source=f"{var}_ecodistrict_metrics.csv",
         coverage=(sum_data / sum_zone) if sum_zone else None,
         qa_note=qa,
+        label_quality=_label_quality(classes),
     )
 
 
@@ -332,6 +366,11 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
     for c in categorical:
         if c.qa_note:
             qa_notes.append(f"{c.name}: {c.qa_note}")
+        if c.label_quality:
+            qa_notes.append(
+                f"{c.name}: withheld from the prose and the panel because {c.label_quality}. "
+                "The values remain on the record for audit."
+            )
         if c.name.startswith("Ground ice"):
             qa_notes.append(
                 "Ground ice is shown where mapped; absence is not evidence of zero ground ice."
@@ -350,5 +389,5 @@ def rollup_ecoregion(ecoregion_name: str) -> FactsheetData:
         ecodistricts=ecodistricts,
         jurisdictions=jurisdictions,
         total_area_km2=round(total_area_km2, 1),
-        status="Draft roll-up from Nadele's ecodistrict metrics (pilot).",
+        status="Draft roll-up from the ClORP ecodistrict metrics (pilot).",
     )

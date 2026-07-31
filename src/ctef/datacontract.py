@@ -1,7 +1,7 @@
-"""Data contract for one ecoregion's factsheet inputs (Build 02 — real roll-up).
+"""Data contract for one ecoregion's factsheet inputs.
 
-Everything downstream consumes ``FactsheetData``. Build 02 replaces the scalar
-placeholder ``Metric`` with the structures the real ecodistrict roll-up produces:
+Everything downstream consumes ``FactsheetData``. It carries the structures the ecodistrict
+roll-up produces:
 
 * ``ContinuousMetric`` — an area-weighted mean plus a min…max range (e.g. MAT, MAP).
 * ``CategoricalMetric`` — class composition (e.g. land cover), each a ``ClassShare``.
@@ -11,7 +11,7 @@ boundary (``prompt.py``) and the number-fidelity validator (``validate.py``) mat
 precision-aware, so faithful model rounding is accepted while fabrications are caught.
 
 ``crosswalk`` and ``comparisons`` are kept for forward-compatibility but stay empty/None
-until Nadele delivers the authoritative new<->old crosswalk and 1995 parallel values;
+until an authoritative new-to-old crosswalk and parallel 1995 values are delivered;
 ``old_ecoregion`` seeds the qualitative "change since 1995" slot in the meantime.
 """
 
@@ -57,6 +57,11 @@ class CategoricalMetric:
     source: str
     coverage: Optional[float] = None
     qa_note: str = ""
+    # Why this variable's class labels cannot be shown, or "" when they are fine. A variable
+    # whose labels are raw source codes, or where several distinct classes share one label,
+    # can produce neither a true sentence nor a meaningful panel row, so it is withheld from
+    # both while its values stay on the record for audit.
+    label_quality: str = ""
 
 
 @dataclass
@@ -97,10 +102,10 @@ class SourceExcerpt:
     text: str
     document: str
     kind: str = "qualitative"
-    # Per-excerpt caveat shown to the model (Build 11). Atlas excerpts describe the FORMER unit;
+    # Per-excerpt caveat shown to the model. Atlas excerpts describe the FORMER unit;
     # CERQ excerpts carry decoded abiotic attributes for the Quebec component.
     caveat: str = "former ecoregion; new unit is a re-composition"
-    # Share of the unit this source actually accounts for (Build 13). The budget floor guarantees
+    # Share of the unit this source actually accounts for. The budget floor guarantees
     # a small contributor is present, which makes its text volume over-represent it; this is what
     # the model must weight its prose by instead.
     overlap_pct: Optional[float] = None
@@ -133,18 +138,18 @@ class FactsheetData:
     qa_notes: list[str] = field(default_factory=list)
     ecodistrict_ids: list[str] = field(default_factory=list)
     ecodistrict_names: list[str] = field(default_factory=list)  # from lookup, sorted A-Z
-    # Per-ecodistrict detail (name, linkid, jurisdiction, area) — Build 08.
+    # Per-ecodistrict detail (name, linkid, jurisdiction, area).
     ecodistricts: list[EcodistrictInfo] = field(default_factory=list)
     # Jurisdiction split (PRNAME weighted by Shape_Area), sorted desc: [(name, pct), ...].
     jurisdictions: list = field(default_factory=list)
     # Per-ecodistrict former-NL origin (crosswalk-derived); NL ecodistricts only.
     ecodistrict_origins: list = field(default_factory=list)
-    # Tree-species IndVal by group (all five, audit record); only General is reader-facing (Build 10).
+    # Tree-species IndVal by group (all five, audit record); only General is reader-facing.
     species_indval: dict = field(default_factory=dict)
-    # APA references for the datasets this sheet actually used (Build 12); each is a dict with
+    # APA references for the datasets this sheet actually used; each is a dict with
     # key / apa / verified / stated_in, so the rendered list stays auditable.
     references: list = field(default_factory=list)
-    # Per-source budget accounting (Build 13): chars available/fed/truncated per source. Internal.
+    # Per-source budget accounting: chars available/fed/truncated per source. Internal.
     source_budget: list = field(default_factory=list)
     total_area_km2: Optional[float] = None
     status: str = ""
@@ -174,6 +179,7 @@ def from_dict(d: dict) -> FactsheetData:
                 source=c.get("source", ""),
                 coverage=c.get("coverage"),
                 qa_note=c.get("qa_note", ""),
+                label_quality=c.get("label_quality", ""),
             )
             for c in d.get("categorical", [])
         ],
@@ -209,6 +215,7 @@ def to_dict(f: FactsheetData) -> dict:
                 "source": c.source,
                 "coverage": c.coverage,
                 "qa_note": c.qa_note,
+                "label_quality": c.label_quality,
                 "classes": [vars(s) for s in c.classes],
             }
             for c in f.categorical

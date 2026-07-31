@@ -1,9 +1,9 @@
-"""Load real data for ONE ecoregion -> FactsheetData (Build 02).
+"""Load real data for ONE ecoregion -> FactsheetData.
 
 Delegates to the deterministic roll-up. The ecoregion name is attacker-controllable
 (arrives via the CLI), but it is used only to *filter* lookup rows — never to build a
 filesystem path — so the relevant guard is an allowlist: the name must resolve to a real
-``Ecoregion`` in Nadele's lookup, otherwise we fail loudly. The pilot manifest only scopes
+``Ecoregion`` in the ecodistrict lookup, otherwise we fail loudly. The pilot manifest only scopes
 the batch; the pipeline accepts any real ecoregion.
 """
 
@@ -32,16 +32,16 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     fdata.crosswalk_matches = crosswalk_matches(fdata.ecoregion_name)
     # Per-ecodistrict former-NL origin (dominant match) for the deterministic change section.
     fdata.ecodistrict_origins = ecodistrict_origins(fdata.ecoregion_name)
-    # Build 12 item 1: `source_note` is assembled from short reader-facing fragments only; every
+    # `source_note` is assembled from short reader-facing fragments only; every
     # caveat behind them goes to `qa_notes`, which are recorded and fed to the model but never
     # rendered on the sheet.
     excerpts, note = sources_for_matches(fdata.ecoregion_name, fdata.crosswalk_matches)
     fdata.excerpts = excerpts
     fragments = [note.fragment]
     fdata.qa_notes.extend(note.qa_notes)
-    # How much of each source was actually read (Build 13) — auditable, never rendered.
+    # How much of each source was actually read — auditable, never rendered.
     fdata.source_budget = note.budget
-    # Quebec CERQ (Build 11): decode the QC component's abiotic attributes and feed the compact
+    # Quebec CERQ: decode the QC component's abiotic attributes and feed the compact
     # bundle as a source excerpt, alongside the NL Atlas text (the multi-jurisdiction hierarchy).
     cerq = cerq_bundle(fdata.ecoregion_name)
     if cerq.excerpt is not None:
@@ -49,14 +49,14 @@ def load_factsheet_data(ecoregion: str) -> FactsheetData:
     juris_fragments, juris_qa = jurisdiction_fragments(fdata, cerq)
     fragments.extend(juris_fragments)
     fdata.qa_notes.extend(juris_qa)
-    # Tree-species IndVal (General boreal group) as an area-weighted continuous metric (Build 10).
+    # Tree-species IndVal (General boreal group) as an area-weighted continuous metric.
     iv = indval_for_ecoregion(fdata.ecodistrict_ids)
     fdata.species_indval = iv.groups
     if iv.general is not None:
         fdata.continuous.append(iv.general)
     fdata.qa_notes.extend(iv.qa_notes)
     fdata.source_note = compose_source_note(fragments)
-    # APA references for the datasets this sheet actually used (Build 12 item 5).
+    # APA references for the datasets this sheet actually used.
     fdata.references, ref_qa = references_for(fdata)
     fdata.qa_notes.extend(ref_qa)
     return fdata

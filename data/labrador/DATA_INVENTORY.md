@@ -4,7 +4,7 @@ Everything Claude Code needs for Build 02 (ecodistrict → ecoregion roll-up) is
 Copied from the team Teams/OneDrive `CTEF info` package on 2026-06-24. Treat as working analysis
 data for the pilot, not final published data.
 
-## `tables/` — Nadele's authoritative numbers + lookups (numbers come ONLY from here)
+## `tables/` - the authoritative numbers and lookups (numbers come ONLY from here)
 
 - **`Ecodistrict_ply83_pnt23.csv`** — the join/lookup. One row per ecodistrict.
   Columns: `PRNAME, Ecophy, Ecodomain, Ecozone, Ecoprovince, Ecoregion, Ecodistrict,
@@ -19,7 +19,7 @@ data for the pilot, not final published data.
     `data_coverage_prop`, then `<class>_area_m2` / `<class>_prop` pairs.
 - **`ecodistrict_metrics/<VAR>_class_columns.csv`** — decodes categorical class fields:
   `class_value, class_label, area_field, proportion_field`. Always use these for labels.
-- **`README_ClORP_ecodistrict_metrics_20260622.md`** — Nadele's own field definitions, QA notes,
+- **`README_ClORP_ecodistrict_metrics_20260622.md`** - the metrics package field definitions, QA notes,
   and roll-up guidance. Authoritative; read it.
 - **`ClORP_ecodistrict_metrics_v14_WIDE_CATEGORICAL.py`** — the ArcPy script that generated the
   tables (reference for methodology; not run here).
@@ -73,7 +73,7 @@ Torngat → NL Torngat 99.0% / 49.6% (a refinement). Read the guide; aggregate p
 ## Still outstanding (NOT here yet — do not fabricate)
 - **Nature Atlas Volume Two text, keyed to the NL units** — now the main gap. The crosswalk names the NL
   jurisdictional units, but the authoritative *descriptions* for them live in Nature Atlas Vol 2, which the
-  repo's parks PDFs (an older, different delineation) do not cleanly match. Requested from Nadele.
+  repo's parks PDFs (an older, different delineation) do not cleanly match. Requested upstream.
 - The **1995-framework stats crosswalk** + **1995/96 parallel metric values** — for the numeric old-vs-new
   comparison. Until these arrive, the "what changed since 1995" slot stays pending for *numbers* (the NL
   crosswalk can still supply a jurisdictional-relationship sentence).

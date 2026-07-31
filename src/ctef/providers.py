@@ -136,8 +136,7 @@ def _extract_fence(text: str, tag: str) -> str:
 
 
 def _num(v):
-    """Coerce an injected numeric value to float, tolerating thousands separators (Build 09
-    A2 injects magnitudes >= 1,000 as strings like "1,581")."""
+    """Coerce an injected numeric value to float, tolerating thousands separators."""
     if isinstance(v, str):
         try:
             return float(v.replace(",", ""))
@@ -227,7 +226,7 @@ def _generate_mock(messages: list[dict]) -> str:
 
     # Per-section provenance: data (roll-up/crosswalk), document (fed source text), or
     # inference (model reasoning). soils/highlights are tagged inference to surface the
-    # "soils are poorly developed" class of unsupported claim Nadele flagged.
+    # "soils are poorly developed" class of unsupported claim flagged in review.
     doc_or_inf = "document" if has_source else "inference"
     provenance = {
         "identity": "data",

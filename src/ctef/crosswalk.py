@@ -1,6 +1,6 @@
-"""Authoritative NL jurisdictional crosswalk (Build 05).
+"""Authoritative NL jurisdictional crosswalk.
 
-Aggregates Nadele's NL Identity-overlay crosswalk CSV (CTEF ecoregion -> NL ecoregion)
+Aggregates the Newfoundland and Labrador identity-overlay crosswalk (CTEF ecoregion -> NL ecoregion)
 per the authoritative guide ``NL_CTEF2026_Crosswalk_AI_Ready_Guide.md`` §11.2/§13/§17:
 area-weighted overlap in both directions, deduplicating CTEF area by ``LINKID`` and NL
 area by ``(XW_PT_INPUT_ID, XW_PT_OID)``. Row counts are never used — only area.
@@ -295,7 +295,7 @@ def nonnl_ecodistrict_counts(fdata) -> list[tuple[str, int]]:
 
 
 # A per-ecodistrict origin share this high tells the reader nothing that the word does not
-# (Build 12 item 2): print the number only when it is materially below ENTIRE/ALMOST.
+#: print the number only when it is materially below ENTIRE/ALMOST.
 _ENTIRE_PCT = 99.5
 _ALMOST_PCT = 95.0
 
@@ -378,8 +378,8 @@ def _minor_formers(matches: list, origins: list) -> list[str]:
 def _composition_sentence(
     lead: str, of_subject: str, denom: str, new_name: str, matches: list, minor: list[str]
 ) -> str:
-    """Sentence 1, framed as the composition of the NEW unit (Build 09 A3). Every percentage
-    names its denominator in words (Build 12 item 2): `of_subject` is the noun phrase the
+    """Sentence 1, framed as the composition of the NEW unit. Every percentage
+    names its denominator in words: `of_subject` is the noun phrase the
     percentage is *of* ("the unit's total area" / "this unit's Labrador area") and `denom` its
     possessive short form. Branches on whether the dominant former unit shares the new unit's
     name, so the different-name case reads as a deliberate re-composition, not an error."""
@@ -431,7 +431,7 @@ def _composition_sentence(
 
 def _cerq_sentence(corr) -> str:
     """Sentence 3 for a unit with a Quebec component: what it corresponds to in Quebec's own
-    framework (Build 12 item 2). A change statement, not a sourcing statement. No level number
+    framework. A change statement, not a sourcing statement. No level number
     is printed: in the CERQ, "ecological district" *is* the Level 4 unit, so the parenthetical
     would be redundant and would put a bare digit into a validated slot."""
     unit = "CERQ ecological district" if corr.district_count == 1 else "CERQ ecological districts"
@@ -443,7 +443,7 @@ def _cerq_sentence(corr) -> str:
 
 
 def change_section(fdata) -> str:
-    """Deterministic, per-ecoregion-unique 'change since the former delineation' (Build 09).
+    """Deterministic, per-ecoregion-unique 'change since the former delineation'.
 
     Sentence 1 describes the composition of the NEW unit (directionally unambiguous, with an
     explicit flag when the dominant former unit is differently named); sentence 2 gives the
@@ -451,7 +451,7 @@ def change_section(fdata) -> str:
     own framework. For any cross-border unit, sentences 1 and 2 are scoped to the Labrador
     portion, because that is the crosswalk's own denominator.
 
-    Build 12 item 2: every percentage names its denominator in words, per-ecodistrict shares of
+    every percentage names its denominator in words, per-ecodistrict shares of
     95% and up are stated as "entirely"/"almost entirely" rather than as noise-precision
     numbers, and the closing sentence states a *change* (the CERQ correspondence) rather than
     where the text came from. Plain declarative (Yukon voice), no em/en dashes.
@@ -470,7 +470,7 @@ def change_section(fdata) -> str:
     # it equals Σ Shape_Area over the NL LINKIDs exactly, for every pilot unit). So "of its total
     # area" is truthful ONLY for a single-jurisdiction unit; any cross-border unit must say
     # "Labrador area", whichever jurisdiction holds the majority. Naming the denominator in words
-    # (Build 12 item 2) is what makes this visible.
+    # is what makes this visible.
     cross_border = len({j for j, _ in juris}) > 1
     lead = "Within Labrador, this unit" if cross_border else "This unit"
     of_subject = "this unit's Labrador area" if cross_border else "the unit's total area"

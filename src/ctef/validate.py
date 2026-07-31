@@ -1,4 +1,4 @@
-"""Number-fidelity validation — the auditability backbone (Build 02, precision-aware).
+"""Number-fidelity validation — the auditability backbone.
 
 Real rolled-up values are long floats; a faithful model rounds them ("-6.07" -> "-6.1",
 "31.99%" -> "32%"). So instead of exact float-set membership we match **precision-aware**:
@@ -77,7 +77,7 @@ def allowed_numbers(data: FactsheetData) -> set[float]:
             if pct is not None:
                 allowed.add(float(pct))
     # Jurisdiction split percentages (deterministic from PRNAME x Shape_Area) — authoritative;
-    # the LLM restates them in `identity` and the change section reproduces them (Build 08).
+    # the LLM restates them in `identity` and the change section reproduces them.
     for _juris, pct in getattr(data, "jurisdictions", []) or []:
         allowed.add(float(pct))
     # Per-ecodistrict former-NL origin percentages (deterministic change section).
@@ -93,7 +93,7 @@ def allowed_numbers(data: FactsheetData) -> set[float]:
         allowed.add(float(count))
     if nonnl:
         allowed.add(float(sum(c for _, c in nonnl)))
-    # How many CERQ ecological districts the Quebec part takes in (Build 12): a deterministic
+    # How many CERQ ecological districts the Quebec part takes in: a deterministic
     # count of distinct CERQ Level 4 ids from the QC crosswalk, stated by the change section.
     if any(j == "Quebec" for j, _ in nonnl):
         from .quebec import cerq_correspondence

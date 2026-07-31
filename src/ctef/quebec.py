@@ -1,10 +1,10 @@
-"""Quebec CERQ evidence module — Build 11 (mirrors ``sources.py``).
+"""Quebec CERQ evidence module (mirrors ``sources.py``).
 
 Quebec describes its territory through the CERQ (Cadre écologique de référence du Québec) as
 **coded abiotic attributes**. The QC crosswalk carries the codes per ecodistrict; the
 ``CR_DOM_*`` tables decode them. This module does the deterministic decode and aggregates a
 compact, area-weighted evidence bundle for the Quebec component of an ecoregion, following
-``data/quebec/QC_CTEF2026_Crosswalk_AI_Ready_Guide_v1.1_Covenant.md``.
+``data/quebec/QC_CTEF2026_Crosswalk_AI_Ready_Guide_v1.1.md``.
 
 Division of work (guide §2): deterministic code decodes and aggregates; the language model only
 interprets the already-decoded terms into English prose (keeping proper names French). CERQ
@@ -32,8 +32,7 @@ DOM_DIR = QC_ROOT / "tables" / "cr_dom"
 VALID_INPUT_ID = "QC_CERQ2026_NIV4_DISTRICT_ECOLOGIQUE"
 CERQ_SOURCE = "CERQ (Cadre écologique de référence du Québec)"
 CERQ_CAVEAT = "decoded CERQ Level 3/4 abiotic attributes; Quebec component; abiotic only, coarser than the Atlas"
-# Reader-facing source_note clause (Build 12 item 1 compresses the Build 11 wording; the full
-# "abiotic only, coarser than the Nature Atlas" explanation now lives in the references block).
+# Reader-facing source_note clause.
 CERQ_FRAGMENT = "the Quebec portion from CERQ Level 3/4 abiotic attributes"
 
 # Crosswalk field -> CR_DOM table (guide §11). ZONE_TER is deliberately excluded (guide §4.4).
@@ -181,8 +180,8 @@ def jurisdiction_fragments(fdata, cerq: CerqBundle) -> tuple[list[str], list[str
     internal qa notes. The Quebec portion cites decoded CERQ; other jurisdictions (e.g. Nunavut)
     stay undescribed until their source is wired. Coverage gaps are disclosed in qa, never faked.
 
-    Returns (reader-facing fragments, qa notes) — Build 12 item 1 keeps the counts and the
-    coverage-gap wording out of the reader-facing note.
+    Returns (reader-facing fragments, qa notes). Counts and coverage-gap wording stay out of
+    the reader-facing note.
     """
     from .crosswalk import nonnl_ecodistrict_counts
 
@@ -200,7 +199,7 @@ class CerqCorrespondence:
     """What the CTEF unit's Quebec part corresponds to in Quebec's own framework: how many CERQ
     ecological districts (the CERQ Level 4 unit, ``NOM_DIST_E`` = *district écologique*) it takes
     in, and the natural province (Level 1) they sit in. Both are deterministic crosswalk facts,
-    so the count is an authoritative number the change section may state (Build 12 item 2)."""
+    so the count is an authoritative number the change section may state."""
 
     district_count: int
     province: str  # dominant natural province, verbatim French

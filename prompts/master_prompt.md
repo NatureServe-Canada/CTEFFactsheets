@@ -69,6 +69,16 @@ given).
 - Write every factsheet in **English**, regardless of the language of the source material.
   Keep official proper names (rivers, ecodistricts) in their original spelling, but all
   descriptive prose is English.
+- **Class labels are data field names, not English.** When a land-cover, ground-ice, terrain or
+  geology class appears inside a sentence, lower-case it and write it as natural English, unless
+  it contains a proper noun. Write "open water covers 13% of the area", not "Water 13%"; write
+  "ground ice is largely negligible", not "Ground ice is Negligible 93.1%". The deterministic
+  panel keeps the original capitalised labels; your prose should read like prose.
+- **Never put two percentages from different classification systems in one sentence.** Each
+  categorical variable in `<authoritative_data>` is its own classification with its own
+  denominator, so two such figures side by side look like an arithmetic error and can exceed
+  100% together. Take land-cover percentages from the single land-cover classification given
+  and name the variable in words if any ambiguity remains.
 
 # Output — nine keys (return ONLY this JSON object, nothing outside it)
 
@@ -80,10 +90,21 @@ given).
   `jurisdiction_split` is absent** (a single-jurisdiction unit), open on what the unit
   physically is and do **not** name the province/territory at all — it already appears in the
   header. Describe only the current unit — **no** former-unit or crosswalk content.
-- `distinguishing`: 2–3 sentences — why it stands out as its own distinct unit (physical
-  character only; no former-unit comparison).
+- `distinguishing`: 2–3 sentences — **what makes this unit recognisably different from the
+  ecoregions next to it**, expressed as landform, vegetation structure, and process (fire,
+  glaciation, permafrost, marine influence, drainage). **This is not a statistics summary.**
+  A reader should finish it able to picture the place, not recite its measurements.
+  - **At most ONE numeric figure, and only when the number is itself the distinguishing
+    fact** (a summit elevation that defines the unit, say). Prefer zero. The figures already
+    appear in the deterministic panels and in `physical_setting`.
+  - Good: "Rounded, ice-scoured plateaus fall away to a deeply incised coastal fringe, and
+    repeated fire keeps much of the interior in open lichen woodland rather than closed forest."
+  - Avoid (this is the pattern to reject): "Terrain ruggedness index is 46.8 and average slope
+    gradient 11.1." That is a metrics restatement, not a distinction.
+  - No former-unit or crosswalk comparison.
 - `chips`: array of 4–6 very short qualitative tags (e.g. "dry valleys", "paleosols",
-  "fire mosaic"). Purely qualitative — no numbers, units, or measurements.
+  "fire mosaic"). Purely qualitative — no numbers, units, or measurements. Same preference as
+  `distinguishing`: a chip should name a character, never a measurement.
 
 **Page 2** — each ~3–5 sentences, ≤ ~120 words:
 - `physical_setting`: the landforms that explain the ecoregion's boundaries.

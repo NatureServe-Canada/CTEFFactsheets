@@ -138,7 +138,7 @@ def test_change_section_qc_majority_scoped():
     cs = change_section(load_factsheet_data(COTE_NORD))
     assert "Within Labrador" in cs and "of its Labrador area" in cs  # Build 12 wording
     assert "In Quebec, the unit takes in" in cs
-    # Build 12 item 2: the whole-unit Quebec share (88.4%) is deliberately gone from this
+    # the whole-unit Quebec share (88.4%) is deliberately gone from this
     # paragraph — it was a third, unlabelled denominator. It still appears in the page header.
     assert "88.4%" not in cs
 
