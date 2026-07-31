@@ -1,0 +1,704 @@
+{
+  "ecoregion_id": "boreal_woodland_torngat_mountains",
+  "ecoregion_name": "Boreal Woodland Torngat Mountains",
+  "ecozone_name": "Taiga Shield",
+  "total_area_km2": 3747.3,
+  "ecodistrict_count": 1,
+  "ecodistrict_names": [
+    "Saglek"
+  ],
+  "ecodistricts": [
+    {
+      "name": "Saglek",
+      "linkid": "ED0749",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 3747291740.7889824
+    }
+  ],
+  "jurisdictions": [
+    [
+      "Newfoundland and Labrador",
+      100.0
+    ]
+  ],
+  "owning_jurisdiction": "Newfoundland and Labrador",
+  "scenario": "pending-crosswalk",
+  "old_ecoregion": "",
+  "slots": {
+    "identity": "A coastal-to-upland Taiga Shield ecoregion of glacially sculpted fjords, steep valleys and upland plateaus, combining extensive lichen- and shrub-dominated tundra with limited pockets of needleleaf woodland. Exposed rock, narrow valley floors and a coastal drainage network structure the landscape and its vegetation.",
+    "distinguishing": "Fjord-carved, U-shaped valleys and steep rocky slopes frame broad expanses of lichen mats and low shrublands, giving the unit a stark coastal-to-montane character. Coastal influence and discontinuous permafrost create a juxtaposition of peatland plains and exposed rock where krummholz and small stands of spruce persist in sheltered sites.",
+    "chips": [
+      "fjord-lined coast",
+      "U-shaped glacial valleys",
+      "lichen-moss tundra",
+      "palsa bogs and peatlands",
+      "tuckamore and krummholz",
+      "steep rocky slopes"
+    ],
+    "physical_setting": "Glacial sculpting has produced steep fjords, deep U-shaped valleys and rounded upland plateaus that drain to the Labrador Sea. The unit covers 3,747 km², with elevations averaging 241 m and ranging from 0 to 1,205 m. Slope terrain forms dominate the area, with slope classified over 49.7% of the mapped terrain, while valley and hollow forms concentrate water and peat accumulation.",
+    "soils_parent_materials_permafrost": "Soils are thin and patchy on exposed bedrock and steep slopes, with reworked glaciofluvial and alluvial deposits and colluvial fans on valley floors and aprons. Peatlands and palsa bogs occur where drainage is impeded, and permafrost persists near the coast. Ground ice is mapped as negligible over 67.5% of the area and low over 30.4% of the area.",
+    "climate_hydrology": "The climate is subarctic, with mean annual temperature -4.2°C, mean warmest-month temperature 9.1°C and mean coldest-month temperature -18.7°C. Mean annual precipitation is 686 mm, with mean summer precipitation 325 mm, concentrating moisture in the warmer months. Rivers and meltwater channels drain steep valleys to fiords and coastal inlets, and numerous open-water features punctuate the coastal lowlands.",
+    "vegetation_landcover": "Vegetation is dominated by lichen- and shrub-dominated tundra across uplands, with pockets of shrubs and trees in sheltered valleys and coastal benches. Sub-polar or polar grassland lichen moss covers 38.1% of the area and sub-polar or polar shrubland lichen moss covers 25.5%, while sub-polar or polar barren lichen moss accounts for 14.6% and temperate or sub-polar needleleaf forest 2.7%. The Indicator value (General boreal group) is 161, reflecting a modest boreal tree signal confined to favoured coastal and valley sites.",
+    "highlights": [
+      "Extensive lichen-moss tundra and shrub-lichen mosaics across uplands",
+      "Fjord-carved coastline with steep U-shaped valleys and deep drainage channels",
+      "Palsa peatlands and discontinuous permafrost near the coast",
+      "Scattered pockets of coastal needleleaf woodland and krummholz",
+      "Numerous streams and open-water features feeding fjords and inlets"
+    ],
+    "change_since_1995": "This unit is drawn entirely from the former NL Torngat ecoregion (100% of its total area). Its single ecodistrict, Saglek, comes entirely from the former NL Torngat ecoregion."
+  },
+  "section_provenance": {
+    "identity": "document",
+    "distinguishing": "document",
+    "chips": "document",
+    "physical_setting": "data",
+    "soils_parent_materials_permafrost": "data",
+    "climate_hydrology": "data",
+    "vegetation_landcover": "data",
+    "highlights": "document",
+    "change_since_1995": "data"
+  },
+  "validation": {
+    "passed": true,
+    "flagged": {},
+    "regenerated_once": false
+  },
+  "continuous": [
+    {
+      "name": "Mean annual temperature",
+      "unit": "°C",
+      "mean": -4.189004757688582,
+      "min": -6.412608623504639,
+      "max": -2.8332743644714355,
+      "source": "MAT_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean warmest-month temperature",
+      "unit": "°C",
+      "mean": 9.085615116572113,
+      "min": 6.890753746032715,
+      "max": 10.300000190734863,
+      "source": "MWMT_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean coldest-month temperature",
+      "unit": "°C",
+      "mean": -18.725888965129236,
+      "min": -21.19447898864746,
+      "max": -16.944149017333984,
+      "source": "MCMT_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean annual precipitation",
+      "unit": "mm",
+      "mean": 685.8824282705748,
+      "min": 541.3551025390625,
+      "max": 923.2652587890625,
+      "source": "MAP_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean summer precipitation",
+      "unit": "mm",
+      "mean": 324.60007632117026,
+      "min": 272.0119934082031,
+      "max": 412.92657470703125,
+      "source": "MSP_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Chilling degree-days",
+      "unit": "degree-days",
+      "mean": 2488.9439171561285,
+      "min": 2157.109619140625,
+      "max": 3021.259033203125,
+      "source": "DD_0_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Growing degree-days",
+      "unit": "degree-days",
+      "mean": 353.9089687251507,
+      "min": 198.88137817382812,
+      "max": 467.0342712402344,
+      "source": "DD5_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Climate moisture index",
+      "unit": "mm",
+      "mean": 55.30744322327935,
+      "min": 38.74644088745117,
+      "max": 83.01809692382812,
+      "source": "CMI_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Climatic moisture deficit",
+      "unit": "mm",
+      "mean": 3.3366704254379944,
+      "min": 0.0,
+      "max": 29.9628849029541,
+      "source": "CMD_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean annual relative humidity",
+      "unit": "%",
+      "mean": 72.03322461477066,
+      "min": 71.0,
+      "max": 74.33243560791016,
+      "source": "RH_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Continentality (temperature difference)",
+      "unit": "°C",
+      "mean": 27.81058227310114,
+      "min": 26.799999237060547,
+      "max": 29.535198211669922,
+      "source": "TD_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean winter temperature",
+      "unit": "°C",
+      "mean": -16.44080306994467,
+      "min": -18.803543090820312,
+      "max": -14.699999809265137,
+      "source": "Tave_wt_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean spring temperature",
+      "unit": "°C",
+      "mean": -7.340710996131239,
+      "min": -9.750260353088379,
+      "max": -5.849911689758301,
+      "source": "Tave_sp_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean summer temperature",
+      "unit": "°C",
+      "mean": 7.58657604141731,
+      "min": 5.390753746032715,
+      "max": 8.863325119018555,
+      "source": "Tave_sm_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean autumn temperature",
+      "unit": "°C",
+      "mean": -0.5661851985622672,
+      "min": -3.03326153755188,
+      "max": 0.8500882983207703,
+      "source": "Tave_at_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Winter precipitation",
+      "unit": "mm",
+      "mean": 153.21778497337527,
+      "min": 109.47693634033203,
+      "max": 213.92356872558594,
+      "source": "PPT_wt_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Spring precipitation",
+      "unit": "mm",
+      "mean": 130.65296985330278,
+      "min": 91.00880432128906,
+      "max": 193.75877380371094,
+      "source": "PPT_sp_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Summer precipitation",
+      "unit": "mm",
+      "mean": 214.40701063764055,
+      "min": 182.5460662841797,
+      "max": 267.91357421875,
+      "source": "PPT_sm_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Autumn precipitation",
+      "unit": "mm",
+      "mean": 187.59033976996017,
+      "min": 153.14993286132812,
+      "max": 247.940673828125,
+      "source": "PPT_at_ecodistrict_metrics.csv",
+      "coverage": 0.9871128953576445,
+      "qa_note": ""
+    },
+    {
+      "name": "Slope gradient",
+      "unit": "",
+      "mean": 11.127218824197186,
+      "min": 0.00105867232196033,
+      "max": 66.3753662109375,
+      "source": "Slope90_ecodistrict_metrics.csv",
+      "coverage": 0.9700956454579679,
+      "qa_note": ""
+    },
+    {
+      "name": "Terrain ruggedness index",
+      "unit": "",
+      "mean": 46.842569024343376,
+      "min": 0.02258952334523201,
+      "max": 312.6001892089844,
+      "source": "TRI90_ecodistrict_metrics.csv",
+      "coverage": 0.9700956454579679,
+      "qa_note": ""
+    },
+    {
+      "name": "Valley depth",
+      "unit": "m",
+      "mean": 687.897495269956,
+      "min": 0.0,
+      "max": 1143.7880859375,
+      "source": "VD300_ecodistrict_metrics.csv",
+      "coverage": 0.9700956454579679,
+      "qa_note": ""
+    },
+    {
+      "name": "Broad-scale elevation deviation",
+      "unit": "m",
+      "mean": -0.03613659292894626,
+      "min": -2.736539602279663,
+      "max": 56.89126205444336,
+      "source": "DevBroad_ecodistrict_metrics.csv",
+      "coverage": 0.9700956454579679,
+      "qa_note": ""
+    },
+    {
+      "name": "Elevation",
+      "unit": "m",
+      "mean": 241.17750685050765,
+      "min": 0.0,
+      "max": 1204.9273681640625,
+      "source": "Elev_ecodistrict_metrics.csv",
+      "coverage": 1.0001045979972019,
+      "qa_note": ""
+    },
+    {
+      "name": "Indicator value (General boreal group)",
+      "unit": "",
+      "mean": 160.9028015,
+      "min": null,
+      "max": null,
+      "source": "IndVal_groups_ecodistrict.csv",
+      "coverage": null,
+      "qa_note": "Indicator value (IndVal), General boreal group, area-weighted mean of ecodistrict values (Dufrene and Legendre 1997); a summed indicator score, not a percentage, and an ecoregion-level approximation rather than a re-computed IndVal."
+    }
+  ],
+  "categorical": [
+    {
+      "name": "Land cover",
+      "source": "Landcov_ecodistrict_metrics.csv",
+      "coverage": 0.9998978086534298,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Sub-polar or polar grassland lichen moss",
+          "proportion": 0.38120719671639725,
+          "area_m2": 1428348600.0
+        },
+        {
+          "label": "Sub-polar or polar shrubland lichen moss",
+          "proportion": 0.2553513712423425,
+          "area_m2": 956778300.0
+        },
+        {
+          "label": "Sub-polar or polar barren lichen moss",
+          "proportion": 0.14585855412333495,
+          "area_m2": 546518700.0
+        },
+        {
+          "label": "Water",
+          "proportion": 0.08797227730763023,
+          "area_m2": 329624100.0
+        },
+        {
+          "label": "Barren land",
+          "proportion": 0.08721133004358153,
+          "area_m2": 326772900.0
+        },
+        {
+          "label": "Temperate or sub-polar needleleaf forest",
+          "proportion": 0.026998975795727933,
+          "area_m2": 101162700.0
+        },
+        {
+          "label": "Snow and ice",
+          "proportion": 0.007816042920500227,
+          "area_m2": 29286000.0
+        },
+        {
+          "label": "Temperate or sub-polar shrubland",
+          "proportion": 0.006275172750401611,
+          "area_m2": 23512500.0
+        },
+        {
+          "label": "Sub-polar taiga needleleaf forest",
+          "proportion": 0.0012872210820823822,
+          "area_m2": 4823100.0
+        },
+        {
+          "label": "Wetland",
+          "proportion": 1.633346400104534e-05,
+          "area_m2": 61200.0
+        },
+        {
+          "label": "Temperate or sub-polar broadleaf deciduous forest",
+          "proportion": 5.5245540003535715e-06,
+          "area_m2": 20700.0
+        }
+      ]
+    },
+    {
+      "name": "Land cover register",
+      "source": "LandReg_ecodistrict_metrics.csv",
+      "coverage": 0.9989123769722492,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Grassland and shrubland",
+          "proportion": 0.6810995763776502,
+          "area_m2": 2549502900.0
+        },
+        {
+          "label": "Sparsely vegetated land",
+          "proportion": 0.15048799880936609,
+          "area_m2": 563309100.0
+        },
+        {
+          "label": "Barren land",
+          "proportion": 0.0972831090355697,
+          "area_m2": 364151700.0
+        },
+        {
+          "label": "Inland water body",
+          "proportion": 0.0557575877064645,
+          "area_m2": 208712700.0
+        },
+        {
+          "label": "Permanent snow and ice",
+          "proportion": 0.008291880343216092,
+          "area_m2": 31038300.0
+        },
+        {
+          "label": "Treed non-wetland",
+          "proportion": 0.0065347816814530155,
+          "area_m2": 24461100.0
+        },
+        {
+          "label": "Built-up and artificial surface",
+          "proportion": 0.0005227055953301762,
+          "area_m2": 1956600.0
+        },
+        {
+          "label": "Wetland non-treed",
+          "proportion": 1.68304469517536e-05,
+          "area_m2": 63000.0
+        },
+        {
+          "label": "Treed area disturbance",
+          "proportion": 5.530003998433326e-06,
+          "area_m2": 20700.0
+        }
+      ]
+    },
+    {
+      "name": "Surficial geology",
+      "source": "Surf_ecodistrict_metrics.csv",
+      "coverage": 0.8188486004467556,
+      "qa_note": "",
+      "label_quality": "several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream",
+      "classes": [
+        {
+          "label": "T",
+          "proportion": 0.5477836577539338,
+          "area_m2": 1680854760.8581095
+        },
+        {
+          "label": "R",
+          "proportion": 0.3348897702284001,
+          "area_m2": 1027597403.9808645
+        },
+        {
+          "label": "T",
+          "proportion": 0.11732657201766622,
+          "area_m2": 360012432.5717709
+        }
+      ]
+    },
+    {
+      "name": "Ground ice abundance",
+      "source": "Gice_ecodistrict_metrics.csv",
+      "coverage": 0.546261177831062,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Negligible",
+          "proportion": 0.6751343429408891,
+          "area_m2": 1382000000.0
+        },
+        {
+          "label": "Low",
+          "proportion": 0.30434782608695654,
+          "area_m2": 623000000.0
+        },
+        {
+          "label": "Medium",
+          "proportion": 0.015144113336590131,
+          "area_m2": 31000000.0
+        },
+        {
+          "label": "High",
+          "proportion": 0.00537371763556424,
+          "area_m2": 11000000.0
+        }
+      ]
+    },
+    {
+      "name": "Bedrock geology",
+      "source": "BedGeo_ecodistrict_metrics.csv",
+      "coverage": 1.0000000000181024,
+      "qa_note": "",
+      "label_quality": "several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream",
+      "classes": [
+        {
+          "label": "Low",
+          "proportion": 0.6246042566721337,
+          "area_m2": 2340574372.3314986
+        },
+        {
+          "label": "Possible",
+          "proportion": 0.2786474247078492,
+          "area_m2": 1044173193.2187452
+        },
+        {
+          "label": "Low",
+          "proportion": 0.027929978949607085,
+          "area_m2": 104661779.44016741
+        },
+        {
+          "label": "Low",
+          "proportion": 0.027550691311705656,
+          "area_m2": 103240478.0072503
+        },
+        {
+          "label": "Low",
+          "proportion": 0.024196863928722646,
+          "area_m2": 90672708.35473862
+        },
+        {
+          "label": "Low",
+          "proportion": 0.01707078442998161,
+          "area_m2": 63969209.50441725
+        }
+      ]
+    },
+    {
+      "name": "Geomorphon terrain form",
+      "source": "GeoMor90_ecodistrict_metrics.csv",
+      "coverage": 0.9700956454579679,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Slope",
+          "proportion": 0.496626514614723,
+          "area_m2": 1805352300.0
+        },
+        {
+          "label": "Spur",
+          "proportion": 0.1402447448049662,
+          "area_m2": 509822100.0
+        },
+        {
+          "label": "Hollow",
+          "proportion": 0.10474516147720335,
+          "area_m2": 380772900.0
+        },
+        {
+          "label": "Valley",
+          "proportion": 0.07899392594375147,
+          "area_m2": 287161200.0
+        },
+        {
+          "label": "Ridge",
+          "proportion": 0.07722474008119538,
+          "area_m2": 280729800.0
+        },
+        {
+          "label": "Footslope",
+          "proportion": 0.05218652655784168,
+          "area_m2": 189710100.0
+        },
+        {
+          "label": "Flat",
+          "proportion": 0.02905341871771904,
+          "area_m2": 105615900.0
+        },
+        {
+          "label": "Summit",
+          "proportion": 0.013037161815888805,
+          "area_m2": 47393100.0
+        },
+        {
+          "label": "Shoulder",
+          "proportion": 0.007018810411903903,
+          "area_m2": 25515000.0
+        },
+        {
+          "label": "Pit",
+          "proportion": 0.0008689955748071498,
+          "area_m2": 3159000.0
+        }
+      ]
+    }
+  ],
+  "crosswalk_matches": [
+    {
+      "nl_unit": "Torngat",
+      "ctef_overlap_pct": 99.99784591736699,
+      "nl_overlap_pct": 12.447514116138793,
+      "relationship_type": "CTEF unit mostly within larger NL unit",
+      "reliance": "moderate-high (NL unit is broader than this CTEF unit)",
+      "rank": 1
+    }
+  ],
+  "source_note": "Description: Labrador Nature Atlas Vol. 2 (Torngat). Quantitative values from the CTEF ClORP ecodistrict metrics.",
+  "qa_notes": [
+    "Surficial geology: withheld from the prose and the panel because several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream. The values remain on the record for audit.",
+    "Ground ice is shown where mapped; absence is not evidence of zero ground ice.",
+    "Bedrock geology: withheld from the prose and the panel because several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream. The values remain on the record for audit.",
+    "Torngat source has no ecoregion-level overview section; the head of the file was used instead.",
+    "Indicator value (IndVal), General boreal group, area-weighted mean of ecodistrict values (Dufrene and Legendre 1997); a summed indicator score, not a percentage, and an ecoregion-level approximation rather than a re-computed IndVal.",
+    "NOTE for the data owner: the source file's WesternTemperate/WesternMontane columns show high values here, which is ecologically impossible for Labrador (those species are absent); those groups are treated as anomalous and withheld pending confirmation.",
+    "Only the General boreal group is reader-facing; the other four groups are recorded in species_indval but not printed.",
+    "References: the 2020 Canada Land Cover entry uses a name-only fallback form. The shipped ClassIndex_v2.pdf states no recommended citation, producer or year, so none is asserted.",
+    "References: the WhiteboxTools and SAGA GIS entries cite the documentation named under \"Core References\" in TerrainModelling_Readme.docx; that readme states no author or year, so neither is asserted.",
+    "References: the ClimateNA entry is UNVERIFIED. The shipped ClimateNA_Help.docx cites only \"Wang et al. 2016\" and gives version 7.41; the author names were supplied from general knowledge rather than from the package, and no journal is asserted. Candidate reference, requires verification before publication: Wang, T., Hamann, A., Spittlehouse, D., & Carroll, C. (2016). Locally downscaled and spatially customizable climate data for historical and future periods for North America. PLoS ONE, 11(6), e0156720."
+  ],
+  "source_documents": [
+    "Nature Atlas Vol 2 — Torngat"
+  ],
+  "source_budget": [
+    {
+      "document": "Nature Atlas Vol 2 — Torngat",
+      "overlap_pct": 100.0,
+      "chars_available": 10042,
+      "chars_fed": 10042,
+      "truncated": false,
+      "overview_detected": false
+    }
+  ],
+  "references": [
+    {
+      "key": "landcov",
+      "apa": "2020 Canada Land Cover [Data set]. (Class index version 2).",
+      "verified": false,
+      "stated_in": "ClassIndex_v2.pdf (states no citation, producer or year)"
+    },
+    {
+      "key": "indval",
+      "apa": "Dufrêne, M., & Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.",
+      "verified": true,
+      "stated_in": "Some indices of vegetation importance.docx, reference list"
+    },
+    {
+      "key": "clorp",
+      "apa": "Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.",
+      "verified": true,
+      "stated_in": "README_ClORP_ecodistrict_metrics_20260622.md, header"
+    },
+    {
+      "key": "scanfi",
+      "apa": "Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., & Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc",
+      "verified": true,
+      "stated_in": "SCANFI _readme.txt, dataset citation"
+    },
+    {
+      "key": "mrdem",
+      "apa": "Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977",
+      "verified": true,
+      "stated_in": "MRDEM_readme.docx, section 6 (Citation)"
+    },
+    {
+      "key": "groundice",
+      "apa": "O'Neill, H. B., Wolfe, S. A., & Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294",
+      "verified": true,
+      "stated_in": "of_8713_v1_1_readme.rtf, \"Recommended citation\""
+    },
+    {
+      "key": "atlas",
+      "apa": "Riley, J. L., Notzl, L., & Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.",
+      "verified": true,
+      "stated_in": "Labrador-Nature-Atlas-Vol2.pdf, title page"
+    },
+    {
+      "key": "saga",
+      "apa": "SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/",
+      "verified": false,
+      "stated_in": "TerrainModelling_Readme.docx, \"Core References\""
+    },
+    {
+      "key": "landreg",
+      "apa": "Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.",
+      "verified": true,
+      "stated_in": "16-510-x2025001-eng.pdf, title page"
+    },
+    {
+      "key": "climatena",
+      "apa": "Wang, T., Hamann, A., Spittlehouse, D., & Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/",
+      "verified": false,
+      "stated_in": "ClimateNA_Help.docx (in-text 'Wang et al. 2016' only; no full reference)"
+    },
+    {
+      "key": "whitebox",
+      "apa": "WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html",
+      "verified": false,
+      "stated_in": "TerrainModelling_Readme.docx, \"Core References\""
+    }
+  ],
+  "indval_pilot_range": [
+    24,
+    180
+  ],
+  "provenance": {
+    "provider": "openai",
+    "model": "gpt-5-mini",
+    "generated_at": "2026-07-31T01:39:32.264651+00:00",
+    "data_status": "Draft roll-up from the ClORP ecodistrict metrics (pilot)."
+  }
+}

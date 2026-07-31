@@ -1,0 +1,865 @@
+{
+  "ecoregion_id": "michikamau_smallwood",
+  "ecoregion_name": "Michikamau-Smallwood",
+  "ecozone_name": "Taiga Shield",
+  "total_area_km2": 71217.6,
+  "ecodistrict_count": 11,
+  "ecodistrict_names": [
+    "Atikonak Lake",
+    "Basses collines du lac Bright Sand",
+    "Buttes du Lac Fleur-de-May",
+    "Buttes du Lac Long",
+    "Domagaya Lake",
+    "Joseph Lake",
+    "Labrador Trough",
+    "Monticules du Lac Ménistouc",
+    "Red Wine Mountains",
+    "Smallwood Reservoir",
+    "Upper Naskaupi"
+  ],
+  "ecodistricts": [
+    {
+      "name": "Atikonak Lake",
+      "linkid": "ED0760",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 7267570113.340894
+    },
+    {
+      "name": "Basses collines du lac Bright Sand",
+      "linkid": "ED1546",
+      "jurisdiction": "Quebec",
+      "area_m2": 832591348.0502706
+    },
+    {
+      "name": "Buttes du Lac Fleur-de-May",
+      "linkid": "ED1547",
+      "jurisdiction": "Quebec",
+      "area_m2": 3501765852.9152
+    },
+    {
+      "name": "Buttes du Lac Long",
+      "linkid": "ED1548",
+      "jurisdiction": "Quebec",
+      "area_m2": 725372296.9086893
+    },
+    {
+      "name": "Domagaya Lake",
+      "linkid": "ED0761",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 10440138065.531939
+    },
+    {
+      "name": "Joseph Lake",
+      "linkid": "ED0762",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 16084929643.175587
+    },
+    {
+      "name": "Labrador Trough",
+      "linkid": "ED0763",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 9998006690.650805
+    },
+    {
+      "name": "Monticules du Lac Ménistouc",
+      "linkid": "ED1549",
+      "jurisdiction": "Quebec",
+      "area_m2": 1219017034.28299
+    },
+    {
+      "name": "Red Wine Mountains",
+      "linkid": "ED0764",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 3453854628.308074
+    },
+    {
+      "name": "Smallwood Reservoir",
+      "linkid": "ED0765",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 14536758846.911974
+    },
+    {
+      "name": "Upper Naskaupi",
+      "linkid": "ED0766",
+      "jurisdiction": "Newfoundland and Labrador",
+      "area_m2": 3157617808.557386
+    }
+  ],
+  "jurisdictions": [
+    [
+      "Newfoundland and Labrador",
+      91.18371783996962
+    ],
+    [
+      "Quebec",
+      8.816282160030372
+    ]
+  ],
+  "owning_jurisdiction": "Newfoundland and Labrador",
+  "scenario": "pending-crosswalk",
+  "old_ecoregion": "",
+  "slots": {
+    "identity": "91.2% in Newfoundland and Labrador, 8.8% in Quebec. The ecoregion is a lake-studded, rolling plateau of the central Labrador uplands, combining broad flat to gently undulating plateaus with numerous lakes and locally rugged granite and gneiss hills. It covers 71,218 km².",
+    "distinguishing": "Broad, water-dotted plateaus with extensive lichen-spruce woodlands distinguish this unit from adjacent, more coastal or mountainous regions. Frequent wildfire and a pattern of well-drained rocklands grading to peatland basins produce an open woodland-to-peatland mosaic rather than continuous closed-canopy forest.",
+    "chips": [
+      "lake-studded plateau",
+      "granite and gneiss hills",
+      "eskers and drumlins",
+      "open lichen-spruce woodland",
+      "patterned peatlands",
+      "fire-maintained mosaic"
+    ],
+    "physical_setting": "Rounded, glacially scoured plateaus and broad undulating uplands dominate, with isolated, locally rugged hills rising above the general surface. Glacial deposits such as eskers, drumlins and glaciofluvial materials mantle much of the bedrock and concentrate in valleys and river terraces. Elevation averages 536 m, ranging from 41.6 m to 967 m, and a network of large lakes and reservoirs is integral to the landscape.",
+    "soils_parent_materials_permafrost": "Surficial cover is commonly veneer tills, deeper tills on lower slopes, and pockets of glaciofluvial sand and gravel with local organic deposits in lowland basins. Peatland basins and fen complexes occupy poorly drained flats and lake margins. Permafrost occurs in scattered patches, mainly in peatlands, and mapped ground ice is classed as negligible.",
+    "climate_hydrology": "The climate is subarctic with cold winters and cool, short summers, mean annual temperature is -3.1 °C and mean warmest-month temperature is 13.7 °C. Annual precipitation is moderate, mean 806 mm, with much of the moisture falling in the warm season (mean summer precipitation 438 mm). Hydrology is lake- and river-dominated, with large, interconnected lakes and reservoirs and slow to medium river flows across till and glaciofluvial plains.",
+    "vegetation_landcover": "Forest and woodland dominate, with temperate or sub-polar needleleaf forest accounting for 47.2% of the mapped cover and open water 25.9%; lesser covers include sub-polar taiga needleleaf forest and wetlands. Vegetation is transitional from open lichen-rich spruce woodland and shrub-lichen stands on dry, well-drained rocklands to denser spruce-feathermoss forests on more mesic sites and peatland complexes in lowlands. The indicator value for the general boreal tree group is 130, reflecting a strong boreal tree-species signal.",
+    "highlights": [
+      "Extensive interconnected lakes and the Smallwood Reservoir system",
+      "Open lichen-spruce woodlands maintained by repeated wildfire",
+      "Patterned fen peatlands and tamarack fens along lowland margins",
+      "Scattered permafrost in peatlands and depressions",
+      "Important habitat for waterfowl and woodland caribou"
+    ],
+    "change_since_1995": "About 89.5% of this unit's Labrador area is drawn from the former NL Michikamau-Smallwood, and 10.2% from the former NL Nipishish-Goose. By ecodistrict, Atikonak Lake, Domagaya Lake, Joseph Lake, Labrador Trough, and Smallwood Reservoir come almost entirely from the former NL Michikamau-Smallwood; Red Wine Mountains and Upper Naskaupi come entirely from the former NL Nipishish-Goose. In Quebec, the unit takes in 21 CERQ ecological districts within the Plateau du Labrador central natural province."
+  },
+  "section_provenance": {
+    "identity": "data",
+    "distinguishing": "document",
+    "chips": "document",
+    "physical_setting": "document",
+    "soils_parent_materials_permafrost": "document",
+    "climate_hydrology": "data",
+    "vegetation_landcover": "data",
+    "highlights": "document",
+    "change_since_1995": "data"
+  },
+  "validation": {
+    "passed": true,
+    "flagged": {},
+    "regenerated_once": false
+  },
+  "continuous": [
+    {
+      "name": "Mean annual temperature",
+      "unit": "°C",
+      "mean": -3.107049592476725,
+      "min": -5.699999809265137,
+      "max": -0.8188120722770691,
+      "source": "MAT_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean warmest-month temperature",
+      "unit": "°C",
+      "mean": 13.749336065890333,
+      "min": 11.664403915405273,
+      "max": 15.194478988647461,
+      "source": "MWMT_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean coldest-month temperature",
+      "unit": "°C",
+      "mean": -21.457639467733518,
+      "min": -24.617263793945312,
+      "max": -17.77157211303711,
+      "source": "MCMT_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean annual precipitation",
+      "unit": "mm",
+      "mean": 805.8220746900706,
+      "min": 712.2157592773438,
+      "max": 1011.9913330078125,
+      "source": "MAP_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean summer precipitation",
+      "unit": "mm",
+      "mean": 437.865003259758,
+      "min": 385.5113830566406,
+      "max": 524.4598999023438,
+      "source": "MSP_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Chilling degree-days",
+      "unit": "degree-days",
+      "mean": 2633.9181359487975,
+      "min": 2048.2666015625,
+      "max": 3257.65185546875,
+      "source": "DD_0_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Growing degree-days",
+      "unit": "degree-days",
+      "mean": 785.7451527496905,
+      "min": 549.658203125,
+      "max": 992.193359375,
+      "source": "DD5_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Climate moisture index",
+      "unit": "mm",
+      "mean": 54.15778288667188,
+      "min": 43.63372802734375,
+      "max": 76.87071228027344,
+      "source": "CMI_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Climatic moisture deficit",
+      "unit": "mm",
+      "mean": 17.7930602231248,
+      "min": 0.0,
+      "max": 51.21875762939453,
+      "source": "CMD_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean annual relative humidity",
+      "unit": "%",
+      "mean": 59.36152156680509,
+      "min": 55.0,
+      "max": 65.9964599609375,
+      "source": "RH_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Continentality (temperature difference)",
+      "unit": "°C",
+      "mean": 35.20723868858343,
+      "min": 32.099998474121094,
+      "max": 36.691856384277344,
+      "source": "TD_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean winter temperature",
+      "unit": "°C",
+      "mean": -19.436394697870046,
+      "min": -22.49920082092285,
+      "max": -15.67428970336914,
+      "source": "Tave_wt_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean spring temperature",
+      "unit": "°C",
+      "mean": -5.034307555639858,
+      "min": -8.399999618530273,
+      "max": -3.1742899417877197,
+      "source": "Tave_sp_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean summer temperature",
+      "unit": "°C",
+      "mean": 12.043465846317924,
+      "min": 9.964404106140137,
+      "max": 13.484341621398926,
+      "source": "Tave_sm_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Mean autumn temperature",
+      "unit": "°C",
+      "mean": -0.0009553454760627696,
+      "min": -2.117262363433838,
+      "max": 2.6811881065368652,
+      "source": "Tave_at_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Winter precipitation",
+      "unit": "mm",
+      "mean": 137.27453648782992,
+      "min": 112.281494140625,
+      "max": 195.49618530273438,
+      "source": "PPT_wt_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Spring precipitation",
+      "unit": "mm",
+      "mean": 144.69904833622113,
+      "min": 124.0,
+      "max": 201.03041076660156,
+      "source": "PPT_sp_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Summer precipitation",
+      "unit": "mm",
+      "mean": 290.6319809128195,
+      "min": 260.0,
+      "max": 341.27911376953125,
+      "source": "PPT_sm_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Autumn precipitation",
+      "unit": "mm",
+      "mean": 233.20587050979896,
+      "min": 203.4342498779297,
+      "max": 303.9967956542969,
+      "source": "PPT_at_ecodistrict_metrics.csv",
+      "coverage": 0.9997104322222573,
+      "qa_note": ""
+    },
+    {
+      "name": "Slope gradient",
+      "unit": "",
+      "mean": 2.5095833441699154,
+      "min": 3.461695450823754e-05,
+      "max": 38.91139221191406,
+      "source": "Slope90_ecodistrict_metrics.csv",
+      "coverage": 0.8186572086184168,
+      "qa_note": ""
+    },
+    {
+      "name": "Terrain ruggedness index",
+      "unit": "",
+      "mean": 9.284490525954167,
+      "min": 0.0002121919533237815,
+      "max": 127.58477020263672,
+      "source": "TRI90_ecodistrict_metrics.csv",
+      "coverage": 0.8186572086184168,
+      "qa_note": ""
+    },
+    {
+      "name": "Valley depth",
+      "unit": "m",
+      "mean": 234.95350193836342,
+      "min": 0.0,
+      "max": 670.87158203125,
+      "source": "VD300_ecodistrict_metrics.csv",
+      "coverage": 0.8186572086184168,
+      "qa_note": ""
+    },
+    {
+      "name": "Broad-scale elevation deviation",
+      "unit": "m",
+      "mean": 0.061792403906879734,
+      "min": -3.236957550048828,
+      "max": 16.572553634643555,
+      "source": "DevBroad_ecodistrict_metrics.csv",
+      "coverage": 0.8186572086184168,
+      "qa_note": ""
+    },
+    {
+      "name": "Elevation",
+      "unit": "m",
+      "mean": 536.3359265316054,
+      "min": 41.563720703125,
+      "max": 967.4329223632812,
+      "source": "Elev_ecodistrict_metrics.csv",
+      "coverage": 0.9999997665095621,
+      "qa_note": ""
+    },
+    {
+      "name": "Indicator value (General boreal group)",
+      "unit": "",
+      "mean": 129.832122241329,
+      "min": null,
+      "max": null,
+      "source": "IndVal_groups_ecodistrict.csv",
+      "coverage": null,
+      "qa_note": "Indicator value (IndVal), General boreal group, area-weighted mean of ecodistrict values (Dufrene and Legendre 1997); a summed indicator score, not a percentage, and an ecoregion-level approximation rather than a re-computed IndVal."
+    }
+  ],
+  "categorical": [
+    {
+      "name": "Land cover",
+      "source": "Landcov_ecodistrict_metrics.csv",
+      "coverage": 1.000000726946007,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Temperate or sub-polar needleleaf forest",
+          "proportion": 0.47228234879970615,
+          "area_m2": 33634850400.0
+        },
+        {
+          "label": "Water",
+          "proportion": 0.2585204267433384,
+          "area_m2": 18411223500.0
+        },
+        {
+          "label": "Sub-polar taiga needleleaf forest",
+          "proportion": 0.07973705645071046,
+          "area_m2": 5678687700.0
+        },
+        {
+          "label": "Wetland",
+          "proportion": 0.07197988230845635,
+          "area_m2": 5126239800.0
+        },
+        {
+          "label": "Temperate or sub-polar shrubland",
+          "proportion": 0.056865631336308974,
+          "area_m2": 4049838000.0
+        },
+        {
+          "label": "Temperate or sub-polar grassland",
+          "proportion": 0.04909723526059383,
+          "area_m2": 3496590900.0
+        },
+        {
+          "label": "Sub-polar or polar grassland lichen moss",
+          "proportion": 0.006628712689172195,
+          "area_m2": 472081500.0
+        },
+        {
+          "label": "Sub-polar or polar shrubland lichen moss",
+          "proportion": 0.0040020346578546855,
+          "area_m2": 285015600.0
+        },
+        {
+          "label": "Urban and built-up",
+          "proportion": 0.0004477147056955066,
+          "area_m2": 31885200.0
+        },
+        {
+          "label": "Barren land",
+          "proportion": 0.00037844959612349935,
+          "area_m2": 26952300.0
+        },
+        {
+          "label": "Mixed forest",
+          "proportion": 3.980753423678575e-05,
+          "area_m2": 2835000.0
+        },
+        {
+          "label": "Sub-polar or polar barren lichen moss",
+          "proportion": 1.6959273316116343e-05,
+          "area_m2": 1207800.0
+        },
+        {
+          "label": "Temperate or sub-polar broadleaf deciduous forest",
+          "proportion": 3.7406444870122485e-06,
+          "area_m2": 266400.0
+        }
+      ]
+    },
+    {
+      "name": "Land cover register",
+      "source": "LandReg_ecodistrict_metrics.csv",
+      "coverage": 1.000000726946007,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Treed non-wetland",
+          "proportion": 0.42381586707842234,
+          "area_m2": 30183180300.0
+        },
+        {
+          "label": "Inland water body",
+          "proportion": 0.24831239749796882,
+          "area_m2": 17684231400.0
+        },
+        {
+          "label": "Grassland and shrubland",
+          "proportion": 0.13531164730918951,
+          "area_m2": 9636580800.0
+        },
+        {
+          "label": "Wetland non-treed",
+          "proportion": 0.10925016013686412,
+          "area_m2": 7780542300.0
+        },
+        {
+          "label": "Treed area disturbance",
+          "proportion": 0.047803882154584434,
+          "area_m2": 3404481300.0
+        },
+        {
+          "label": "Treed wetland",
+          "proportion": 0.024216351092544317,
+          "area_m2": 1724632200.0
+        },
+        {
+          "label": "Barren land",
+          "proportion": 0.009273373616114767,
+          "area_m2": 660428100.0
+        },
+        {
+          "label": "Built-up and artificial surface",
+          "proportion": 0.002000018981243309,
+          "area_m2": 142436700.0
+        },
+        {
+          "label": "Sparsely vegetated land",
+          "proportion": 1.6302133068397976e-05,
+          "area_m2": 1161000.0
+        }
+      ]
+    },
+    {
+      "name": "Surficial geology",
+      "source": "Surf_ecodistrict_metrics.csv",
+      "coverage": 0.8196283420998703,
+      "qa_note": "",
+      "label_quality": "several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream",
+      "classes": [
+        {
+          "label": "T",
+          "proportion": 0.7358168653068611,
+          "area_m2": 42951088609.12971
+        },
+        {
+          "label": "T",
+          "proportion": 0.23775410732073643,
+          "area_m2": 13878178405.789614
+        },
+        {
+          "label": "O",
+          "proportion": 0.012916213572793524,
+          "area_m2": 753944982.5305948
+        },
+        {
+          "label": "R",
+          "proportion": 0.008119848723309135,
+          "area_m2": 473971661.2259709
+        },
+        {
+          "label": "GF",
+          "proportion": 0.004170245457325136,
+          "area_m2": 243425491.59252384
+        },
+        {
+          "label": "GF",
+          "proportion": 0.0012227196189746453,
+          "area_m2": 71372567.24443227
+        }
+      ]
+    },
+    {
+      "name": "Ground ice abundance",
+      "source": "Gice_ecodistrict_metrics.csv",
+      "coverage": 0.15263076250763286,
+      "qa_note": "6 district(s) have no mapped coverage (ED0761, ED0764, ED1546, ED1547, ED1548, ED1549)",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Negligible",
+          "proportion": 1.0,
+          "area_m2": 10870000000.0
+        }
+      ]
+    },
+    {
+      "name": "Bedrock geology",
+      "source": "BedGeo_ecodistrict_metrics.csv",
+      "coverage": 1.0000000000059113,
+      "qa_note": "",
+      "label_quality": "several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream",
+      "classes": [
+        {
+          "label": "Low",
+          "proportion": 0.33620716857203625,
+          "area_m2": 23943875155.684143
+        },
+        {
+          "label": "Possible",
+          "proportion": 0.1706125016957026,
+          "area_m2": 12150616710.379772
+        },
+        {
+          "label": "Low",
+          "proportion": 0.14474948594799614,
+          "area_m2": 10308714222.569216
+        },
+        {
+          "label": "Low",
+          "proportion": 0.1144831070868462,
+          "area_m2": 8153214683.567751
+        },
+        {
+          "label": "Low",
+          "proportion": 0.08838045099211413,
+          "area_m2": 6294245580.027922
+        },
+        {
+          "label": "Low",
+          "proportion": 0.055719386432674406,
+          "area_m2": 3968202219.3688664
+        },
+        {
+          "label": "Low",
+          "proportion": 0.049461295360120325,
+          "area_m2": 3522515852.86288
+        },
+        {
+          "label": "Low",
+          "proportion": 0.016336525133447192,
+          "area_m2": 1163448477.122954
+        },
+        {
+          "label": "Low",
+          "proportion": 0.015718568073212154,
+          "area_m2": 1119439044.591562
+        },
+        {
+          "label": "Low",
+          "proportion": 0.004431936563896245,
+          "area_m2": 315631984.39389163
+        },
+        {
+          "label": "Low",
+          "proportion": 0.0013190599529760674,
+          "area_m2": 93940313.56043036
+        },
+        {
+          "label": "Low",
+          "proportion": 0.0009596673466280539,
+          "area_m2": 68345226.65368287
+        },
+        {
+          "label": "Low",
+          "proportion": 0.0009074640086877586,
+          "area_m2": 64627429.047934905
+        },
+        {
+          "label": "Low to Moderate",
+          "proportion": 0.0006866929986832756,
+          "area_m2": 48904642.63623165
+        },
+        {
+          "label": "Low",
+          "proportion": 2.6689834979021375e-05,
+          "area_m2": 1900786.5875607408
+        }
+      ]
+    },
+    {
+      "name": "Geomorphon terrain form",
+      "source": "GeoMor90_ecodistrict_metrics.csv",
+      "coverage": 0.8186572086184168,
+      "qa_note": "",
+      "label_quality": "",
+      "classes": [
+        {
+          "label": "Flat",
+          "proportion": 0.5388818011528118,
+          "area_m2": 31418328600.0
+        },
+        {
+          "label": "Slope",
+          "proportion": 0.17928545339536828,
+          "area_m2": 10452847500.0
+        },
+        {
+          "label": "Footslope",
+          "proportion": 0.08509131648364747,
+          "area_m2": 4961063700.0
+        },
+        {
+          "label": "Shoulder",
+          "proportion": 0.05633798512033892,
+          "area_m2": 3284663400.0
+        },
+        {
+          "label": "Ridge",
+          "proportion": 0.0433679143536589,
+          "area_m2": 2528471700.0
+        },
+        {
+          "label": "Spur",
+          "proportion": 0.04153209577432463,
+          "area_m2": 2421438300.0
+        },
+        {
+          "label": "Valley",
+          "proportion": 0.02815746138549981,
+          "area_m2": 1641659400.0
+        },
+        {
+          "label": "Hollow",
+          "proportion": 0.02124987096893404,
+          "area_m2": 1238927400.0
+        },
+        {
+          "label": "Summit",
+          "proportion": 0.005806154840891324,
+          "area_m2": 338515200.0
+        },
+        {
+          "label": "Pit",
+          "proportion": 0.00028994652452479406,
+          "area_m2": 16904700.0
+        }
+      ]
+    }
+  ],
+  "crosswalk_matches": [
+    {
+      "nl_unit": "Michikamau – Smallwood",
+      "ctef_overlap_pct": 89.45854523511659,
+      "nl_overlap_pct": 74.84097646069812,
+      "relationship_type": "moderate split/merge relationship",
+      "reliance": "moderate (combine NL descriptions; flag for review)",
+      "rank": 1
+    },
+    {
+      "nl_unit": "Nipishish - Goose",
+      "ctef_overlap_pct": 10.18102028819955,
+      "nl_overlap_pct": 28.401838710611152,
+      "relationship_type": "weak or many-to-many relationship",
+      "reliance": "secondary context",
+      "rank": 2
+    }
+  ],
+  "source_note": "Description: Labrador Nature Atlas Vol. 2 (Michikamau – Smallwood, Nipishish - Goose); the Quebec portion from CERQ Level 3/4 abiotic attributes. Quantitative values from the CTEF ClORP ecodistrict metrics.",
+  "qa_notes": [
+    "Surficial geology: withheld from the prose and the panel because several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream. The values remain on the record for audit.",
+    "Ground ice abundance: 6 district(s) have no mapped coverage (ED0761, ED0764, ED1546, ED1547, ED1548, ED1549)",
+    "Ground ice is shown where mapped; absence is not evidence of zero ground ice.",
+    "Bedrock geology: withheld from the prose and the panel because several distinct classes share one label, so no share can be attributed to a class; the class-to-label mapping needs correcting upstream. The values remain on the record for audit.",
+    "Nipishish - Goose source text was truncated to fit the source budget; exact character counts are in source_budget on the record.",
+    "3 Quebec overlay piece(s) lack CERQ attributes (coverage gap, not absence).",
+    "Indicator value (IndVal), General boreal group, area-weighted mean of ecodistrict values (Dufrene and Legendre 1997); a summed indicator score, not a percentage, and an ecoregion-level approximation rather than a re-computed IndVal.",
+    "NOTE for the data owner: the source file's WesternTemperate/WesternMontane columns show high values here, which is ecologically impossible for Labrador (those species are absent); those groups are treated as anomalous and withheld pending confirmation.",
+    "Only the General boreal group is reader-facing; the other four groups are recorded in species_indval but not printed.",
+    "References: the 2020 Canada Land Cover entry uses a name-only fallback form. The shipped ClassIndex_v2.pdf states no recommended citation, producer or year, so none is asserted.",
+    "References: the WhiteboxTools and SAGA GIS entries cite the documentation named under \"Core References\" in TerrainModelling_Readme.docx; that readme states no author or year, so neither is asserted.",
+    "References: the ClimateNA entry is UNVERIFIED. The shipped ClimateNA_Help.docx cites only \"Wang et al. 2016\" and gives version 7.41; the author names were supplied from general knowledge rather than from the package, and no journal is asserted. Candidate reference, requires verification before publication: Wang, T., Hamann, A., Spittlehouse, D., & Carroll, C. (2016). Locally downscaled and spatially customizable climate data for historical and future periods for North America. PLoS ONE, 11(6), e0156720."
+  ],
+  "source_documents": [
+    "Nature Atlas Vol 2 — Michikamau – Smallwood",
+    "Nature Atlas Vol 2 — Nipishish - Goose",
+    "CERQ (Cadre écologique de référence du Québec)"
+  ],
+  "source_budget": [
+    {
+      "document": "Nature Atlas Vol 2 — Michikamau – Smallwood",
+      "overlap_pct": 89.46,
+      "chars_available": 28190,
+      "chars_fed": 28190,
+      "truncated": false,
+      "overview_detected": true
+    },
+    {
+      "document": "Nature Atlas Vol 2 — Nipishish - Goose",
+      "overlap_pct": 10.18,
+      "chars_available": 16493,
+      "chars_fed": 11782,
+      "truncated": true,
+      "overview_detected": true
+    }
+  ],
+  "references": [
+    {
+      "key": "landcov",
+      "apa": "2020 Canada Land Cover [Data set]. (Class index version 2).",
+      "verified": false,
+      "stated_in": "ClassIndex_v2.pdf (states no citation, producer or year)"
+    },
+    {
+      "key": "cerq_guide",
+      "apa": "Direction de l'expertise en biodiversité. (2018). Guide d'utilisation du Cadre écologique de référence du Québec (CERQ) (Version de diffusion 2018). Ministère du Développement durable, de l'Environnement et de la Lutte contre les changements climatiques.",
+      "verified": true,
+      "stated_in": "GUIDE_UTILISATEUR_CERQ.pdf, \"Référence à citer\""
+    },
+    {
+      "key": "indval",
+      "apa": "Dufrêne, M., & Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.",
+      "verified": true,
+      "stated_in": "Some indices of vegetation importance.docx, reference list"
+    },
+    {
+      "key": "clorp",
+      "apa": "Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.",
+      "verified": true,
+      "stated_in": "README_ClORP_ecodistrict_metrics_20260622.md, header"
+    },
+    {
+      "key": "cerq_data",
+      "apa": "Gouvernement du Québec, Ministère du Développement durable, de l'Environnement et de la Lutte contre les changements climatiques, Direction de l'expertise en biodiversité. (2018). Cadre écologique de référence du Québec (CERQ) [Données numériques vectorielles] (Version de diffusion CERQ-VD201804). MDDELCC-DEB.",
+      "verified": true,
+      "stated_in": "GUIDE_UTILISATEUR_CERQ.pdf, \"citer la référence de cet outil\""
+    },
+    {
+      "key": "scanfi",
+      "apa": "Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., & Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc",
+      "verified": true,
+      "stated_in": "SCANFI _readme.txt, dataset citation"
+    },
+    {
+      "key": "mrdem",
+      "apa": "Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977",
+      "verified": true,
+      "stated_in": "MRDEM_readme.docx, section 6 (Citation)"
+    },
+    {
+      "key": "groundice",
+      "apa": "O'Neill, H. B., Wolfe, S. A., & Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294",
+      "verified": true,
+      "stated_in": "of_8713_v1_1_readme.rtf, \"Recommended citation\""
+    },
+    {
+      "key": "atlas",
+      "apa": "Riley, J. L., Notzl, L., & Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.",
+      "verified": true,
+      "stated_in": "Labrador-Nature-Atlas-Vol2.pdf, title page"
+    },
+    {
+      "key": "saga",
+      "apa": "SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/",
+      "verified": false,
+      "stated_in": "TerrainModelling_Readme.docx, \"Core References\""
+    },
+    {
+      "key": "landreg",
+      "apa": "Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.",
+      "verified": true,
+      "stated_in": "16-510-x2025001-eng.pdf, title page"
+    },
+    {
+      "key": "climatena",
+      "apa": "Wang, T., Hamann, A., Spittlehouse, D., & Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/",
+      "verified": false,
+      "stated_in": "ClimateNA_Help.docx (in-text 'Wang et al. 2016' only; no full reference)"
+    },
+    {
+      "key": "whitebox",
+      "apa": "WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html",
+      "verified": false,
+      "stated_in": "TerrainModelling_Readme.docx, \"Core References\""
+    }
+  ],
+  "indval_pilot_range": [
+    24,
+    180
+  ],
+  "provenance": {
+    "provider": "openai",
+    "model": "gpt-5-mini",
+    "generated_at": "2026-07-31T01:44:08.589027+00:00",
+    "data_status": "Draft roll-up from the ClORP ecodistrict metrics (pilot)."
+  }
+}

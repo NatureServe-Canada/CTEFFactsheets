@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nord-du-Québec Central Plateau factsheet preview</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
+         margin: 0; padding: 24px; }
+  .sheet { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }
+  .banner { max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }
+  header { border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }
+  .ecozone { font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }
+  h1 { font-size: 28px; margin: 6px 0 4px; }
+  .meta { font: 13px/1 Arial, sans-serif; color: #555; }
+  .page { font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }
+  h2 { font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }
+  ul.hl { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }
+  td { padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }
+  th:last-child { text-align: right; }
+  tr.folded td { border-top: 1px solid #ddd; padding-top: 8px; }
+  .gloss { font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }
+  .subhead { font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }
+  table.eds { font-size: 13px; }
+  table.eds td { padding: 3px 0; }
+  table.eds td:last-child { color: #6b6658; font-size: 12px; }
+  ul.refs { list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }
+  ul.refs li { padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }
+  .rng { color: #888; font-size: 12px; margin-left: 4px; }
+  .changed { font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }
+  .lane { font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .lane-llm { background: #ece8fb; color: #4a3f9e; }
+  .lane-det { background: #def0e9; color: #0f6e56; }
+  .basis { font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .basis-data { background: #def0e9; color: #0f6e56; }
+  .basis-document { background: #e6f1fb; color: #185fa5; }
+  .basis-inference { background: #faeeda; color: #854f0b; }
+  .crosswalk { font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }
+  .note { font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }
+  .ok { background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  .fail { background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }
+</style></head><body>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="sheet">
+  <header>
+    <div class="ecozone">Taiga Shield ecozone</div>
+    <h1>Nord-du-Québec Central Plateau</h1>
+    <div class="meta">185,305 km² · 34 ecodistricts</div>
+    <div class="meta" style="margin-top:4px;">95.7% Quebec · 4.3% Newfoundland and Labrador</div>
+  </header>
+
+  <div class="note">Description: Labrador Nature Atlas Vol. 2 (McPhayden Plateau); the Quebec portion from CERQ Level 3/4 abiotic attributes. Quantitative values from the CTEF ClORP ecodistrict metrics.</div>
+
+  <div class="page">Page 1</div>
+  <h2>Identity <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>95.7% in Quebec, 4.3% in Newfoundland and Labrador. A broad central plateau of the Taiga Shield, the unit is dominated by rounded rocky hills and rolling uplands interrupted by many medium-size, weakly connected lakes. Vegetation is largely open needleleaf woodland and lichen-rich barrens over fractured Precambrian bedrock.</p>
+  <h2>Distinguishing characteristics <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<p>Rounded plateaus and aligned bedrock fracture systems give the landscape a blocky, butted appearance, and medium-size linear lakes occupy the lowland fractures. Repeated fire and thin, rocky substrates maintain open lichen-rich woodlands rather than continuous closed forest, producing a mosaic of sparse forest, shrub patches and exposed rock.</p>
+  <h2>Distinguishing tags <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="chips"><li>rounded plateaus</li><li>open lichen woodland</li><li>linear medium-size lakes</li><li>frequent fire mosaic</li><li>sporadic discontinuous permafrost</li></ul>
+
+  <div class="cols">
+    <div>
+      <h2>Climate profile <span class="lane lane-det">deterministic</span></h2>
+      <table><tr><td>Mean annual temperature</td><td>-4.2 °C <span class="rng">-6 to -2</span></td></tr><tr><td>Mean annual precipitation</td><td>773 mm <span class="rng">542 to 1,014</span></td></tr><tr><td>Growing degree-days</td><td>712 degree-days <span class="rng">501 to 991</span></td></tr></table>
+    </div>
+    <div>
+      <h2>Land cover <span class="lane lane-det">deterministic</span></h2>
+      <p class="subhead">Land cover register</p>
+<table><tr><td>Treed non-wetland</td><td>33.7%</td></tr><tr><td>Grassland and shrubland</td><td>30.3%</td></tr><tr><td>Inland water body</td><td>20.7%</td></tr><tr><td>Wetland non-treed</td><td>7.5%</td></tr><tr><td>Treed area disturbance</td><td>4.7%</td></tr></table><p class="subhead">2020 Canada Land Cover</p>
+<table><tr><td>Temperate or sub-polar needleleaf forest</td><td>44.7%</td></tr><tr><td>Water</td><td>23.1%</td></tr><tr><td>Sub-polar taiga needleleaf forest</td><td>12.2%</td></tr><tr><td>Temperate or sub-polar grassland</td><td>5%</td></tr><tr><td>Sub-polar or polar shrubland lichen moss</td><td>4.8%</td></tr></table><table><tr class="folded"><td>Boreal tree-species indicator</td><td>27 <span class="rng">pilot range 24 to 180</span></td></tr></table>
+      <p class="gloss">Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white spruce, jack pine, birch, poplar, aspen).</p>
+    </div>
+  </div>
+
+  <div class="page">Page 2</div>
+  <h2>Physical setting <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<p>The plateau comprises buttes, monticules, low plateaus and rolling hills, with a surface morphology that is elongated, hummocky and locally eroded. Bedrock is dominated by felsic to gneissic rocks, commonly fractured and expressed as rocky uplands with thin drift; glacially scoured lowlands host numerous lakes and ponds. Mean elevation is 486 m asl, with upland-butted forms grading to lower valleys and shores where lakes concentrate.</p>
+  <h2>Soils, parent materials &amp; permafrost <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<p>Surficial deposits are dominated by a variety of morainic tills, from thin to thick ground moraine, drumlinoid and Rogen forms and degradational moraine, with thin drift on uplands and coarser deposits in low-lying margins. Permafrost is sporadic to discontinuous across the plateau, and ground ice is largely negligible, with 99.4% of the mapped area classed as negligible and 0.6% as low.</p>
+  <h2>Climate &amp; hydrology <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Climate is continental subarctic, with a mean annual temperature of -4.2 °C and substantial summer warmth, and mean annual precipitation of 773 mm with much of it falling in the warm season (mean summer precipitation 433 mm). Hydrology is lake-rich, with many medium-size, weakly connected and often linear lakes; open water covers 23.1% of the mapped area and strongly structures local drainage and wetlands.</p>
+  <h2>Vegetation &amp; land cover <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Open needleleaf forest and lichen-rich woodland dominate the vegetation, forming a parkland of black spruce and mixed needleleaf stands with abundant lichen and shrub understorey. Temperate or sub-polar needleleaf forest covers 44.7% of the area, and open water occupies 23.1%; sub-polar taiga needleleaf forest is also present at 12.2%. The regional boreal signal is moderate, Indicator value (General boreal group) 27, and repeated fire maintains a mosaic of open woodland, shrubland and exposed bedrock.</p>
+  <h2>Highlights and special features <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<ul class="hl"><li>Extensive open water and numerous medium-size linear lakes</li><li>Open lichen-rich needleleaf woodland maintained by recurring fire</li><li>Rounded buttes, monticules and plateaus over fractured gneissic bedrock</li><li>Sporadic, discontinuous permafrost with largely negligible ground ice</li><li>Moderate boreal tree-indicator, Indicator value (General boreal group) 27</li></ul>
+  <h2>Ecodistricts <span class="lane lane-det">deterministic</span></h2>
+<p style="font-size:14px;">34 ecodistricts: 1 in Labrador, 33 in Quebec.</p>
+<table class="eds"><tr><th>Ecodistrict</th><th>Jurisdiction</th></tr><tr><td>McPhayden River</td><td>Labrador</td></tr><tr><td>Basses collines du lac Bazil</td><td>Quebec</td></tr><tr><td>Basses collines du lac Gamart</td><td>Quebec</td></tr><tr><td>Basses collines du lac Milner</td><td>Quebec</td></tr><tr><td>Basses collines du lac Opiscotéo</td><td>Quebec</td></tr><tr><td>Buttes du lac aux Outardes</td><td>Quebec</td></tr><tr><td>Buttes du lac Bourg</td><td>Quebec</td></tr><tr><td>Buttes du lac Divelet</td><td>Quebec</td></tr><tr><td>Buttes du lac Francheville</td><td>Quebec</td></tr><tr><td>Buttes du lac Grosbois</td><td>Quebec</td></tr><tr><td>Buttes du lac Montviel</td><td>Quebec</td></tr><tr><td>Buttes du lac Orillat</td><td>Quebec</td></tr><tr><td>Buttes du lac Sarry</td><td>Quebec</td></tr><tr><td>Buttes du lac Sérigny</td><td>Quebec</td></tr><tr><td>Buttons de la rivière Delay</td><td>Quebec</td></tr><tr><td>Buttons du lac Aigneau</td><td>Quebec</td></tr><tr><td>Buttons du lac Gayot</td><td>Quebec</td></tr><tr><td>Buttons du lac Laraire</td><td>Quebec</td></tr><tr><td>Buttons du lac Longrais</td><td>Quebec</td></tr><tr><td>Buttons du lac Vallerenne</td><td>Quebec</td></tr><tr><td>Monticules de Lac Hécla</td><td>Quebec</td></tr><tr><td>Monticules du lac Bienville</td><td>Quebec</td></tr><tr><td>Monticules du lac Chuly</td><td>Quebec</td></tr><tr><td>Monticules du lac Châteauguay</td><td>Quebec</td></tr><tr><td>Monticules du lac D&#x27;Iberville</td><td>Quebec</td></tr><tr><td>Monticules du lac Dalmas</td><td>Quebec</td></tr><tr><td>Monticules du lac De La Noue</td><td>Quebec</td></tr><tr><td>Monticules du lac Rossignol</td><td>Quebec</td></tr><tr><td>Monticules du lac Thier</td><td>Quebec</td></tr><tr><td>Plaine du lac Naococane</td><td>Quebec</td></tr><tr><td>Plateaux de lac des Îles Pons</td><td>Quebec</td></tr><tr><td>Réservoir de Caniapiscau</td><td>Quebec</td></tr><tr><td>Réservoir Laforge-1</td><td>Quebec</td></tr><tr><td>Réservoir LG4</td><td>Quebec</td></tr></table>
+  <div class="changed"><b>Change since the former delineation</b> <span class="basis basis-data">data</span><br>Within Labrador, this unit is drawn almost entirely from the former NL McPhayden Plateau ecoregion (98% of its Labrador area). Its single ecodistrict, McPhayden River, comes almost entirely from the former NL McPhayden Plateau ecoregion. In Quebec, the unit takes in 192 CERQ ecological districts within the Plateau central du Nord-du-Québec natural province.</div>
+  <h2>References <span class="lane lane-det">deterministic</span></h2>
+<ul class="refs"><li>2020 Canada Land Cover [Data set]. (Class index version 2).</li><li>Direction de l&#x27;expertise en biodiversité. (2018). Guide d&#x27;utilisation du Cadre écologique de référence du Québec (CERQ) (Version de diffusion 2018). Ministère du Développement durable, de l&#x27;Environnement et de la Lutte contre les changements climatiques.</li><li>Dufrêne, M., &amp; Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.</li><li>Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.</li><li>Gouvernement du Québec, Ministère du Développement durable, de l&#x27;Environnement et de la Lutte contre les changements climatiques, Direction de l&#x27;expertise en biodiversité. (2018). Cadre écologique de référence du Québec (CERQ) [Données numériques vectorielles] (Version de diffusion CERQ-VD201804). MDDELCC-DEB.</li><li>Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., &amp; Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc</li><li>Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977</li><li>O&#x27;Neill, H. B., Wolfe, S. A., &amp; Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294</li><li>Riley, J. L., Notzl, L., &amp; Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.</li><li>SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/</li><li>Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.</li><li>Wang, T., Hamann, A., Spittlehouse, D., &amp; Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/</li><li>WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html</li></ul>
+
+  <footer>
+    Generated by openai · gpt-5-mini · 2026-07-31T01:46:08.337004+00:00
+  </footer>
+</div></body></html>

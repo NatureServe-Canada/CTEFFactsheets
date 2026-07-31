@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Eagle Plateau – Mealy Mountains factsheet preview</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
+         margin: 0; padding: 24px; }
+  .sheet { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }
+  .banner { max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }
+  header { border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }
+  .ecozone { font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }
+  h1 { font-size: 28px; margin: 6px 0 4px; }
+  .meta { font: 13px/1 Arial, sans-serif; color: #555; }
+  .page { font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }
+  h2 { font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }
+  ul.hl { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }
+  td { padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }
+  th:last-child { text-align: right; }
+  tr.folded td { border-top: 1px solid #ddd; padding-top: 8px; }
+  .gloss { font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }
+  .subhead { font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }
+  table.eds { font-size: 13px; }
+  table.eds td { padding: 3px 0; }
+  table.eds td:last-child { color: #6b6658; font-size: 12px; }
+  ul.refs { list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }
+  ul.refs li { padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }
+  .rng { color: #888; font-size: 12px; margin-left: 4px; }
+  .changed { font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }
+  .lane { font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .lane-llm { background: #ece8fb; color: #4a3f9e; }
+  .lane-det { background: #def0e9; color: #0f6e56; }
+  .basis { font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .basis-data { background: #def0e9; color: #0f6e56; }
+  .basis-document { background: #e6f1fb; color: #185fa5; }
+  .basis-inference { background: #faeeda; color: #854f0b; }
+  .crosswalk { font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }
+  .note { font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }
+  .ok { background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  .fail { background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }
+</style></head><body>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="sheet">
+  <header>
+    <div class="ecozone">Boreal Shield ecozone</div>
+    <h1>Eagle Plateau – Mealy Mountains</h1>
+    <div class="meta">17,599 km² · 2 ecodistricts</div>
+    
+  </header>
+
+  <div class="note">Description: Labrador Nature Atlas Vol. 2 (Eagle Plateau – Mealy Mountains). Quantitative values from the CTEF ClORP ecodistrict metrics.</div>
+
+  <div class="page">Page 1</div>
+  <h2>Identity <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>A composite of the Mealy Mountains and the adjacent Eagle Plateau, this ecoregion occupies 17,599 km² and combines high, rounded bedrock massifs with a lower, gently sloping plateau. Mean elevation is 415 m, and the landscape links mountain summits and rocky highs to peatland-rich lowlands and numerous lakes and pools.</p>
+  <h2>Distinguishing characteristics <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Rounded, glacially planed bedrock massifs rise into the Mealy Mountains while an expansive, subdued plateau of exposed rock and peatlands extends to the south and east. The contrast between steep, rocky highs and broad string-fen complexes with many open pools gives the unit a patchwork of rock tundra, lichen-rich woodlands and extensive peatland.</p>
+  <h2>Distinguishing tags <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="chips"><li>rounded bedrock highs</li><li>string fen peatlands</li><li>open pools and lakes</li><li>lichen-dominated rocklands</li><li>peatland-bedrock mosaics</li></ul>
+
+  <div class="cols">
+    <div>
+      <h2>Climate profile <span class="lane lane-det">deterministic</span></h2>
+      <table><tr><td>Mean annual temperature</td><td>-1.4 °C <span class="rng">-4.7 to 0.3</span></td></tr><tr><td>Mean annual precipitation</td><td>1,140 mm <span class="rng">984 to 1,384</span></td></tr><tr><td>Growing degree-days</td><td>724 degree-days <span class="rng">371 to 1,044</span></td></tr></table>
+    </div>
+    <div>
+      <h2>Land cover <span class="lane lane-det">deterministic</span></h2>
+      <p class="subhead">Land cover register</p>
+<table><tr><td>Treed non-wetland</td><td>59.8%</td></tr><tr><td>Wetland non-treed</td><td>16%</td></tr><tr><td>Inland water body</td><td>10.1%</td></tr><tr><td>Treed wetland</td><td>6.6%</td></tr><tr><td>Grassland and shrubland</td><td>6.5%</td></tr></table><p class="subhead">2020 Canada Land Cover</p>
+<table><tr><td>Temperate or sub-polar needleleaf forest</td><td>54%</td></tr><tr><td>Wetland</td><td>22.2%</td></tr><tr><td>Water</td><td>10.9%</td></tr><tr><td>Temperate or sub-polar shrubland</td><td>4.5%</td></tr><tr><td>Sub-polar taiga needleleaf forest</td><td>4.4%</td></tr></table><table><tr class="folded"><td>Boreal tree-species indicator</td><td>55.9 <span class="rng">pilot range 24 to 180</span></td></tr></table>
+      <p class="gloss">Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white spruce, jack pine, birch, poplar, aspen).</p>
+    </div>
+  </div>
+
+  <div class="page">Page 2</div>
+  <h2>Physical setting <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>The unit combines high, fractured bedrock massifs and a lower, rolling plateau shaped by glaciation, with shallow drainways linking lowland peatlands and many small lakes. Elevation ranges from 0.3 to 1,185 m, with valley depths and fracture-controlled basins forming numerous elongate lakes and stream networks. Exposed rocklands and thin veneer deposits occur on higher ground, while peat and organic accumulation dominate poorly drained hollows and low-lying areas.</p>
+  <h2>Soils, parent materials &amp; permafrost <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Thin surficial covers and hummocky, boulder-rich morainal veneers lie over massive granitic and anorthosite bedrock in many places, with localized glaciofluvial and colluvial deposits on eskers and valley slopes. Peatlands are widespread on poorly drained surfaces and thin blanket bogs commonly overtop rock slopes. Permafrost is sporadic and occurs mainly in peatland complexes.</p>
+  <h2>Climate &amp; hydrology <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Climate is cool and mid-subarctic, with mean annual temperature -1.4 °C and relatively high moisture, mean annual precipitation &quot;1,140&quot; mm. Precipitation is concentrated in the warmer months and summers are cool, supporting persistent snowpack in higher terrain and abundant wetland development downslope. Hydrologically the area supplies headwaters for multiple rivers and contains many open freshwater habitats linked by shallow drainways through peatland complexes.</p>
+  <h2>Vegetation &amp; land cover <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>The landscape is predominantly boreal needleleaf forest and woodland interspersed with extensive peatlands and numerous lakes. Temperate or sub-polar needleleaf forest covers 54% of the area, wetland covers 22.2%, and open water covers 10.9%. The Indicator value (General boreal group) 55.9 reflects a strong boreal tree-species signal, while local variation ranges from lichen and rock tundra on exposed highs to black spruce and tamarack at peatland margins and in drainways.</p>
+  <h2>Highlights and special features <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="hl"><li>Extensive string-fen and blanket bog peatland complexes that host many open pools</li><li>Headwaters and river networks that drain the plateau and mountains</li><li>Rounded Mealy Mountains with summit terrain reaching 1,185 m</li><li>Large proportion of landscape in needleleaf forest interspersed with wetlands and open water</li></ul>
+  <h2>Ecodistricts <span class="lane lane-det">deterministic</span></h2>
+<p style="font-size:14px;">2 ecodistricts, all in Labrador.</p>
+<table class="eds"><tr><th>Ecodistrict</th><th>Jurisdiction</th></tr><tr><td>Eagle Plateau</td><td>Labrador</td></tr><tr><td>Mealy Mountains</td><td>Labrador</td></tr></table>
+  <div class="changed"><b>Change since the former delineation</b> <span class="basis basis-data">data</span><br>This unit is essentially the former NL Eagle Plateau-Mealy Mountains, with 100% of its total area carried over. By ecodistrict, Eagle Plateau and Mealy Mountains come entirely from the former NL Eagle Plateau-Mealy Mountains.</div>
+  <h2>References <span class="lane lane-det">deterministic</span></h2>
+<ul class="refs"><li>2020 Canada Land Cover [Data set]. (Class index version 2).</li><li>Dufrêne, M., &amp; Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.</li><li>Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.</li><li>Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., &amp; Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc</li><li>Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977</li><li>O&#x27;Neill, H. B., Wolfe, S. A., &amp; Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294</li><li>Riley, J. L., Notzl, L., &amp; Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.</li><li>SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/</li><li>Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.</li><li>Wang, T., Hamann, A., Spittlehouse, D., &amp; Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/</li><li>WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html</li></ul>
+
+  <footer>
+    Generated by openai · gpt-5-mini · 2026-07-31T01:40:09.004788+00:00
+  </footer>
+</div></body></html>

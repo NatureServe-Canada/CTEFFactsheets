@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Alpine Arctic Torngat Mountains factsheet preview</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
+         margin: 0; padding: 24px; }
+  .sheet { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }
+  .banner { max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }
+  header { border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }
+  .ecozone { font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }
+  h1 { font-size: 28px; margin: 6px 0 4px; }
+  .meta { font: 13px/1 Arial, sans-serif; color: #555; }
+  .page { font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }
+  h2 { font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }
+  ul.hl { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }
+  td { padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }
+  th:last-child { text-align: right; }
+  tr.folded td { border-top: 1px solid #ddd; padding-top: 8px; }
+  .gloss { font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }
+  .subhead { font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }
+  table.eds { font-size: 13px; }
+  table.eds td { padding: 3px 0; }
+  table.eds td:last-child { color: #6b6658; font-size: 12px; }
+  ul.refs { list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }
+  ul.refs li { padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }
+  .rng { color: #888; font-size: 12px; margin-left: 4px; }
+  .changed { font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }
+  .lane { font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .lane-llm { background: #ece8fb; color: #4a3f9e; }
+  .lane-det { background: #def0e9; color: #0f6e56; }
+  .basis { font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .basis-data { background: #def0e9; color: #0f6e56; }
+  .basis-document { background: #e6f1fb; color: #185fa5; }
+  .basis-inference { background: #faeeda; color: #854f0b; }
+  .crosswalk { font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }
+  .note { font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }
+  .ok { background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  .fail { background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }
+</style></head><body>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="sheet">
+  <header>
+    <div class="ecozone">Arctic Cordillera ecozone</div>
+    <h1>Alpine Arctic Torngat Mountains</h1>
+    <div class="meta">18,132 km² · 8 ecodistricts</div>
+    <div class="meta" style="margin-top:4px;">83.3% Newfoundland and Labrador · 14.9% Quebec · 1.9% Nunavut</div>
+  </header>
+
+  <div class="note">Description: Labrador Nature Atlas Vol. 2 (Torngat); the Quebec portion from CERQ Level 3/4 abiotic attributes; the Nunavut portion not yet described. Quantitative values from the CTEF ClORP ecodistrict metrics.</div>
+
+  <div class="page">Page 1</div>
+  <h2>Identity <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>83.3% in Newfoundland and Labrador, 14.9% in Quebec, 1.9% in Nunavut. This ecoregion is the alpine-arctic core of the Torngat Mountains, a seaward belt of steep, glaciated peaks, narrow fjord valleys and rocky coastal headlands. Vegetation is sparse and tundra-dominated, concentrated on sheltered slopes and valley bottoms.</p>
+  <h2>Distinguishing characteristics <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<p>High, ice-scoured mountains and sharp fjord-carved valleys dominate, with extensive expanses of exposed rock and fellfields punctuated by lichen- and moss-dominated tundra on gentler slopes. Strong maritime influence along the coast and persistent permafrost inland shape a landscape of steep relief and restricted plant growth.</p>
+  <h2>Distinguishing tags <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="chips"><li>glaciated peaks</li><li>fjord-carved valleys</li><li>rocky fellfields</li><li>lichen-moss tundra</li><li>sheltered valley thickets</li><li>coastal sea-ice influence</li></ul>
+
+  <div class="cols">
+    <div>
+      <h2>Climate profile <span class="lane lane-det">deterministic</span></h2>
+      <table><tr><td>Mean annual temperature</td><td>-6.1 °C <span class="rng">-10.3 to -3.4</span></td></tr><tr><td>Mean annual precipitation</td><td>621 mm <span class="rng">394 to 895</span></td></tr><tr><td>Growing degree-days</td><td>236 degree-days <span class="rng">74.2 to 408</span></td></tr></table>
+    </div>
+    <div>
+      <h2>Land cover <span class="lane lane-det">deterministic</span></h2>
+      <p class="subhead">Land cover register</p>
+<table><tr><td>Grassland and shrubland</td><td>33.8%</td></tr><tr><td>Sparsely vegetated land</td><td>32.8%</td></tr><tr><td>Barren land</td><td>27.9%</td></tr><tr><td>Inland water body</td><td>4.1%</td></tr><tr><td>Permanent snow and ice</td><td>1.1%</td></tr></table><p class="subhead">2020 Canada Land Cover</p>
+<table><tr><td>Sub-polar or polar barren lichen moss</td><td>32%</td></tr><tr><td>Sub-polar or polar grassland lichen moss</td><td>28.2%</td></tr><tr><td>Barren land</td><td>25.4%</td></tr><tr><td>Water</td><td>8.4%</td></tr><tr><td>Sub-polar or polar shrubland lichen moss</td><td>4.5%</td></tr></table><table><tr class="folded"><td>Boreal tree-species indicator</td><td>36.9 <span class="rng">pilot range 24 to 180</span></td></tr></table>
+      <p class="gloss">Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white spruce, jack pine, birch, poplar, aspen).</p>
+    </div>
+  </div>
+
+  <div class="page">Page 2</div>
+  <h2>Physical setting <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>The unit is dominated by rugged, glacially sculpted terrain, with broad valley systems and steep cirques rising to the highest ground. Mean elevation is 527 m, and local peaks reach up to 1,581 m. Coastal fjords and islands frame the eastern margin and channel drainage toward the Labrador Sea.</p>
+  <h2>Soils, parent materials &amp; permafrost <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<p>Surficial materials are largely exposed bedrock, talus and glacial deposits, with patches of glaciofluvial and colluvial material on valley floors and fan aprons. Organic cover is thin and localized in snowbed and seepage areas. Permafrost is widespread inland and becomes more discontinuous toward the coast.</p>
+  <h2>Climate &amp; hydrology <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>The climate is cold and maritime-influenced, with a mean annual temperature of -6.1 °C and mean annual precipitation of 621 mm. Summers are short and cool, winters long and cold, and coastal waters and fjords remain ice-affected through spring. Drainage is primarily eastward into fjords and the Northern Labrador Sea, with numerous steep streams, rapids and headwater lakes.</p>
+  <h2>Vegetation &amp; land cover <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Vegetation is dominantly sparse alpine and arctic tundra with extensive unvegetated rock. Sub-polar or polar barren lichen moss covers 32% of the area, sub-polar or polar grassland lichen moss covers 28.2%, and barren land covers 25.4%. The summed indicator value for the General boreal group is 36.9, reflecting a modest boreal tree signal confined to the most favourable sheltered sites.</p>
+  <h2>Highlights and special features <span class="lane lane-llm">LLM</span><span class="basis basis-document">Atlas / CERQ</span></h2>
+<ul class="hl"><li>Coastal fjords and steep cliffs that support seabird colonies and marine mammal habitat</li><li>Seasonal habitat and high-elevation calving grounds for the Torngat Mountains Caribou herd</li><li>Southernmost known polar bear denning sites on the eastern Canadian coast</li><li>Extensive areas of lichen- and moss-dominated alpine tundra and exposed rock</li></ul>
+  <h2>Ecodistricts <span class="lane lane-det">deterministic</span></h2>
+<p style="font-size:14px;">8 ecodistrict units (7 distinct names): 4 in Labrador, 2 in Nunavut, 2 in Quebec; 1 name occurs in both jurisdictions.</p>
+<table class="eds"><tr><th>Ecodistrict</th><th>Jurisdiction</th></tr><tr><td>Cape Chidley</td><td>Labrador; Nunavut</td></tr><tr><td>Seven Islands</td><td>Labrador</td></tr><tr><td>The Domes</td><td>Labrador</td></tr><tr><td>Torngat Mountains</td><td>Labrador</td></tr><tr><td>Torngat</td><td>Nunavut</td></tr><tr><td>Castle Mountain</td><td>Quebec</td></tr><tr><td>Mont Torngat</td><td>Quebec</td></tr></table>
+  <div class="changed"><b>Change since the former delineation</b> <span class="basis basis-data">data</span><br>Within Labrador, this unit is drawn almost entirely from the former NL Torngat ecoregion (99% of its Labrador area). By ecodistrict, Cape Chidley, Seven Islands, The Domes, and Torngat Mountains come almost entirely from the former NL Torngat. In Quebec, the unit takes in 17 CERQ ecological districts within the Massif du Labrador septentrional natural province. One further ecodistrict lies in Nunavut, with descriptions pending.</div>
+  <h2>References <span class="lane lane-det">deterministic</span></h2>
+<ul class="refs"><li>2020 Canada Land Cover [Data set]. (Class index version 2).</li><li>Direction de l&#x27;expertise en biodiversité. (2018). Guide d&#x27;utilisation du Cadre écologique de référence du Québec (CERQ) (Version de diffusion 2018). Ministère du Développement durable, de l&#x27;Environnement et de la Lutte contre les changements climatiques.</li><li>Dufrêne, M., &amp; Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.</li><li>Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.</li><li>Gouvernement du Québec, Ministère du Développement durable, de l&#x27;Environnement et de la Lutte contre les changements climatiques, Direction de l&#x27;expertise en biodiversité. (2018). Cadre écologique de référence du Québec (CERQ) [Données numériques vectorielles] (Version de diffusion CERQ-VD201804). MDDELCC-DEB.</li><li>Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., &amp; Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc</li><li>Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977</li><li>O&#x27;Neill, H. B., Wolfe, S. A., &amp; Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294</li><li>Riley, J. L., Notzl, L., &amp; Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.</li><li>SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/</li><li>Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.</li><li>Wang, T., Hamann, A., Spittlehouse, D., &amp; Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/</li><li>WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html</li></ul>
+
+  <footer>
+    Generated by openai · gpt-5-mini · 2026-07-31T01:38:46.390130+00:00
+  </footer>
+</div></body></html>

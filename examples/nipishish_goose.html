@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nipishish-Goose factsheet preview</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
+         margin: 0; padding: 24px; }
+  .sheet { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }
+  .banner { max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }
+  header { border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }
+  .ecozone { font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }
+  h1 { font-size: 28px; margin: 6px 0 4px; }
+  .meta { font: 13px/1 Arial, sans-serif; color: #555; }
+  .page { font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }
+  h2 { font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }
+  ul.hl { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }
+  td { padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }
+  th:last-child { text-align: right; }
+  tr.folded td { border-top: 1px solid #ddd; padding-top: 8px; }
+  .gloss { font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }
+  .subhead { font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }
+  table.eds { font-size: 13px; }
+  table.eds td { padding: 3px 0; }
+  table.eds td:last-child { color: #6b6658; font-size: 12px; }
+  ul.refs { list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }
+  ul.refs li { padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }
+  .rng { color: #888; font-size: 12px; margin-left: 4px; }
+  .changed { font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }
+  .lane { font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .lane-llm { background: #ece8fb; color: #4a3f9e; }
+  .lane-det { background: #def0e9; color: #0f6e56; }
+  .basis { font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .basis-data { background: #def0e9; color: #0f6e56; }
+  .basis-document { background: #e6f1fb; color: #185fa5; }
+  .basis-inference { background: #faeeda; color: #854f0b; }
+  .crosswalk { font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }
+  .note { font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }
+  .ok { background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  .fail { background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }
+</style></head><body>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="sheet">
+  <header>
+    <div class="ecozone">Boreal Shield ecozone</div>
+    <h1>Nipishish-Goose</h1>
+    <div class="meta">36,032 km² · 4 ecodistricts</div>
+    
+  </header>
+
+  <div class="note">Description: Labrador Nature Atlas Vol. 2 (Michikamau – Smallwood, Nipishish - Goose). Quantitative values from the CTEF ClORP ecodistrict metrics.</div>
+
+  <div class="page">Page 1</div>
+  <h2>Identity <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>A broad bedrock plateau and lake-studded upland covering 36,032 km². It combines rolling plateaus and exposed rock with numerous lakes and peatland complexes, and supports generally open, lichen-rich spruce woodlands and shrublands.</p>
+  <h2>Distinguishing characteristics <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Open lichen-spruce woodlands on extensive rocklands and shallow tills give the unit a patchy, open canopy character, while abundant lakes and linear glacial ridges carve the plateau. Repeated wildfires and slow post-fire recovery maintain a mosaic of lichen woodland, shrubland and regenerating spruce forest across the landscape.</p>
+  <h2>Distinguishing tags <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="chips"><li>bedrock plateau</li><li>lichen-rich spruce woodland</li><li>patterned fen peatlands</li><li>extensive lakes and streams</li><li>fire-maintained mosaic</li><li>eskers and drumlins</li></ul>
+
+  <div class="cols">
+    <div>
+      <h2>Climate profile <span class="lane lane-det">deterministic</span></h2>
+      <table><tr><td>Mean annual temperature</td><td>-2 °C <span class="rng">-4.4 to -0.1</span></td></tr><tr><td>Mean annual precipitation</td><td>909 mm <span class="rng">735 to 1,139</span></td></tr><tr><td>Growing degree-days</td><td>728 degree-days <span class="rng">495 to 974</span></td></tr></table>
+    </div>
+    <div>
+      <h2>Land cover <span class="lane lane-det">deterministic</span></h2>
+      <p class="subhead">Land cover register</p>
+<table><tr><td>Treed non-wetland</td><td>48.8%</td></tr><tr><td>Grassland and shrubland</td><td>15.7%</td></tr><tr><td>Inland water body</td><td>11.8%</td></tr><tr><td>Wetland non-treed</td><td>11.6%</td></tr><tr><td>Treed area disturbance</td><td>7%</td></tr></table><p class="subhead">2020 Canada Land Cover</p>
+<table><tr><td>Temperate or sub-polar needleleaf forest</td><td>37.7%</td></tr><tr><td>Sub-polar taiga needleleaf forest</td><td>21.1%</td></tr><tr><td>Water</td><td>13%</td></tr><tr><td>Wetland</td><td>12.3%</td></tr><tr><td>Temperate or sub-polar shrubland</td><td>9.1%</td></tr></table><table><tr class="folded"><td>Boreal tree-species indicator</td><td>155.4 <span class="rng">pilot range 24 to 180</span></td></tr></table>
+      <p class="gloss">Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white spruce, jack pine, birch, poplar, aspen).</p>
+    </div>
+  </div>
+
+  <div class="page">Page 2</div>
+  <h2>Physical setting <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Rounded plateaus and rolling uplands are punctuated by linear ridges, eskers and deeper river valleys, forming a broad bedrock plateau. Mean elevation is 292 m, ranging from 0 to 781 m, and mean valley depth is 412 m. The terrain includes extensive flat and gently sloping surfaces with locally steeper slopes and summits where bedrock outcrops concentrate.</p>
+  <h2>Soils, parent materials &amp; permafrost <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Bedrock is dominated by acidic Precambrian granites and gneisses, mantled in many places by glacial tills, glaciofluvial deposits, and localized sand and gravel terraces, with organic soils concentrated in peatland basins. Podzolic and brunisolic soils are common on better-drained sites, with thicker organics in wetlands. Ground ice is largely negligible (93.1%), with smaller mapped areas of low (4.6%) and medium (2.3%) abundance where permafrost or ice-rich deposits occur.</p>
+  <h2>Climate &amp; hydrology <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>The climate is cool and continental, with a mean annual temperature of -2 °C and cool summers that average 11.2 °C. Mean annual precipitation is 909 mm, with much of the moisture falling in the warm season, summer precipitation averaging 428 mm. The landscape is deeply dissected by lakes, rivers and streams that create diverse drainage networks and numerous shorelines and wetland complexes.</p>
+  <h2>Vegetation &amp; land cover <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Vegetation is dominated by needleleaf forests and open lichen-spruce woodland, with a strong boreal tree-species signal. Temperate or sub-polar needleleaf forest occupies 37.7% of the mapped area and sub-polar taiga needleleaf forest 21.1%, while water covers 13% and wetlands 12.3% of the area. The summed indicator value for the General boreal group is 155, reflecting a pronounced boreal tree assemblage across suitable sites.</p>
+  <h2>Highlights and special features <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="hl"><li>Large lakes and interconnected rivers that support fisheries and waterfowl</li><li>Extensive patterned fen peatlands and wetland complexes along lowlands</li><li>Open, lichen-rich spruce woodlands maintained by repeated wildfire</li><li>Glacial ridges, eskers and drumlins that structure drainage and habitat</li><li>Ground ice largely negligible across most mapped area</li></ul>
+  <h2>Ecodistricts <span class="lane lane-det">deterministic</span></h2>
+<p style="font-size:14px;">4 ecodistricts, all in Labrador.</p>
+<table class="eds"><tr><th>Ecodistrict</th><th>Jurisdiction</th></tr><tr><td>Benedict Mountains</td><td>Labrador</td></tr><tr><td>Goose River</td><td>Labrador</td></tr><tr><td>Nipishish Lake</td><td>Labrador</td></tr><tr><td>Seal Lake-Postvlle</td><td>Labrador</td></tr></table>
+  <div class="changed"><b>Change since the former delineation</b> <span class="basis basis-data">data</span><br>Despite the shared name, most of the unit&#x27;s total area is drawn from a different former ecoregion: about 53.8% comes from the former NL Michikamau-Smallwood, and 46.2% from the former NL Nipishish-Goose. By ecodistrict, Benedict Mountains and Seal Lake-Postvlle come entirely from the former NL Michikamau-Smallwood; Goose River and Nipishish Lake come entirely from the former NL Nipishish-Goose.</div>
+  <h2>References <span class="lane lane-det">deterministic</span></h2>
+<ul class="refs"><li>2020 Canada Land Cover [Data set]. (Class index version 2).</li><li>Dufrêne, M., &amp; Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.</li><li>Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.</li><li>Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., &amp; Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc</li><li>Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977</li><li>O&#x27;Neill, H. B., Wolfe, S. A., &amp; Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294</li><li>Riley, J. L., Notzl, L., &amp; Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.</li><li>SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/</li><li>Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.</li><li>Wang, T., Hamann, A., Spittlehouse, D., &amp; Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/</li><li>WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html</li></ul>
+
+  <footer>
+    Generated by openai · gpt-5-mini · 2026-07-31T01:45:28.165443+00:00
+  </footer>
+</div></body></html>

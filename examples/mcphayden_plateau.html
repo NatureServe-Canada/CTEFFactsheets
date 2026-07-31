@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>McPhayden Plateau factsheet preview</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c1c1a; background: #efece4;
+         margin: 0; padding: 24px; }
+  .sheet { max-width: 800px; margin: 0 auto; background: #fff; border: 1px solid #d8d3c7;
+           padding: 32px 44px; }
+  .banner { max-width: 800px; margin: 0 auto 12px; font: 12px/1.4 Arial, sans-serif; color: #6b6658; }
+  header { border-bottom: 2px solid #1c1c1a; padding-bottom: 12px; margin-bottom: 18px; }
+  .ecozone { font: 600 12px/1 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a5a2b; }
+  h1 { font-size: 28px; margin: 6px 0 4px; }
+  .meta { font: 13px/1 Arial, sans-serif; color: #555; }
+  .page { font: 600 11px/1 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+          color: #b07a3a; margin: 26px 0 4px; border-top: 1px solid #e7dfce; padding-top: 14px; }
+  h2 { font: 600 12px/1 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+       color: #444; margin: 18px 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 8px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { background: #efe7d6; color: #5c4a22; border-radius: 12px; padding: 4px 12px;
+              font: 13px/1.3 Arial, sans-serif; }
+  ul.hl { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 14px/1.5 Arial, sans-serif; }
+  td { padding: 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font: 600 11px/1.4 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+       color: #8a857a; text-align: left; padding: 0 0 4px; border-bottom: 1px solid #ddd; }
+  th:last-child { text-align: right; }
+  tr.folded td { border-top: 1px solid #ddd; padding-top: 8px; }
+  .gloss { font: 12px/1.5 Arial, sans-serif; color: #6b6658; margin: 8px 0 0; }
+  .subhead { font: 600 10px/1.4 Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+             color: #8a857a; margin: 10px 0 2px; }
+  table.eds { font-size: 13px; }
+  table.eds td { padding: 3px 0; }
+  table.eds td:last-child { color: #6b6658; font-size: 12px; }
+  ul.refs { list-style: none; padding: 0; margin: 0;
+            font: 12px/1.55 Arial, sans-serif; color: #444; }
+  ul.refs li { padding-left: 22px; text-indent: -22px; margin-bottom: 6px; }
+  .rng { color: #888; font-size: 12px; margin-left: 4px; }
+  .changed { font: italic 13px/1.55 Arial, sans-serif; color: #6b6658; background: #faf7f0;
+             border-left: 3px solid #c9b98f; padding: 8px 12px; margin-top: 18px; }
+  .lane { font: 600 10px/1 Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+          padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .lane-llm { background: #ece8fb; color: #4a3f9e; }
+  .lane-det { background: #def0e9; color: #0f6e56; }
+  .basis { font: 600 10px/1 Arial, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+           padding: 2px 7px; border-radius: 3px; margin-left: 5px; vertical-align: middle; }
+  .basis-data { background: #def0e9; color: #0f6e56; }
+  .basis-document { background: #e6f1fb; color: #185fa5; }
+  .basis-inference { background: #faeeda; color: #854f0b; }
+  .crosswalk { font: 13px/1.5 Arial, sans-serif; color: #444; background: #f4f1ea;
+               border-left: 3px solid #8a5a2b; padding: 8px 12px; margin: 8px 0; }
+  .note { font: italic 12px/1.5 Arial, sans-serif; color: #8a6d3b; background: #fbf6ea;
+          border-left: 3px solid #e0c98a; padding: 8px 12px; margin: 8px 0; }
+  .ok { background: #def0e9; color: #0f6e56; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  .fail { background: #fde3e3; color: #a32d2d; font: 600 11px Arial, sans-serif; padding: 3px 9px; border-radius: 3px; }
+  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #ddd; font: 11px/1.5 Arial, sans-serif; color: #8a857a; }
+</style></head><body>
+<div class="banner">Dev preview. Prose blocks are LLM-generated (from source-document voice); numeric panels are deterministic roll-up. Draft pilot data.</div>
+<div class="sheet">
+  <header>
+    <div class="ecozone">Taiga Shield ecozone</div>
+    <h1>McPhayden Plateau</h1>
+    <div class="meta">1,399 km² · 1 ecodistricts</div>
+    
+  </header>
+
+  <div class="note">Description: Labrador Nature Atlas Vol. 2 (McPhayden Plateau). Quantitative values from the CTEF ClORP ecodistrict metrics.</div>
+
+  <div class="page">Page 1</div>
+  <h2>Identity <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>A broad, low subarctic plateau of rounded, rocky hills and many lakes, dominated by open needleleaf forest and lichen woodland. Drainage is organized by fractured bedrock and shallow valleys, producing a landscape of scattered ponds and linear lakes.</p>
+  <h2>Distinguishing characteristics <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Fractured Precambrian bedrock gives the unit a pattern of rocky, rounded hills cut by linear lakes and shallow valleys, and fire keeps much of the upland in open lichen woodland rather than continuous closed forest. Sporadic, discontinuous permafrost and extensive bedrock outcrop give the landscape a sparse, rocky character compared with surrounding trough and highland terrain.</p>
+  <h2>Distinguishing tags <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="chips"><li>open lichen woodland</li><li>fractured bedrock</li><li>linear lakes and ponds</li><li>sporadic discontinuous permafrost</li><li>rocky outcrops</li><li>frequent fire scars</li></ul>
+
+  <div class="cols">
+    <div>
+      <h2>Climate profile <span class="lane lane-det">deterministic</span></h2>
+      <table><tr><td>Mean annual temperature</td><td>-3.3 °C <span class="rng">-4.1 to -2.8</span></td></tr><tr><td>Mean annual precipitation</td><td>896 mm <span class="rng">851 to 946</span></td></tr><tr><td>Growing degree-days</td><td>783 degree-days <span class="rng">690 to 833</span></td></tr></table>
+    </div>
+    <div>
+      <h2>Land cover <span class="lane lane-det">deterministic</span></h2>
+      <p class="subhead">Land cover register</p>
+<table><tr><td>Treed non-wetland</td><td>52%</td></tr><tr><td>Grassland and shrubland</td><td>15.3%</td></tr><tr><td>Inland water body</td><td>12.2%</td></tr><tr><td>Wetland non-treed</td><td>8.4%</td></tr><tr><td>Built-up and artificial surface</td><td>5.1%</td></tr></table><p class="subhead">2020 Canada Land Cover</p>
+<table><tr><td>Temperate or sub-polar needleleaf forest</td><td>55.4%</td></tr><tr><td>Water</td><td>14%</td></tr><tr><td>Sub-polar taiga needleleaf forest</td><td>13.1%</td></tr><tr><td>Temperate or sub-polar shrubland</td><td>9.4%</td></tr><tr><td>Urban and built-up</td><td>3.9%</td></tr></table><table><tr class="folded"><td>Boreal tree-species indicator</td><td>180 <span class="rng">pilot range 24 to 180</span></td></tr></table>
+      <p class="gloss">Higher values indicate a stronger boreal tree-species signal (balsam fir, black and white spruce, jack pine, birch, poplar, aspen).</p>
+    </div>
+  </div>
+
+  <div class="page">Page 2</div>
+  <h2>Physical setting <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>The plateau consists of rounded, rocky uplands and subdued plateaus with numerous medium-size lakes and ponds occupying bedrock fractures. Mean elevation is 629 m, with local elevations ranging from 438 to 878 m. Thin, drift-mantled slopes and a scarp along the eastern margin help define internal drainage patterns and separate the plateau from adjacent trough terrain.</p>
+  <h2>Soils, parent materials &amp; permafrost <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<p>Soils are generally thin over fractured Precambrian bedrock and thin drift, producing limited deep soil development and frequent bedrock exposure. Permafrost is sporadic and discontinuous with low ice content across much of the unit. Mapped ground ice abundance is negligible, covering 100% of the mapped ground-ice classification.</p>
+  <h2>Climate &amp; hydrology <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Climate is cold continental, with mean annual temperature of -3.3°C, a mean warmest-month temperature of 13.6°C and a mean coldest-month temperature of -21.9°C. Mean annual precipitation is 896 mm, with much of the moisture falling in the warm season; mean summer precipitation is 475 mm. Hydrology is lake- and stream-dominated, with open water covering 14% of the mapped land cover and drainage directed into regional river basins.</p>
+  <h2>Vegetation &amp; land cover <span class="lane lane-llm">LLM</span><span class="basis basis-data">data</span></h2>
+<p>Upland vegetation is dominated by open needleleaf forest and lichen-rich woodland, with closed spruce and fir stands on lower slopes where deeper soils persist. Temperate or sub-polar needleleaf forest covers 55.4% of the area, sub-polar taiga needleleaf forest covers 13.1%, and temperate or sub-polar shrubland is also common. Fire history and thin substrates maintain a patchwork of open woodland and scarred stands, and the Indicator value (General boreal group) is 180, reflecting a strong boreal tree-species signal.</p>
+  <h2>Highlights and special features <span class="lane lane-llm">LLM</span><span class="basis basis-document">Nature Atlas</span></h2>
+<ul class="hl"><li>Extensive open lichen woodland on thin, rocky uplands</li><li>Fractured Precambrian bedrock with linear lakes and medium-size ponds</li><li>Significant mapped open water cover</li><li>Sporadic, discontinuous permafrost with low ice content</li><li>Local mining and community infrastructure occur at the plateau margin</li></ul>
+  <h2>Ecodistricts <span class="lane lane-det">deterministic</span></h2>
+<p style="font-size:14px;">1 ecodistricts, all in Labrador.</p>
+<table class="eds"><tr><th>Ecodistrict</th><th>Jurisdiction</th></tr><tr><td>Wabush</td><td>Labrador</td></tr></table>
+  <div class="changed"><b>Change since the former delineation</b> <span class="basis basis-data">data</span><br>This unit is essentially the former NL McPhayden Plateau, with 95.2% of its total area carried over. Its single ecodistrict, Wabush, comes almost entirely from the former NL McPhayden Plateau ecoregion.</div>
+  <h2>References <span class="lane lane-det">deterministic</span></h2>
+<ul class="refs"><li>2020 Canada Land Cover [Data set]. (Class index version 2).</li><li>Dufrêne, M., &amp; Legendre, P. (1997). Species assemblages and indicator species: The need for a flexible asymmetrical approach. Journal of Vegetation Science, 8(6), 965-974.</li><li>Flynn, N. (2026). CTEF ClORP ecodistrict metrics package (Version 14) [Data set]. CTEF Update Project.</li><li>Guindon, L., Villemaire, P., Correia, D. L. P., Manka, F., Lacarte, S., &amp; Smiley, B. (2023). SCANFI: Spatialized Canadian National Forest Inventory data product [Data set]. Natural Resources Canada, Canadian Forest Service, Laurentian Forestry Centre. https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc</li><li>Natural Resources Canada. (2025). Medium resolution digital elevation model (MRDEM) (Edition 1.1) [Data set]. CanElevation Series. https://open.canada.ca/data/en/dataset/a4b190fe-e090-4e6d-881e-b87956c07977</li><li>O&#x27;Neill, H. B., Wolfe, S. A., &amp; Duchesne, C. (2022). Ground ice map of Canada (Geological Survey of Canada Open File 8713, Version 1.1) [Data set]. Geological Survey of Canada. https://doi.org/10.4095/330294</li><li>Riley, J. L., Notzl, L., &amp; Greene, R. (2013). Labrador Nature Atlas: Volume two. Ecozones, ecoregions and ecodistricts. Nature Conservancy of Canada.</li><li>SAGA GIS tool documentation (Version 9.8.1). https://saga-gis.sourceforge.io/saga_tool_doc/9.8.1/</li><li>Statistics Canada. (2025). Land cover register: Documentation (Catalogue No. 16-510-X). Census of Environment: Spatial information products.</li><li>Wang, T., Hamann, A., Spittlehouse, D., &amp; Carroll, C. (2016). ClimateNA (Version 7.41) [Computer software]. https://climatena.ca/</li><li>WhiteboxTools user manual. Whitebox Geospatial. https://www.whiteboxgeo.com/manual/wbt_book/print.html</li></ul>
+
+  <footer>
+    Generated by openai · gpt-5-mini · 2026-07-31T01:42:45.534174+00:00
+  </footer>
+</div></body></html>
